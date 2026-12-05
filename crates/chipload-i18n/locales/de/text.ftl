@@ -12,3 +12,4 @@ text-error-line-spacing = der Zeilenabstand muss mehr als 0 sein, ist { $got }
 text-error-spacing = der Buchstabenabstand muss eine Zahl sein, ist { $got }
 text-error-bad-font = die Schrift „{ $font }“ kann nicht gelesen werden
 text-error-no-letters = nichts zu fräsen: die Schrift hat keine Buchstaben für diesen Text
+text-error-no-arabic = { $font } hat keine arabischen Buchstaben: Noto Naskh Arabic oder Noto Kufi Arabic wählen

@@ -1,6 +1,6 @@
 # Spec: Arabic and other right-to-left text
 
-Status: **draft 2026-12-05, for review.** Asked for in issue #20 (Madaa): "When I add text
+Status: **approved 2026-12-05** (the user: "Go ahead as recommended"; §9 as recommended, harfrust approved), **built the same day** (see *As built*). Asked for in issue #20 (Madaa): "When I add text
 in Arabic, it doesn't show up. Would be great to have Arabic support in the text tool."
 
 Builds on text.md (texts and their letters; §7 left right-to-left scripts and shaping
@@ -142,3 +142,30 @@ that is missing; system-fonts.md). No schema bump.
    *Instead:* Align as *Start/End* of the reading direction (a change for every text).
 5. **Letter spacing between words only, on a joined line.** *Instead:* refuse letter
    spacing on such a line.
+
+## As built
+
+- **One commit** for both steps: mixed lines come with the bidirectional runs, and the
+  rest was small.
+- `chipload_text::shaping`: a line with a letter of bidi class R or AL is split into runs
+  (`unicode-bidi`), each shaped (`harfrust` 0.12, the version egui uses); other lines go
+  the old way, bit for bit. Shaped glyphs carry the shaper's offsets; a mark (no advance)
+  takes its letter's place along the line (the glyph with an advance in its cluster), so
+  on an arc it turns with it. A line of more than 4 × 2000 glyphs is refused.
+- **Letter spacing** on a shaped line is added after each space, nowhere else.
+- **The capital height** of a font with no H and no stated capital height (Noto Naskh
+  Arabic) is its alef's height. `face_name` takes an alef where there is no H, so an
+  Arabic-only font on the computer is listed too.
+- **Fonts:** `Style::Arabic` ("arabic"), its own group in the font list; Noto Naskh
+  Arabic 2.021 and Noto Kufi Arabic 2.110, Regular and Bold, about 595 kB together. The
+  Noto fonts draw an Arabic letter's dots as glyphs of their own, so a word has more
+  glyphs than letters.
+- **Messages:** `text-error-no-arabic` when nothing could be written and Arabic letters
+  were missing; `pipeline-text-missing-arabic` when some were left out.
+- **A new text** whose first line's first letter with a direction is right to left gets
+  *Align: Right*: `text add` without `--align`, and the window's text field when its words
+  turn right to left while *Left* is set. Digits have no direction of their own, so
+  "0123 هاتف" starts right to left.
+- **The window** adds Noto Naskh Arabic to its fallback fonts, so Arabic shows in the text
+  field.
+- Golden `v44_arabic_sign`: "مرحبا بكم" in Noto Kufi Arabic, V-carved.

@@ -322,6 +322,7 @@ pipeline-text-wrote = { $text } écrit en { $font }, { $height } de haut ({ $wid
 } sur le calque { $layer }.
 # $missing are the characters the font has no letter for.
 pipeline-text-missing = { $font } n'a pas de lettre pour "{ $missing }" : exclue.
+pipeline-text-missing-arabic = { $font } n'a pas de lettres arabes : « { $missing } » omis. Choisissez Noto Naskh Arabic ou Noto Kufi Arabic.
 pipeline-text-dropped = { $count ->
     [one] { $count } contour trop petit pour être usiné exclu.
    *[other] { $count } contours trop petits pour être usinés exclus.

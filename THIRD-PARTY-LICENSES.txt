@@ -35,7 +35,10 @@ The window's typeface is Inter 4.1, Regular and SemiBold, unchanged
 (https://github.com/rsms/inter). Copyright (c) 2016 The Inter Project Authors. The
 single-line text font Relief SingleLine (its SVG font, unchanged,
 https://github.com/isdat-type/Relief-SingleLine) is Copyright 2022 The Relief SingleLine
-Project Authors. Both are under the SIL Open Font License, Version 1.1:
+Project Authors. The Arabic text fonts Noto Naskh Arabic 2.021 and Noto Kufi Arabic 2.110,
+Regular and Bold (static, unhinted, unchanged, https://github.com/notofonts/arabic), are
+Copyright 2022 The Noto Project Authors. All are under the SIL Open Font License,
+Version 1.1:
 
     -----------------------------------------------------------
     SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -124,7 +127,7 @@ Project Authors. Both are under the SIL Open Font License, Version 1.1:
     FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
     OTHER DEALINGS IN THE FONT SOFTWARE.
 
-- Apache License 2.0 (Apache-2.0): 293 crate(s)
+- Apache License 2.0 (Apache-2.0): 294 crate(s)
 - MIT License (MIT): 90 crate(s)
 - ISC License (ISC): 19 crate(s)
 - GNU General Public License v3.0 or later (GPL-3.0-or-later): 15 crate(s)
@@ -5816,6 +5819,7 @@ Used by:
   ttf-parser 0.25.1 (https://github.com/harfbuzz/ttf-parser)
   unic-langid-impl 0.9.6 (https://github.com/zbraniecki/unic-locale)
   unic-langid 0.9.6 (https://github.com/zbraniecki/unic-locale)
+  unicode-bidi 0.3.18 (https://github.com/servo/unicode-bidi)
   unicode-segmentation 1.13.3 (https://github.com/unicode-rs/unicode-segmentation)
   uuid 1.26.1 (https://github.com/uuid-rs/uuid)
 

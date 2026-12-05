@@ -295,6 +295,15 @@ pub(in crate::app) fn text_form(
                     response.request_focus();
                 }
                 finished |= response.lost_focus();
+                // Words that now read right to left line up on the right, unless the
+                // alignment was chosen (docs/specs/arabic-text.md §2).
+                if response.lost_focus()
+                    && draft.align == TextAlign::Left
+                    && chipload_text::starts_right_to_left(&draft.text)
+                    && !chipload_text::starts_right_to_left(&stored.text)
+                {
+                    draft.align = TextAlign::Right;
+                }
                 ui.end_row();
                 ui.label(t!(ui, "forms-font"))
                     .on_hover_text(t!(ui, "forms-font-hover"));
@@ -812,6 +821,7 @@ pub(in crate::app) fn font_list(
         (Style::Script, t!(ui, "forms-font-script")),
         (Style::Display, t!(ui, "forms-font-display")),
         (Style::SingleLine, t!(ui, "forms-font-single-line")),
+        (Style::Arabic, t!(ui, "forms-font-arabic")),
     ] {
         let mut builtin = FONTS
             .iter()

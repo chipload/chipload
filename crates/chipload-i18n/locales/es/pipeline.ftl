@@ -322,6 +322,7 @@ pipeline-text-wrote = Se escribió { $text } en { $font }, de { $height } de alt
 } en la capa { $layer }.
 # $missing are the characters the font has no letter for.
 pipeline-text-missing = { $font } no tiene letra para "{ $missing }": se omite.
+pipeline-text-missing-arabic = { $font } no tiene letras árabes: «{ $missing }» omitido. Elija Noto Naskh Arabic o Noto Kufi Arabic.
 pipeline-text-dropped = { $count ->
     [one] Se omitió { $count } contorno demasiado pequeño para cortarlo.
    *[other] Se omitieron { $count } contornos demasiado pequeños para cortarlos.

@@ -120,7 +120,7 @@ Each letter is moved and turned whole, as on an arc, so it keeps the font's exac
 
 ## Fonts
 
-Chipload has 18 fonts built in, so a project writes the same letters on every computer. The
+Chipload has 22 fonts built in, so a project writes the same letters on every computer. The
 *Font* list groups them and shows each name in its own face; `chipload text fonts` lists
 them with their style.
 
@@ -132,8 +132,10 @@ them with their style.
 - **Display:** Luckiest Guy, Ultra, Chewy, Smokum, Cherry Cream Soda and Permanent Marker,
   bold and decorative, for headings and signs.
 - **Single-line:** Relief SingleLine, made for CNC engraving (below).
+- **Arabic:** Noto Naskh Arabic, the everyday book style, and Noto Kufi Arabic, angular
+  and even, each also bold (below).
 
-They all have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
+All but the Arabic fonts have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
 symbols (€, °, ±; ⌀ only in some of the FreeFont faces). A character a font lacks is left
 out, and the report names it.
 
@@ -147,8 +149,19 @@ the thick ones deep. The scripts V-carve well too. For a pocket or a profile, a 
 even, sturdy strokes works best (FreeSans Bold, Roboto Slab, Ultra, Luckiest Guy, Chewy);
 Smokum's pointed serifs need a pocketing tool of 2 mm or more.
 
+**Arabic and other right-to-left text:** Arabic words are written right to left, each
+letter in its joined form, with the font's ligatures (لا) and its vowel marks in place.
+Choose one of the Arabic fonts (or a font on your computer that has Arabic letters); a
+font without them is refused, and the message names the Arabic fonts. Numbers and Latin
+words in an Arabic line read left to right, in Unicode's order, so "هاتف 0123" puts the
+number on the left. A new text whose first line is Arabic lines up on the right (change
+*Align* if you want otherwise). *Letter spacing* goes between words only on such a line,
+since space between joined letters would break their joins. On an arc and along a shape
+the words read right to left too. Hebrew works the same in a font that has its letters.
+Kufi V-carves and pockets cleanly; Naskh's fine strokes suit a V-carve.
+
 **Licences:** GNU FreeFont is under the GPL with the font exception, Relief SingleLine
-under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
+and the Noto Arabic fonts under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
 condition on what you make: the letters you cut and their G-code are yours.
 
 ### Single-line text

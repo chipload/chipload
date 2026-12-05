@@ -15,3 +15,4 @@ text-error-line-spacing = l'interligne doit être supérieur à 0, reçu { $got 
 text-error-spacing = l'interlettrage doit être un nombre, reçu { $got }
 text-error-bad-font = impossible de lire la police "{ $font }"
 text-error-no-letters = rien à usiner : la police n'a aucune lettre pour ce texte
+text-error-no-arabic = { $font } n'a pas de lettres arabes : choisissez Noto Naskh Arabic ou Noto Kufi Arabic

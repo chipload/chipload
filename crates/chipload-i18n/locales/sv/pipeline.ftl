@@ -314,6 +314,7 @@ pipeline-text-wrote = Skrev { $text } i { $font }, { $height } hög ({ $width } 
 } på lager { $layer }.
 # $missing are the characters the font has no letter for.
 pipeline-text-missing = { $font } har ingen bokstav för "{ $missing }": utelämnad.
+pipeline-text-missing-arabic = { $font } har inga arabiska bokstäver: ”{ $missing }” utelämnat. Välj Noto Naskh Arabic eller Noto Kufi Arabic.
 pipeline-text-dropped = { $count } { $count ->
     [one] kontur för liten att fräsa utelämnad.
    *[other] konturer för små att fräsa utelämnade.

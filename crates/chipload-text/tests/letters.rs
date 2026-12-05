@@ -5,7 +5,7 @@
 use chipload_core::Point;
 use chipload_core::primitives::{Primitive, distance};
 use chipload_core::tolerances::{ARC_APPROX_TOL_MM, CHAIN_TOL_MM};
-use chipload_text::{Align, FONTS, Layout, TextError, font_names, letters};
+use chipload_text::{Align, FONTS, Layout, TextError, letters};
 
 fn layout(text: &str) -> Layout<'_> {
     Layout {
@@ -49,8 +49,13 @@ fn area2(points: &[Point]) -> f64 {
 #[test]
 fn every_built_in_font_writes_the_alphabet() {
     let text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 ÅÄÖ åäö Ø ⌀ €";
-    assert_eq!(FONTS.len(), 18);
-    for font in font_names() {
+    assert_eq!(FONTS.len(), 22);
+    // The Arabic fonts have Arabic letters only (tests/arabic.rs).
+    for font in FONTS
+        .iter()
+        .filter(|f| f.style.name() != "arabic")
+        .map(|f| f.name)
+    {
         let l = letters(&Layout {
             font,
             ..layout(text)

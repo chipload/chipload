@@ -278,3 +278,23 @@ fn the_font_lists_search_filters_and_a_picked_font_is_kept_as_recent() {
     assert_eq!(search(&harness).value().as_deref(), Some(""));
     assert!(harness.query_by_label("Satisfy").is_some());
 }
+
+/// Arabic words show in a text's field: the built-in Naskh is among the window's fallback
+/// fonts (docs/specs/arabic-text.md §2), and Arabic is a group in the font list.
+#[test]
+fn the_window_can_show_arabic_words() {
+    let fonts = crate::fonts::ui_fonts();
+    assert!(fonts.font_data.contains_key("arabic"));
+    let proportional = &fonts.families[&egui::FontFamily::Proportional];
+    assert!(
+        proportional.iter().any(|f| f == "arabic"),
+        "{proportional:?}"
+    );
+    assert!(
+        chipload_text::FONTS
+            .iter()
+            .filter(|f| f.style == chipload_text::Style::Arabic)
+            .count()
+            == 4
+    );
+}

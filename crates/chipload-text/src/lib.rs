@@ -15,7 +15,10 @@ use chipload_i18n::{Digits, Message, Value};
 use ttf_parser::gpos::{PairAdjustment, PositioningSubtable};
 use ttf_parser::{Face, GlyphId, OutlineBuilder, Tag};
 
+mod shaping;
 mod single_line;
+
+use shaping::Placed;
 
 /// A built-in font: its name, as a project names it, its style and the font file.
 pub struct BuiltinFont {
@@ -48,6 +51,8 @@ pub enum Style {
     Display,
     /// Open strokes, one pass of a small bit down each (docs/specs/single-line-text.md).
     SingleLine,
+    /// Arabic letters, right to left and joined (docs/specs/arabic-text.md).
+    Arabic,
 }
 
 impl Style {
@@ -57,13 +62,15 @@ impl Style {
             Style::Script => "script",
             Style::Display => "display",
             Style::SingleLine => "single-line",
+            Style::Arabic => "arabic",
         }
     }
 }
 
 /// The built-in fonts (text.md §2, more-fonts.md §2), the default first: GNU FreeFont
 /// (fonts/LICENSE.txt) and ten Apache-2.0 fonts from Google Fonts
-/// (fonts/LICENSE-Apache-2.0.txt), all cut down to Latin.
+/// (fonts/LICENSE-Apache-2.0.txt), all cut down to Latin; a single-line font; and four
+/// Arabic fonts (OFL).
 pub const FONTS: &[BuiltinFont] = &[
     BuiltinFont {
         name: "FreeSans",
@@ -157,6 +164,28 @@ pub const FONTS: &[BuiltinFont] = &[
         style: Style::SingleLine,
         data: include_bytes!("../fonts/ReliefSingleLine.svg"),
     },
+    // Noto Naskh Arabic and Noto Kufi Arabic, as the Noto project releases them (static,
+    // unhinted; SIL OFL 1.1, fonts/LICENSE-OFL-NotoArabic.txt; docs/specs/arabic-text.md §2).
+    BuiltinFont {
+        name: "Noto Naskh Arabic",
+        style: Style::Arabic,
+        data: include_bytes!("../fonts/NotoNaskhArabic.ttf"),
+    },
+    BuiltinFont {
+        name: "Noto Naskh Arabic Bold",
+        style: Style::Arabic,
+        data: include_bytes!("../fonts/NotoNaskhArabicBold.ttf"),
+    },
+    BuiltinFont {
+        name: "Noto Kufi Arabic",
+        style: Style::Arabic,
+        data: include_bytes!("../fonts/NotoKufiArabic.ttf"),
+    },
+    BuiltinFont {
+        name: "Noto Kufi Arabic Bold",
+        style: Style::Arabic,
+        data: include_bytes!("../fonts/NotoKufiArabicBold.ttf"),
+    },
 ];
 
 /// The font a new text gets.
@@ -190,8 +219,11 @@ pub struct FontFile<'a> {
 pub fn face_name(data: &[u8], index: u32) -> Option<String> {
     let face = Face::parse(data, index).ok()?;
     capital_height(&face)?;
-    let h = face.glyph_index('H')?;
-    face.glyph_bounding_box(h)?;
+    // Letters with outlines: an H, or an alef in an Arabic font without Latin letters.
+    let letter = face
+        .glyph_index('H')
+        .or_else(|| face.glyph_index('\u{0627}'))?;
+    face.glyph_bounding_box(letter)?;
     let english = |id: u16| {
         face.names()
             .into_iter()
@@ -285,6 +317,8 @@ pub enum TextError {
     /// The font's name.
     BadFont(String),
     NoLetters,
+    /// Arabic words in a font without Arabic letters: the font's name.
+    NoArabic(String),
 }
 
 impl TextError {
@@ -308,6 +342,7 @@ impl TextError {
             }
             TextError::BadFont(font) => Message::new("text-error-bad-font").arg("font", font),
             TextError::NoLetters => Message::new("text-error-no-letters"),
+            TextError::NoArabic(font) => Message::new("text-error-no-arabic").arg("font", font),
         }
     }
 }
@@ -343,6 +378,41 @@ pub fn letters(layout: &Layout) -> Result<Lettering, TextError> {
     )
 }
 
+/// Whether `c` is an Arabic letter (bidi class AL: Arabic, Syriac, Thaana), which a font
+/// without them can't write: the messages name the Arabic fonts (docs/specs/arabic-text.md
+/// §5).
+pub fn is_arabic(c: char) -> bool {
+    unicode_bidi::bidi_class(c) == unicode_bidi::BidiClass::AL
+}
+
+/// Whether `text`'s first line reads right to left: its first letter that has a direction
+/// is of a right-to-left script. A new such text starts aligned right
+/// (docs/specs/arabic-text.md §2).
+pub fn starts_right_to_left(text: &str) -> bool {
+    let first = text.split('\n').next().unwrap_or_default();
+    first
+        .chars()
+        .map(unicode_bidi::bidi_class)
+        .find(|class| {
+            matches!(
+                class,
+                unicode_bidi::BidiClass::L
+                    | unicode_bidi::BidiClass::R
+                    | unicode_bidi::BidiClass::AL
+            )
+        })
+        .is_some_and(|class| class != unicode_bidi::BidiClass::L)
+}
+
+/// Why nothing could be written, `missing` left out of font `font`.
+fn no_letters(missing: &[char], font: &str) -> TextError {
+    if missing.iter().any(|&c| is_arabic(c)) {
+        TextError::NoArabic(font.to_string())
+    } else {
+        TextError::NoLetters
+    }
+}
+
 /// The text's letters in a font file's face (`layout.font` is not looked at).
 pub fn letters_in(layout: &Layout, font: FontFile) -> Result<Lettering, TextError> {
     check(layout)?;
@@ -350,7 +420,7 @@ pub fn letters_in(layout: &Layout, font: FontFile) -> Result<Lettering, TextErro
         .map_err(|_| TextError::BadFont(font.name.to_string()))?;
     let cap = capital_height(&face).ok_or_else(|| TextError::BadFont(font.name.to_string()))?;
     let scale = layout.height / cap;
-    let lines = laid_out(&face, layout, scale);
+    let lines = laid_out(&face, font, layout, scale)?;
     let mut missing: Vec<char> = Vec::new();
     for line in &lines {
         for &c in &line.missing {
@@ -368,19 +438,17 @@ pub fn letters_in(layout: &Layout, font: FontFile) -> Result<Lettering, TextErro
     let mut places: Vec<(usize, f64)> = Vec::new();
     let mut spans: Vec<(f64, f64)> = Vec::new();
     for (n, line) in lines.iter().enumerate() {
-        let advance =
-            |glyph: GlyphId| f64::from(face.glyph_hor_advance(glyph).unwrap_or(0)) * scale;
-        for &(glyph, x) in &line.glyphs {
-            places.push((n, x + advance(glyph) / 2.0));
+        for g in &line.glyphs {
+            places.push((n, g.middle));
         }
-        let start = line.glyphs.first().map_or(0.0, |g| g.1);
-        let end = line.glyphs.last().map_or(start, |&(g, x)| x + advance(g));
+        let start = line.glyphs.first().map_or(0.0, |g| g.x);
+        let end = line.glyphs.last().map_or(start, |g| g.x + g.advance);
         spans.push((start, end));
     }
     for line in &lines {
-        for &(glyph, x) in &line.glyphs {
-            let mut pen = Pen::new((x, line.baseline), scale, flat);
-            face.outline_glyph(glyph, &mut pen);
+        for g in &line.glyphs {
+            let mut pen = Pen::new((g.x, line.baseline + g.y), scale, flat);
+            face.outline_glyph(g.glyph, &mut pen);
             contours.extend(pen.finish().into_iter().map(|c| (letter, c)));
             letter += 1;
         }
@@ -394,7 +462,7 @@ pub fn letters_in(layout: &Layout, font: FontFile) -> Result<Lettering, TextErro
         }
     }
     if kept.is_empty() {
-        return Err(TextError::NoLetters);
+        return Err(no_letters(&missing, font.name));
     }
     let mut fitted: Vec<Vec<Primitive>> = Vec::with_capacity(kept.len());
     let mut letters_of: Vec<usize> = Vec::with_capacity(kept.len());
@@ -470,7 +538,14 @@ fn capital_height(face: &Face) -> Option<f64> {
         // states 326 units for an H of 1741, docs/specs/more-fonts.md §2).
         (Some(cap), Some(h)) if (cap - h).abs() > CAP_HEIGHT_TRUST * h => Some(h),
         (Some(cap), _) => Some(cap),
-        (None, h) => h,
+        (None, Some(h)) => Some(h),
+        // An Arabic font without Latin letters: its alef's height, the tallest common
+        // letter, stands for the capital's (docs/specs/arabic-text.md §2).
+        (None, None) => face
+            .glyph_index('\u{0627}')
+            .and_then(|a| face.glyph_bounding_box(a))
+            .map(|rect| f64::from(rect.y_max))
+            .filter(|&y| y > 0.0),
     }
 }
 
@@ -478,16 +553,23 @@ fn capital_height(face: &Face) -> Option<f64> {
 /// before the H's is used.
 const CAP_HEIGHT_TRUST: f64 = 0.1;
 
-/// One line: its glyphs with their pen positions in mm, and its base, mm.
+/// One line: its glyphs where they go, mm, and its base, mm.
 struct Line {
-    glyphs: Vec<(GlyphId, f64)>,
+    glyphs: Vec<Placed>,
     baseline: f64,
     missing: Vec<char>,
 }
 
-/// The glyphs of every line where they go: along the line by advance, kerning and spacing;
-/// the lines `line_spacing` capital heights apart and aligned against the widest.
-fn laid_out(face: &Face, layout: &Layout, scale: f64) -> Vec<Line> {
+/// The glyphs of every line where they go: along the line by advance, kerning and spacing,
+/// or as the font's rules shape a line of a right-to-left script (docs/specs/
+/// arabic-text.md); the lines `line_spacing` capital heights apart and aligned against the
+/// widest.
+fn laid_out(
+    face: &Face,
+    font: FontFile,
+    layout: &Layout,
+    scale: f64,
+) -> Result<Vec<Line>, TextError> {
     let mut lines: Vec<(Line, f64)> = Vec::new();
     for (i, text) in layout.text.split('\n').enumerate() {
         let mut line = Line {
@@ -495,6 +577,14 @@ fn laid_out(face: &Face, layout: &Layout, scale: f64) -> Vec<Line> {
             baseline: -(i as f64) * layout.line_spacing * layout.height,
             missing: Vec::new(),
         };
+        if shaping::needs_shaping(text) {
+            let shaped = shaping::shaped(font.data, font.index, text, scale, layout.spacing)
+                .ok_or_else(|| TextError::BadFont(font.name.to_string()))?;
+            line.glyphs = shaped.glyphs;
+            line.missing = shaped.missing;
+            lines.push((line, shaped.width));
+            continue;
+        }
         let mut pen = 0.0;
         let mut previous: Option<GlyphId> = None;
         for c in text.chars().filter(|c| !c.is_control()) {
@@ -506,14 +596,21 @@ fn laid_out(face: &Face, layout: &Layout, scale: f64) -> Vec<Line> {
             if let Some(left) = previous {
                 pen += f64::from(kerning(face, left, glyph)) * scale + layout.spacing;
             }
-            line.glyphs.push((glyph, pen));
-            pen += f64::from(face.glyph_hor_advance(glyph).unwrap_or(0)) * scale;
+            let advance = f64::from(face.glyph_hor_advance(glyph).unwrap_or(0)) * scale;
+            line.glyphs.push(Placed {
+                glyph,
+                x: pen,
+                y: 0.0,
+                advance,
+                middle: pen + advance / 2.0,
+            });
+            pen += advance;
             previous = Some(glyph);
         }
         lines.push((line, pen));
     }
     let widest = lines.iter().map(|(_, w)| *w).fold(0.0, f64::max);
-    lines
+    Ok(lines
         .into_iter()
         .map(|(mut line, width)| {
             let shift = match layout.align {
@@ -522,11 +619,12 @@ fn laid_out(face: &Face, layout: &Layout, scale: f64) -> Vec<Line> {
                 Align::Right => widest - width,
             };
             for glyph in &mut line.glyphs {
-                glyph.1 += shift;
+                glyph.x += shift;
+                glyph.middle += shift;
             }
             line
         })
-        .collect()
+        .collect())
 }
 
 /// Kerning between two glyphs, font units: the OpenType `kern` feature, else the old

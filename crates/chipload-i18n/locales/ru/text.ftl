@@ -6,3 +6,4 @@ text-error-line-spacing = межстрочный интервал должен �
 text-error-spacing = межбуквенный интервал должен быть числом, получено { $got }
 text-error-bad-font = невозможно прочитать шрифт «{ $font }»
 text-error-no-letters = нечего обрабатывать: в шрифте нет букв для этого текста
+text-error-no-arabic = В { $font } нет арабских букв: выберите Noto Naskh Arabic или Noto Kufi Arabic

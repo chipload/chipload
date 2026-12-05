@@ -317,6 +317,7 @@ pipeline-text-wrote = { $text } in { $font } geschrieben, { $height } hoch ({ $w
 } auf Layer { $layer }.
 # $missing are the characters the font has no letter for.
 pipeline-text-missing = { $font } hat keinen Buchstaben für „{ $missing }“: ausgelassen.
+pipeline-text-missing-arabic = { $font } hat keine arabischen Buchstaben: „{ $missing }“ ausgelassen. Noto Naskh Arabic oder Noto Kufi Arabic wählen.
 pipeline-text-dropped = { $count } { $count ->
     [one] Umriss
    *[other] Umrisse

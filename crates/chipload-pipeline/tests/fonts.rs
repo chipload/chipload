@@ -70,13 +70,19 @@ fn vcarve() -> Operation {
 #[test]
 fn every_font_v_carves_a_sentence_also_on_lines_that_overlap() {
     // The outline fonts (a single-line font's open strokes are cut with a follow path).
-    assert_eq!(outline_fonts().count(), 17);
+    assert_eq!(outline_fonts().count(), 21);
     // Also on lines 0.7 capital heights apart, where letters of different lines overlap and
     // are merged, and strokes narrow fast beside wide ones (docs/specs/more-fonts.md §6).
     let mut failed = Vec::new();
     for spacing in [1.4, 0.7] {
         for font in outline_fonts() {
-            let mut job = written("Maker Space Oak\nIron & Ash 1926", font.name, spacing);
+            // The Arabic fonts write Arabic (docs/specs/arabic-text.md §8).
+            let sentence = if font.style == chipload_text::Style::Arabic {
+                "مرحبا بكم\nهاتف 0123 456"
+            } else {
+                "Maker Space Oak\nIron & Ash 1926"
+            };
+            let mut job = written(sentence, font.name, spacing);
             job.operations.push(vcarve());
             if let Err(e) = run_job(&job) {
                 failed.push(format!("{} at {spacing}: {e}", font.name));

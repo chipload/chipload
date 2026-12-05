@@ -596,6 +596,7 @@ forms-font-plain = Schlicht
 forms-font-script = Schreibschrift
 forms-font-display = Zierschrift
 forms-font-single-line = Einlinig
+forms-font-arabic = Arabisch
 forms-explode-dxf = Auflösen…
 forms-explode-dxf-hover = Die Formen dieser DXF in gezeichnete Formen umwandeln, die Sie bearbeiten können; die Verknüpfung zur DXF-Datei geht verloren
 

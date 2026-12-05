@@ -12,3 +12,4 @@ text-error-line-spacing = l'interlinea deve essere più di 0, trovato { $got }
 text-error-spacing = la spaziatura tra le lettere deve essere un numero, trovato { $got }
 text-error-bad-font = impossibile leggere il font "{ $font }"
 text-error-no-letters = niente da tagliare: il font non ha lettere per questo testo
+text-error-no-arabic = { $font } non ha lettere arabe: scegli Noto Naskh Arabic o Noto Kufi Arabic

@@ -12,3 +12,4 @@ text-error-line-spacing = radavståndet måste vara mer än 0, fick { $got }
 text-error-spacing = teckenavståndet måste vara ett tal, fick { $got }
 text-error-bad-font = typsnittet "{ $font }" kan inte läsas
 text-error-no-letters = inget att fräsa: typsnittet har inga bokstäver för den här texten
+text-error-no-arabic = { $font } har inga arabiska bokstäver: välj Noto Naskh Arabic eller Noto Kufi Arabic

@@ -308,7 +308,7 @@ pub(crate) fn letters(layout: &Layout, data: &[u8], name: &str) -> Result<Letter
         }
     }
     if pieces.is_empty() {
-        return Err(TextError::NoLetters);
+        return Err(crate::no_letters(&missing, name));
     }
     let (lo, hi) = crate::bounds(pieces.iter().flat_map(|(_, p, _)| p).flat_map(|p| {
         let (a, b) = p.bounds();

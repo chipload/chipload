@@ -219,6 +219,7 @@ pipeline-text-wrote = Создан текст { $text }, шрифт { $font }, �
    *[other] объектов
 } на слое { $layer }.
 pipeline-text-missing = В { $font } нет символов «{ $missing }»: пропущены.
+pipeline-text-missing-arabic = В { $font } нет арабских букв: «{ $missing }» пропущено. Выберите Noto Naskh Arabic или Noto Kufi Arabic.
 pipeline-text-dropped = Пропущено { $count } { $count ->
     [one] контур
     [few] контура

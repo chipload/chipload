@@ -662,10 +662,15 @@ fn report(text: &Text, l: &Lettering, shapes: Vec<u64>) -> TextReport {
     ];
     if !l.missing.is_empty() {
         let missing: String = l.missing.iter().collect();
+        let arabic = l.missing.iter().any(|&c| chipload_text::is_arabic(c));
         lines.push(
-            Message::new("pipeline-text-missing")
-                .arg("font", text.font.as_str())
-                .arg("missing", missing),
+            Message::new(if arabic {
+                "pipeline-text-missing-arabic"
+            } else {
+                "pipeline-text-missing"
+            })
+            .arg("font", text.font.as_str())
+            .arg("missing", missing),
         );
     }
     if l.dropped > 0 {

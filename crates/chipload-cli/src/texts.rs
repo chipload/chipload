@@ -481,6 +481,9 @@ fn add(
     // point.
     if (new.arc.is_some() || new.along.is_some()) && settings.align.is_none() {
         new.align = TextAlign::Center;
+    } else if settings.align.is_none() && chipload_text::starts_right_to_left(new.text) {
+        // Right to left: its lines line up on the right (docs/specs/arabic-text.md §2).
+        new.align = TextAlign::Right;
     }
     match add_text(&job, new, &computer_fonts()) {
         Ok((job, report)) => {

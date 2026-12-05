@@ -154,7 +154,16 @@ pub fn ui_fonts() -> FontDefinitions {
         "inter-semibold".into(),
         Arc::new(FontData::from_static(INTER_SEMIBOLD)),
     );
-    let fallbacks: Vec<String> = [sans, symbols].into_iter().flatten().collect();
+    // Arabic words in a text's field (docs/specs/arabic-text.md §2): the built-in Naskh,
+    // after whatever the system has.
+    let arabic = chipload_text::builtin("Noto Naskh Arabic").map(|font| {
+        fonts.font_data.insert(
+            "arabic".into(),
+            Arc::new(FontData::from_static(font.data())),
+        );
+        "arabic".to_string()
+    });
+    let fallbacks: Vec<String> = [sans, symbols, arabic].into_iter().flatten().collect();
     let chain = |first: &[Option<String>]| -> Vec<String> {
         let mut names: Vec<String> = first.iter().flatten().cloned().collect();
         for name in &fallbacks {

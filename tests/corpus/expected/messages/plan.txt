@@ -1836,6 +1836,19 @@ Tool group 2: tool 1, operations 3
 Planned … moves.
 --- stderr
 
+$ chipload plan tests/corpus/jobs/v44/arabic_sign.chipload
+exit 0
+--- stdout
+Estimated time: 20 s (cutting 13 s, rapids 4 s, spindle 3 s)
+Cut outline: 150.659 × 52.177 mm (X 13.750 … 164.410, Y 33.750 … 85.927, the tool included): the smallest stock that holds the job.
+  Operation 1 (V-carve 1): 17 s; cutting 454 mm, plunging 18 mm, rapids 301 mm, 12 lifts
+  In all: cutting 454 mm, plunging 18 mm, rapids 301 mm, 12 lifts.
+  At the programmed feeds (rapids at 5000 mm/min, assumed: set the machine's max feed for a better estimate); acceleration and corners make the real time longer.
+Chip load (at the cutting feed):
+  Operation 1 (V-carve 1): 0.083 mm/tooth
+Planned … moves.
+--- stderr
+
 $ chipload plan tests/corpus/jobs/v44/ellipse.chipload
 exit 0
 --- stdout

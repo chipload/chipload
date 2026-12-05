@@ -4350,3 +4350,72 @@ fn a_star_is_added_changed_and_made_a_polygon_again() {
     assert!(!out.status.success());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn an_arabic_sign_is_written_right_to_left_and_aligned_right() {
+    // docs/specs/arabic-text.md §2, §7: tests/corpus/jobs/v44/arabic_sign.chipload (golden
+    // v44_arabic_sign) made again with these commands.
+    let dir = temp_dir("arabic-sign");
+    let project = dir.join("p.chipload");
+    let p = path(&project);
+    let tools = r#"tools=[{"angle":null,"center_cutting":true,"diameter":6.0,"flutes":null,"id":1,"library_uid":null,"name":null,"rpm":18000.0,"tip_diameter":null,"type":"endmill"},{"angle":1.0471975511965976,"center_cutting":true,"diameter":12.7,"flutes":2,"id":2,"library_uid":null,"name":"V 60","rpm":18000.0,"tip_diameter":0.2,"type":"vbit"}]"#;
+    for step in [
+        &["new", "-o", p][..],
+        &["set", p, tools],
+        &[
+            "text",
+            "add",
+            p,
+            "مرحبا بكم",
+            "--height",
+            "25",
+            "--font",
+            "Noto Kufi Arabic",
+            "--at",
+            "20,40",
+        ],
+        &["op", "add", p, "vcarve", "--text", "1", "--tool", "2"],
+    ] {
+        let out = chipload(step);
+        assert!(out.status.success(), "{step:?}: {}", text(&out.stderr));
+    }
+    let drawing = |path: &Path| {
+        let json: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        json["drawing"].clone()
+    };
+    assert_near(
+        &drawing(&project),
+        &drawing(&corpus("jobs/v44/arabic_sign.chipload")),
+        "drawing",
+    );
+    assert_eq!(
+        drawing(&project)["texts"][0]["align"],
+        serde_json::json!("right")
+    );
+    // In a font without Arabic letters: refused, naming the Arabic fonts.
+    let out = chipload(&["text", "add", p, "مرحبا", "--height", "10"]);
+    assert!(!out.status.success());
+    assert!(
+        text(&out.stderr).contains("Noto Naskh Arabic"),
+        "{}",
+        text(&out.stderr)
+    );
+    // On an arc: written, centred on the top.
+    let out = chipload(&[
+        "text",
+        "add",
+        p,
+        "مرحبا",
+        "--height",
+        "10",
+        "--font",
+        "Noto Naskh Arabic",
+        "--arc",
+        "40",
+        "--at",
+        "100,100",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -12,3 +12,4 @@ text-error-line-spacing = the line spacing must be more than 0, got { $got }
 text-error-spacing = the letter spacing must be a number, got { $got }
 text-error-bad-font = the font "{ $font }" can't be read
 text-error-no-letters = nothing to cut: the font has no letters for this text
+text-error-no-arabic = { $font } has no Arabic letters: choose Noto Naskh Arabic or Noto Kufi Arabic

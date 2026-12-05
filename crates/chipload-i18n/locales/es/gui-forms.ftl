@@ -595,6 +595,7 @@ forms-font-plain = Normal
 forms-font-script = Manuscrita
 forms-font-display = Decorativa
 forms-font-single-line = Un solo trazo
+forms-font-arabic = Árabe
 forms-explode-dxf = Descomponer…
 forms-explode-dxf-hover = Convertir las formas de este DXF en formas dibujadas que puedes editar; se pierde el vínculo con el archivo DXF
 
