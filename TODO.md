@@ -63,7 +63,7 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      Setup tab, one copy per file;
    - ~~*Path blending (G64 P)* on the machine~~, 0 to 0.05 mm (the checker's limit), the
      post's 0.01 by default (`path_blend` in the post's settings), rounded down in inch G-code;
-   - the menu bar follows the pointer once a menu is open;
+   - ~~the menu bar follows the pointer once a menu is open~~;
    - a project tool's number can be changed (its operations follow), `tool renumber`;
    - the tool library as a list with a side panel: spec first.
 0. **From the capability review** (2026-11-22, the user: "Do 1, 2 and 4"), specs approved:

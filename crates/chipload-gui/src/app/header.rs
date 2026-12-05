@@ -156,9 +156,11 @@ impl ChiploadApp {
                     style.spacing.button_padding = vec2(MENU_TITLE_PADDING, 0.0);
                 })
                 .ui(ui, |ui| {
-                    for (title, menu) in menus {
-                        ui.menu_button(title, |ui| menu(self, ui));
-                    }
+                    let titles: Vec<egui::Response> = menus
+                        .into_iter()
+                        .map(|(title, menu)| ui.menu_button(title, |ui| menu(self, ui)).response)
+                        .collect();
+                    follow_pointer(ui.ctx(), &titles);
                 });
         });
     }
@@ -364,5 +366,24 @@ fn logo_color(visuals: &egui::Visuals) -> Color32 {
         Color32::from_rgb(0x9a, 0xb9, 0x64)
     } else {
         Color32::from_rgb(0x6f, 0x8f, 0x3c)
+    }
+}
+
+/// Once one of the bar's menus is open, the pointer over another title opens that one
+/// instead, as in a desktop menu bar (issue #17): egui opens a menu only on a click.
+fn follow_pointer(ctx: &egui::Context, titles: &[egui::Response]) {
+    let popup = egui::Popup::default_response_id;
+    let any_open = titles
+        .iter()
+        .any(|t| egui::Popup::is_id_open(ctx, popup(t)));
+    if !any_open {
+        return;
+    }
+    if let Some(hovered) = titles
+        .iter()
+        .find(|t| t.hovered() && !egui::Popup::is_id_open(ctx, popup(t)))
+    {
+        egui::Popup::open_id(ctx, popup(hovered));
+        ctx.request_repaint();
     }
 }

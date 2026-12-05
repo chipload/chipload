@@ -4,7 +4,8 @@
 
 At the top, a slim **top bar**:
 - **Left:** Open, Save, Undo and Redo, then the **menus**: *File*, *Edit*, *View*, *Draw*,
-  *Modify*, *Operation*, *Wizards*, *Library* and *Help*.
+  *Modify*, *Operation*, *Wizards*, *Library* and *Help*. A click opens a menu; while one
+  is open, moving the pointer over another title opens that one.
 - **Middle:** the project's name on a tab. A dot on it means unsaved changes.
   Closing, opening or starting a project with unsaved changes asks first, in the middle of
   the window: **Save** (then go on), **Don't save** or **Cancel**.

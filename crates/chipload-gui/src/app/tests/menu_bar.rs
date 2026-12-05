@@ -68,3 +68,23 @@ fn a_menu_opens_and_its_item_works() {
     h.run_steps(2);
     assert!(h.state().prefs.reverse_orbit);
 }
+
+/// Once a menu is open, the pointer over another title opens that menu instead (issue #17);
+/// with no menu open, hovering a title opens nothing.
+#[test]
+fn an_open_menu_follows_the_pointer_along_the_bar() {
+    let mut h = harness();
+    title(&h, "Edit").hover();
+    h.run_steps(3);
+    assert!(h.query_by_label("Preferences…").is_none());
+    title(&h, "View").click();
+    h.run_steps(2);
+    assert!(h.query_by_label("Reverse left-right orbit in 3D").is_some());
+    title(&h, "Edit").hover();
+    h.run_steps(3);
+    assert!(h.query_by_label("Preferences…").is_some());
+    assert!(h.query_by_label("Reverse left-right orbit in 3D").is_none());
+    h.get_by_label("Preferences…").click();
+    h.run_steps(3);
+    assert_eq!(h.state().focus, Focus::Preferences);
+}

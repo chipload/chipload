@@ -122,3 +122,6 @@ The shortcuts work as today and are shown in the menus. Alt plus a letter to ope
   usual there, so the MODIFY group became *Trasforma*.
 - **Draw's** adding a picture or a DXF went: they are in File.
 - The language list in Preferences keeps the *(review wanted)* marks of the old menu.
+- **Moving over another title** (§2) wasn't egui's own behaviour after all: it opens a menu
+  only on a click. The bar opens the hovered title's menu itself while one of its menus is
+  open (issue #17, 2026-12-05).
