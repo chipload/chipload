@@ -48,6 +48,11 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 
 ## Next, in order
 
+0. **Issue #19** (Tom, 2026-12-05; the user: "Go ahead as recommended"), in order:
+   - ~~orbit about what is in view~~ done 2026-12-05 (3d-view.md);
+   - drawn ellipse (`kind: ellipse`, typed X/Y, turn handle) and a picture as an untraced
+     background, scaled by two points and a length: specs to write, one schema bump (v44);
+   - text along any shape (a spline, an ellipse): spec after the ellipse.
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many
    tools make it a problem. Perhaps later: the oval frame as tangent arcs (biarcs).

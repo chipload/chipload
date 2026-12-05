@@ -52,17 +52,33 @@ impl ChiploadApp {
         }
     }
 
-    /// What the 3D view turns around: the stock's centre, else the drawing origin.
-    /// Orbit by a drag in 3D; with View > Reverse left-right orbit, a left-right drag moves
+    /// Orbit by a drag in 3D, around the point fixed when the drag started; with View > Reverse left-right orbit, a left-right drag moves
     /// the view round the model instead, as before issue #16.
     pub(super) fn orbit_by(&mut self, mut delta: egui::Vec2) {
         if self.prefs.reverse_orbit {
             delta.x = -delta.x;
         }
-        let pivot = self.orbit_pivot();
+        let pivot = self.drag.orbit.unwrap_or_else(|| self.orbit_pivot());
         self.view.orbit(delta, pivot);
     }
 
+    /// What an orbit starting with the pointer at `pointer` turns around (issue #19): the
+    /// stock-top point under the pointer, else the one under the middle of the canvas, while
+    /// it lies on the stock; else the stock's centre. So the view turns about what is in it.
+    pub(super) fn orbit_pivot_at(&self, pointer: Option<egui::Pos2>, canvas: egui::Rect) -> Point {
+        let Some(((x0, y0), (x1, y1))) = self.scene.stock else {
+            return self.orbit_pivot();
+        };
+        let on_stock = |(x, y): Point| (x0..=x1).contains(&x) && (y0..=y1).contains(&y);
+        pointer
+            .into_iter()
+            .chain(std::iter::once(canvas.center()))
+            .map(|p| self.view.to_world(p))
+            .find(|&p| on_stock(p))
+            .unwrap_or_else(|| self.orbit_pivot())
+    }
+
+    /// The stock's centre, else the drawing origin.
     pub(super) fn orbit_pivot(&self) -> Point {
         self.scene.stock.map_or((0.0, 0.0), |((x0, y0), (x1, y1))| {
             ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
@@ -188,6 +204,7 @@ impl ChiploadApp {
         }
         if response.drag_stopped() {
             self.end_canvas_drag(ui, keys);
+            self.drag.orbit = None;
         }
         self.drag.snapped = None;
         self.scene.snap_mark = None;
@@ -580,6 +597,12 @@ impl ChiploadApp {
             if pan {
                 self.view.pan(response.drag_delta());
             } else {
+                if self.drag.orbit.is_none() {
+                    let from = ui
+                        .input(|i| i.pointer.press_origin())
+                        .or(response.interact_pointer_pos());
+                    self.drag.orbit = Some(self.orbit_pivot_at(from, response.rect));
+                }
                 self.orbit_by(response.drag_delta());
             }
         }

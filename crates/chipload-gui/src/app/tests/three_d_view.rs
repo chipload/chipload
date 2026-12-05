@@ -211,3 +211,34 @@ fn a_left_right_drag_orbits_the_other_way_when_reversed() {
     );
     assert_eq!(plain_tilt, reversed_tilt);
 }
+
+/// Issue #19: zoomed in on a corner in 3D, an orbit turns about the stock-top point under
+/// the pointer, not the stock's far-away centre; off the board, about the canvas's middle;
+/// with neither on the board, about the stock's centre as before.
+#[test]
+fn an_orbit_turns_about_the_point_under_the_pointer() {
+    let mut app = drawn_part();
+    app.view_3d();
+    app.fit_pending = true;
+    let canvas = draw_canvas_sized(&mut app, egui::vec2(1200.0, 800.0));
+    let ((x0, y0), (x1, y1)) = app.scene.stock.unwrap();
+    let corner = (x0 + (x1 - x0) * 0.1, y0 + (y1 - y0) * 0.1);
+    let at = app.view.to_screen((corner.0, corner.1));
+    app.view.zoom_at(at, 8.0);
+    let at = app.view.to_screen((corner.0, corner.1));
+    let pivot = app.orbit_pivot_at(Some(at), canvas);
+    assert!((pivot.0 - corner.0).abs() < 1e-6 && (pivot.1 - corner.1).abs() < 1e-6);
+    app.drag.orbit = Some(pivot);
+    app.orbit_by(egui::vec2(40.0, -25.0));
+    let after = app.view.to_screen((corner.0, corner.1));
+    assert!((after - at).length() < 1e-3, "{at:?} moved to {after:?}");
+    // The pointer off the board: the canvas's middle, which is on it.
+    let off = app.view.to_screen((x0 - (x1 - x0), y0 - (y1 - y0)));
+    let middle = app.orbit_pivot_at(Some(off), canvas);
+    let expected = app.view.to_world(canvas.center());
+    assert!((middle.0 - expected.0).abs() < 1e-6 && (middle.1 - expected.1).abs() < 1e-6);
+    // Nothing of the board under either: its centre.
+    app.view.pan(egui::vec2(1.0e5, 0.0));
+    let centre = app.orbit_pivot_at(Some(off), canvas);
+    assert_eq!(centre, app.orbit_pivot());
+}

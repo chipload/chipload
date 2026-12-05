@@ -50,6 +50,11 @@ All in drawing coordinates (mm), with Z as the program uses it (stock top at Z 0
   towards you. Until then a left-right drag moved the view round the model, the other way.
   **View > Reverse left-right orbit in 3D** brings that back; up-down is unchanged. Off by
   default, kept in the app settings (`reverse_orbit`) and in Preferences.
+- **The orbit turns about what is in view** (issue #19, 2026-12-05): about the stock-top point
+  under the pointer where the drag starts; when that is off the board, the one under the
+  canvas's middle; when neither is on it, the stock's centre (until then always the
+  stock's centre, often off-screen when zoomed in). The cube's views and *3D* still turn
+  about the stock's centre.
 - Toolbar and View menu: **3D** (switches on, keeping the zoom and starting from a
   three-quarter view) and **Top view** (back to straight down, as before). Keys: `T` top
   view; *Fit* (`F`) fits in either view.

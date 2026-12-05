@@ -373,6 +373,8 @@ struct Drag {
     context_tab: Option<usize>,
     /// The focused profile's ring right-clicked (its index and the point), to add a tab.
     context_ring: Option<(usize, Point)>,
+    /// What this orbit in 3D turns around, fixed when the drag starts (issue #19).
+    orbit: Option<Point>,
 }
 
 /// The small windows over the app.
