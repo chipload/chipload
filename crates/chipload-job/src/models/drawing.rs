@@ -593,13 +593,22 @@ impl Drawing {
                     Message::new("job-must-not-be-empty"),
                 ));
             }
-            if let Some(image) = shape.image()
-                && !self.images.iter().any(|i| i.id == image)
-            {
-                problems.push(Problem::at(
-                    format!("{at}.image"),
-                    Message::new("job-no-image").arg("id", image),
-                ));
+            if let Some(image) = shape.image() {
+                match self.images.iter().find(|i| i.id == image) {
+                    None => problems.push(Problem::at(
+                        format!("{at}.image"),
+                        Message::new("job-no-image").arg("id", image),
+                    )),
+                    // A background picture has no shapes (docs/specs/background-pictures.md
+                    // §3): one found was written by hand.
+                    Some(i) if i.trace == crate::models::ImageTrace::Untraced => {
+                        problems.push(Problem::at(
+                            format!("{at}.image"),
+                            Message::new("job-image-untraced").arg("id", image),
+                        ));
+                    }
+                    Some(_) => {}
+                }
             }
             if let Some(dxf) = shape.dxf()
                 && !self.dxfs.iter().any(|d| d.id == dxf)

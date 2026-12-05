@@ -259,6 +259,7 @@ pipeline-image-traced = Spårade { $file } ({ $width } × { $height }, tröskel 
        *[other] former
     }
 } på lager { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): inte spårad, en bakgrund att rita över
 pipeline-image-nothing-black = Inget är svart: ändra tröskeln, eller invertera om bilden är ljus på mörkt.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Streck { $narrow } till { $wide } breda: fräs dem med följ bana.
@@ -537,6 +538,7 @@ pipeline-text-exploded = Bröt upp text { $id } { $name } i { $count } ritade { 
    *[other] former
 }. Dess ord kan inte redigeras längre.
 pipeline-explode-no-image = projektet har ingen bild att bryta upp
+pipeline-explode-background = bild { $id } är en bakgrund, inte spårad: den har inga former att lösa upp
 pipeline-explode-which-image = projektet har { $count } bilder ({ $images }): ange vilken som ska brytas upp
 pipeline-explode-no-text = projektet har ingen text att bryta upp
 pipeline-explode-which-text = projektet har { $count } texter ({ $texts }): ange vilken som ska brytas upp

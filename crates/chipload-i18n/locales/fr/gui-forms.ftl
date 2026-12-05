@@ -274,6 +274,7 @@ forms-picture-pixels = { $width } × { $height } pixels
 forms-traced-as = Vectorisée en
 forms-traced-outlines = contours
 forms-traced-centre-lines = lignes médianes
+forms-traced-none = aucun, un fond sur lequel dessiner
 forms-position = Position
 forms-picture-reset-position = Le coin de la boîte en X0 Y0
 forms-rotation = Rotation

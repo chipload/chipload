@@ -42,8 +42,8 @@ pub struct Image {
     pub min_area: f64,
     /// How far a traced edge may be simplified away from the picture's edge, mm, 0.01 to 1.
     pub smoothing: f64,
-    /// What it is traced into: the black parts' outlines (for a V-carve) or their centre
-    /// lines (for a follow path).
+    /// What it is traced into: the black parts' outlines (for a V-carve), their centre
+    /// lines (for a follow path), or `none`: a background to draw over.
     // Spec: docs/specs/image-arcs-centrelines.md.
     pub trace: ImageTrace,
     /// Traced edges are fitted with arcs as well as lines.
@@ -59,6 +59,10 @@ pub enum ImageTrace {
     Outline,
     /// Open (or closed) paths along the black strokes' middles.
     CentreLine,
+    /// Not traced: a background to draw over, with no shapes (`none`;
+    /// docs/specs/background-pictures.md).
+    #[serde(rename = "none")]
+    Untraced,
 }
 
 /// Where grey turns black: "auto" or a grey value.

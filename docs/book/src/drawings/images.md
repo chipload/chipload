@@ -133,11 +133,26 @@ path…* takes the picture's path instead.
 - **Operations:** clicking traced shapes on the canvas and adding an operation selects the
   whole image, not the shapes.
 
+## Background pictures
+
+A photo of a part, a scanned sketch or a template can stay a picture, untraced, to draw
+over: **trace none** (`--trace none` on the command line).
+
+- **No shapes:** nothing is traced, so no operation can use it. It never reaches the G-code,
+  the setup sheet or the simulation.
+- **Placed as any picture:** moved, turned and sized the same way. Its trace settings are
+  kept, unused.
+- **Traced later:** choosing outlines or centre lines traces it from those settings. Going
+  back to none removes its traced shapes; operations that used its layer then find nothing
+  and say so.
+- **Explode** has nothing to turn into drawn shapes, and says so.
+
 ## On the command line
 
 ```
 chipload image add part.chipload logo.png --width 120 --at 10,10 --threshold auto
 chipload image add part.chipload signature.png --width 80 --trace centre-line
+chipload image add part.chipload chair.jpg --width 450 --trace none   # a background
 chipload image set part.chipload 1 --threshold 140 --blur 2 --invert true --arcs false
 chipload image set part.chipload 1 --rotate 30         # turned 30° about its centre
 chipload place part.chipload --image 1 --at 10,10      # as for a DXF: --at, --rotate, --width
@@ -148,7 +163,8 @@ chipload image remove part.chipload 1
 
 - **`image add`:** the layer is the file's name unless `--layer` says otherwise. It reports
   how many shapes were traced, the threshold, the specks dropped, and whether black touches
-  the border; for centre lines also the stroke widths and the dots left out.
+  the border; for centre lines also the stroke widths and the dots left out. For a
+  background picture it says so, with its size.
 - **`image preview`:** writes the black-and-white picture exactly as it is traced.
 - **`chipload set`:** also reaches the settings (`drawing.images.0.threshold=140`). The image
   is then traced again, as with `image set`, also for `--set` on a single run.
@@ -157,6 +173,6 @@ chipload image remove part.chipload 1
 
 `drawing.images` in the [project file](../reference/project-file.md#image): `id`, `file`,
 `sha256`, `data` (the picture, base64), `layer`, `x`, `y`, `width`, `threshold` (a number
-or `"auto"`), `invert`, `blur`, `min_area`, `smoothing`, `trace` (`"outline"` or
-`"centre_line"`), `arcs`. The traced shapes are `path` shapes with `"image": id`. Images in
+or `"auto"`), `invert`, `blur`, `min_area`, `smoothing`, `trace` (`"outline"`,
+`"centre_line"` or `"none"`, a background), `arcs`. The traced shapes are `path` shapes with `"image": id`. Images in
 projects from Chipload 0.15 open as outlines without arcs, exactly as they were traced.

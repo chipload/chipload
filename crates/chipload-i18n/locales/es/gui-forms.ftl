@@ -274,6 +274,7 @@ forms-picture-pixels = { $width } × { $height } píxeles
 forms-traced-as = Vectorizada como
 forms-traced-outlines = contornos
 forms-traced-centre-lines = líneas centrales
+forms-traced-none = ninguno, un fondo sobre el que dibujar
 forms-position = Posición
 forms-picture-reset-position = La esquina del recuadro en X0 Y0
 forms-rotation = Rotación

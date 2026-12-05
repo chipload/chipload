@@ -111,6 +111,7 @@ job-shape-id-range = måste vara mellan 1 och next_shape_id - 1 ({ $most }), fic
 # drawing.images, drawing.dxfs and drawing.texts are places in the project file; $id is
 # a number.
 job-no-image = ingen bild { $id } i drawing.images
+job-image-untraced = bild { $id } är en bakgrund och har inga former
 job-no-model = ingen modell { $id } i drawing.models
 job-relief-stepover = får vara högst { $most } av verktyget, är { $got }
 job-relief-allowance = måste vara 0 eller mer, är { $got }

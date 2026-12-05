@@ -267,6 +267,7 @@ pipeline-image-traced = { $file } vectorisé ({ $width } × { $height }, seuil {
        *[other] formes
     }
 } sur le calque { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }) : non vectorisée, un fond sur lequel dessiner
 pipeline-image-nothing-black = Rien n'est noir : changez le seuil, ou inversez si l'image est claire sur fond sombre.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Traits de { $narrow } à { $wide } de large : usinez-les avec un suivi de tracé.
@@ -545,6 +546,7 @@ pipeline-text-exploded = Texte { $id } { $name } décomposé en { $count } { $co
    *[other] formes dessinées
 }. Ses mots ne peuvent plus être modifiés.
 pipeline-explode-no-image = le projet n'a aucune image à décomposer
+pipeline-explode-background = l'image { $id } est un fond, non vectorisée : elle n'a aucune forme à décomposer
 pipeline-explode-which-image = le projet a { $count } images ({ $images }) : indiquez laquelle décomposer
 pipeline-explode-no-text = le projet n'a aucun texte à décomposer
 pipeline-explode-which-text = le projet a { $count } textes ({ $texts }) : indiquez lequel décomposer

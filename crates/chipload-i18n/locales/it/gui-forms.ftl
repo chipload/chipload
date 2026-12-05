@@ -274,6 +274,7 @@ forms-picture-pixels = { $width } × { $height } pixel
 forms-traced-as = Vettorizzata come
 forms-traced-outlines = contorni
 forms-traced-centre-lines = linee mediane
+forms-traced-none = nessuno, uno sfondo su cui disegnare
 forms-position = Posizione
 forms-picture-reset-position = L'angolo del riquadro in X0 Y0
 forms-rotation = Rotazione

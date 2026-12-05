@@ -45,6 +45,7 @@ images-trace = Tracciato
 images-trace-hover = Contorni attorno alle parti nere, per un'incisione a V; oppure le linee mediane dei tratti neri (scrittura a mano, disegni al tratto), per un segui percorso.
 images-trace-outlines = Contorni (incisione a V)
 images-trace-centre-lines = Linee mediane (segui percorso)
+images-trace-none = Nessuno (sfondo su cui disegnare)
 images-arcs = Archi
 images-arcs-hover = Approssima con archi oltre che con linee: programmi più piccoli e moto più fluido per contornature, tasche e segui percorso.
 images-arcs-check = usa archi

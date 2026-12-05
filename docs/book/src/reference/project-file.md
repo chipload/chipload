@@ -310,7 +310,7 @@ A picture traced into shapes: the picture itself, where it goes, and how it beco
 | `sha256` | string | yes | The picture's SHA-256. |
 | `smoothing` | number | yes | How far a traced edge may be simplified away from the picture's edge, mm, 0.01 to 1. |
 | `threshold` | [ImageThreshold](#imagethreshold) | yes | Grey values below this (0–255) are black: 1 to 254, or "auto" to pick it from the picture (Otsu's method). |
-| `trace` | [ImageTrace](#imagetrace) | yes | What it is traced into: the black parts' outlines (for a V-carve) or their centre lines (for a follow path). |
+| `trace` | [ImageTrace](#imagetrace) | yes | What it is traced into: the black parts' outlines (for a V-carve), their centre lines (for a follow path), or `none`: a background to draw over. |
 | `width` | number | yes | The picture's width on the stock, mm; its height follows from the picture. |
 | `x` | number | yes | X of the picture's lower-left corner on the stock, mm. |
 | `y` | number | yes | Y of the picture's lower-left corner on the stock, mm. |
@@ -330,6 +330,8 @@ What a picture is traced into.
 - `"outline"`: Closed outlines round the black parts, black inside.
 
 - `"centre_line"`: Open (or closed) paths along the black strokes' middles.
+
+- `"none"`: Not traced: a background to draw over, with no shapes (`none`; docs/specs/background-pictures.md).
 
 ## InflateProfile
 

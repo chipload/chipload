@@ -429,3 +429,80 @@ fn left_out_shapes_are_found_again_when_the_picture_is_traced_again() {
         outlines.validate()
     );
 }
+
+/// A background picture: placed, never traced (docs/specs/background-pictures.md §2, §9).
+#[test]
+fn a_background_picture_has_no_shapes_until_it_is_traced() {
+    let bytes = logo();
+    let mut new = NewImage::new("logo.png", &bytes, 160.0);
+    new.trace = ImageTrace::Untraced;
+    let (job, report) = add_image(&empty_project(), new).unwrap();
+    assert_eq!(job.drawing.images[0].trace, ImageTrace::Untraced);
+    assert!(job.drawing.shapes.is_empty());
+    assert!(report.shapes.is_empty());
+    assert_eq!((report.width, report.height), (160.0, 80.0));
+    assert_eq!(report.lines.len(), 1, "{:?}", report.lines);
+    assert!(
+        report.lines[0].contains("background to draw over"),
+        "{:?}",
+        report.lines
+    );
+
+    // Traced: the shapes come from the settings it kept.
+    let mut traced = job.clone();
+    traced.drawing.images[0].trace = ImageTrace::Outline;
+    let (traced, reports) = retrace_changed(&job, &traced).unwrap();
+    assert_eq!(reports[0].shapes.len(), 4, "{:?}", reports[0].lines);
+    assert_eq!(traced.drawing.shapes.len(), 4);
+
+    // Back to none: the traced shapes go, the picture stays.
+    let mut back = traced.clone();
+    back.drawing.images[0].trace = ImageTrace::Untraced;
+    let (back, reports) = retrace_changed(&traced, &back).unwrap();
+    assert!(reports[0].shapes.is_empty());
+    assert!(back.drawing.shapes.is_empty());
+    assert_eq!(back.drawing.images.len(), 1);
+}
+
+#[test]
+fn a_background_picture_never_reaches_the_g_code() {
+    let job = chipload_job::load_job(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/corpus/jobs/v18/rest.chipload"),
+    )
+    .unwrap();
+    let bytes = logo();
+    let mut new = NewImage::new("logo.png", &bytes, 160.0);
+    new.trace = ImageTrace::Untraced;
+    let (with, _) = add_image(&job, new).unwrap();
+    let a = chipload_pipeline::run_job(&job).unwrap();
+    let b = chipload_pipeline::run_job(&with).unwrap();
+    let gcode = |r: &chipload_pipeline::RunResult| {
+        r.files.iter().map(|f| f.gcode.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(gcode(&a), gcode(&b));
+}
+
+#[test]
+fn a_shape_naming_a_background_picture_is_a_problem() {
+    let bytes = logo();
+    let (traced, _) = add_image(&empty_project(), NewImage::new("logo.png", &bytes, 80.0)).unwrap();
+    let mut edited = traced.clone();
+    edited.drawing.images[0].trace = ImageTrace::Untraced;
+    let problems = chipload_pipeline::job_problems(&edited);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.short.contains("is a background and has no shapes")),
+        "{problems:?}"
+    );
+}
+
+#[test]
+fn a_background_picture_is_not_exploded() {
+    let bytes = logo();
+    let mut new = NewImage::new("logo.png", &bytes, 80.0);
+    new.trace = ImageTrace::Untraced;
+    let (job, _) = add_image(&empty_project(), new).unwrap();
+    let err = chipload_pipeline::explode::explode_image(&job, 1).unwrap_err();
+    assert!(err.to_string().contains("is a background"), "{err}");
+}

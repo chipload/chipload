@@ -54,7 +54,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      Draw menu, handles, snaps); its RIBBON button waits for the user's choice (a fifth
      column makes the English ribbon miss the 1280 px window by ~6 px);
    - a picture as an untraced background (docs/specs/background-pictures.md, approved
-     2026-12-05): after the ellipse, under schema 44 too;
+     2026-12-05), under schema 44 too: step 1 (`trace: none`, CLI `--trace none`) built;
+     next steps 2 (`image set --reference --length`), 3 (colour on the canvas), 4 (the
+     window);
    - text along any shape (a spline, an ellipse): spec after the ellipse.
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many

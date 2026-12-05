@@ -264,6 +264,7 @@ pipeline-image-traced = Vettorizzata { $file } ({ $width } × { $height }, sogli
        *[other] forme
     }
 } sul layer { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): non vettorizzata, uno sfondo su cui disegnare
 pipeline-image-nothing-black = Niente è nero: cambia la soglia, o inverti se l'immagine è chiara su scuro.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Tratti larghi da { $narrow } a { $wide }: tagliali con un segui percorso.
@@ -542,6 +543,7 @@ pipeline-text-exploded = Testo { $id } { $name } esploso in { $count } { $count 
    *[other] forme disegnate
 }. Le sue parole non possono più essere modificate.
 pipeline-explode-no-image = il progetto non ha un'immagine da esplodere
+pipeline-explode-background = l'immagine { $id } è uno sfondo, non vettorizzata: non ha forme da esplodere
 pipeline-explode-which-image = il progetto ha { $count } immagini ({ $images }): indica quale esplodere
 pipeline-explode-no-text = il progetto non ha un testo da esplodere
 pipeline-explode-which-text = il progetto ha { $count } testi ({ $texts }): indica quale esplodere

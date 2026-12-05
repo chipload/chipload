@@ -137,6 +137,12 @@ pub fn explode_dxf(
 /// the project (explode-pictures-and-texts.md §2), as a DXF's.
 pub fn explode_image(job: &Job, id: u64) -> Result<(Job, ShapesReport), PipelineError> {
     let image = crate::images::find(job, id)?;
+    // A background picture has no shapes to explode (background-pictures.md §7).
+    if image.trace == chipload_job::ImageTrace::Untraced {
+        return Err(PipelineError::Job(
+            Message::new("pipeline-explode-background").arg("id", id),
+        ));
+    }
     let done = Message::new("pipeline-image-exploded")
         .arg("id", id)
         .arg("name", image.file.as_str());

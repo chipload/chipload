@@ -450,6 +450,50 @@ fn an_image_traces_into_centre_lines_and_back() {
 }
 
 #[test]
+fn a_background_picture_is_added_traced_and_untraced() {
+    // docs/specs/background-pictures.md §5.
+    let dir = temp_dir("background");
+    std::fs::copy(corpus("images/logo.png"), dir.join("logo.png")).unwrap();
+    let ok = |args: &[&str]| {
+        let mut all = args.to_vec();
+        all.push("--json");
+        let value = json_of(&chipload(&dir, &all), &all);
+        assert_eq!(value["ok"], json!(true), "{all:?}: {value}");
+        value
+    };
+    ok(&["new", "-o", "p.chipload"]);
+    let added = ok(&[
+        "image",
+        "add",
+        "p.chipload",
+        "logo.png",
+        "--width",
+        "80",
+        "--trace",
+        "none",
+    ]);
+    assert_eq!(added["image"]["shapes"], json!([]), "{added}");
+    let listed = ok(&["image", "list", "p.chipload"]);
+    assert_eq!(listed["images"][0]["trace"], json!("none"));
+    assert_eq!(listed["images"][0]["shapes"], json!(0));
+    let traced = ok(&["image", "set", "p.chipload", "1", "--trace", "outline"]);
+    assert_eq!(traced["image"]["shapes"].as_array().unwrap().len(), 4);
+    let back = ok(&["image", "set", "p.chipload", "1", "--trace", "none"]);
+    assert_eq!(back["image"]["shapes"], json!([]), "{back}");
+    let shapes = ok(&["get", "p.chipload", "drawing.shapes"]);
+    assert_eq!(shapes["value"], json!([]), "{shapes}");
+    // Without --json: the report says what it is.
+    let plain = chipload(&dir, &["image", "set", "p.chipload", "1", "--width", "90"]);
+    assert_eq!(plain.code, Some(0));
+    assert!(
+        plain.stdout.contains("background to draw over"),
+        "{}",
+        plain.stdout
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn dxfs_are_added_listed_placed_updated_and_removed() {
     // docs/specs/drawing-sources.md §2.
     let dir = temp_dir("dxfs");

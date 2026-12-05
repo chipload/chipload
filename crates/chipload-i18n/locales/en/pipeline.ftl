@@ -256,6 +256,7 @@ pipeline-image-traced = Traced { $file } ({ $width } × { $height }, threshold {
        *[other] shapes
     }
 } on layer { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): no trace, a background to draw over
 pipeline-image-nothing-black = Nothing is black: change the threshold, or invert if the picture is light on dark.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Strokes { $narrow } to { $wide } wide: cut them with a follow path.
@@ -535,6 +536,7 @@ pipeline-text-exploded = Exploded text { $id } { $name } into { $count } drawn {
    *[other] shapes
 }. Its words can't be edited again.
 pipeline-explode-no-image = the project has no picture to explode
+pipeline-explode-background = picture { $id } is a background, not traced: it has no shapes to explode
 pipeline-explode-which-image = the project has { $count } pictures ({ $images }): say which to explode
 pipeline-explode-no-text = the project has no text to explode
 pipeline-explode-which-text = the project has { $count } texts ({ $texts }): say which to explode

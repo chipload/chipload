@@ -267,6 +267,7 @@ pipeline-image-traced = Se vectorizó { $file } ({ $width } × { $height }, umbr
        *[other] formas
     }
 } en la capa { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): sin vectorizar, un fondo sobre el que dibujar
 pipeline-image-nothing-black = Nada es negro: cambia el umbral, o invierte si la imagen es clara sobre oscuro.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Trazos de { $narrow } a { $wide } de ancho: córtalos con un seguir trayectoria.
@@ -545,6 +546,7 @@ pipeline-text-exploded = Texto { $id } { $name } descompuesto en { $count } { $c
    *[other] formas dibujadas
 }. Sus palabras ya no se pueden editar.
 pipeline-explode-no-image = el proyecto no tiene ninguna imagen que descomponer
+pipeline-explode-background = la imagen { $id } es un fondo, sin vectorizar: no tiene formas que descomponer
 pipeline-explode-which-image = el proyecto tiene { $count } imágenes ({ $images }): indica cuál descomponer
 pipeline-explode-no-text = el proyecto no tiene ningún texto que descomponer
 pipeline-explode-which-text = el proyecto tiene { $count } textos ({ $texts }): indica cuál descomponer

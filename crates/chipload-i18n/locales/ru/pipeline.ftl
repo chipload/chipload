@@ -163,6 +163,7 @@ pipeline-image-traced = Векторизовано { $file } ({ $width } × { $h
        *[other] объектов
     }
 } на слое { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): без трассировки, фон для черчения поверх
 pipeline-image-nothing-black = Нет чёрных областей: измените порог или включите инверсию, если изображение светлое на тёмном фоне.
 pipeline-image-strokes = Ширина штрихов от { $narrow } до { $wide }: используйте обработку вдоль линии.
 pipeline-image-closed-lines = { $count ->
@@ -392,6 +393,7 @@ pipeline-text-exploded = Текст { $id } { $name } разбит на { $count
    *[other] начерченных объектов
 }. Изменить содержимое текста больше не получится.
 pipeline-explode-no-image = в проекте нет изображения для разбиения
+pipeline-explode-background = изображение { $id } — фон без трассировки: в нём нет фигур для разбиения
 pipeline-explode-which-image = в проекте изображений: { $count } ({ $images }); укажите, какое разбить
 pipeline-explode-no-text = в проекте нет текста для разбиения
 pipeline-explode-which-text = в проекте текстов: { $count } ({ $texts }); укажите, какой разбить

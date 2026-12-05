@@ -475,6 +475,20 @@ fn traced(image: &Image) -> Result<Traced, PipelineError> {
 fn traced_picture(picture: &Decoded, image: &Image) -> Result<Traced, PipelineError> {
     let settings = settings(image);
     match image.trace {
+        // A background to draw over: no shapes (docs/specs/background-pictures.md §2).
+        ImageTrace::Untraced => Ok(Traced {
+            paths: Vec::new(),
+            centre_lines: false,
+            threshold: 0,
+            dropped: 0,
+            without_arcs: 0,
+            unsimplified: 0,
+            dots: 0,
+            widths: None,
+            black_at_border: false,
+            width: image.width,
+            height: image.width * f64::from(picture.height) / f64::from(picture.width.max(1)),
+        }),
         ImageTrace::Outline => {
             let t = chipload_image::trace(picture, &settings, image.width)?;
             let paths = t
@@ -648,7 +662,39 @@ fn default_layer(job: &Job, file: &str, id: u64) -> String {
 
 fn report(image: &Image, trace: &Traced, shapes: Vec<u64>) -> ImageReport {
     let count = trace.paths.len();
-    let mut lines = vec![
+    let lines = if image.trace == ImageTrace::Untraced {
+        vec![
+            Message::new("pipeline-image-background")
+                .arg("file", image.file.as_str())
+                .arg("width", Value::LengthNumber(trace.width, Digits::Fixed(1)))
+                .arg("height", Value::Length(trace.height, Digits::Fixed(1))),
+        ]
+    } else {
+        let mut lines = traced_lines(image, trace, count);
+        lines.extend(detail_lines(image, trace, count));
+        lines
+    };
+    ImageReport {
+        id: image.id,
+        shapes,
+        threshold: trace.threshold,
+        dropped: trace.dropped,
+        unsimplified: trace.unsimplified,
+        without_arcs: trace.without_arcs,
+        centre_lines: trace.centre_lines,
+        dots: trace.dots,
+        widths: trace.widths,
+        black_at_border: trace.black_at_border,
+        width: trace.width,
+        height: trace.height,
+        lines: lines.iter().map(Message::english).collect(),
+        messages: lines,
+    }
+}
+
+/// The first line of a trace's report: what was traced, how big, into how many paths.
+fn traced_lines(image: &Image, trace: &Traced, count: usize) -> Vec<Message> {
+    vec![
         Message::new("pipeline-image-traced")
             .arg("file", image.file.as_str())
             .arg("width", Value::LengthNumber(trace.width, Digits::Fixed(1)))
@@ -665,7 +711,12 @@ fn report(image: &Image, trace: &Traced, shapes: Vec<u64>) -> ImageReport {
             .arg("count", count)
             .arg("lines", if trace.centre_lines { "yes" } else { "no" })
             .arg("layer", image.layer.as_str()),
-    ];
+    ]
+}
+
+/// The rest of a trace's report: what was dropped, simplified or noticed.
+fn detail_lines(image: &Image, trace: &Traced, count: usize) -> Vec<Message> {
+    let mut lines = Vec::new();
     if count == 0 && trace.dots == 0 {
         lines.push(Message::new("pipeline-image-nothing-black"));
     }
@@ -700,20 +751,5 @@ fn report(image: &Image, trace: &Traced, shapes: Vec<u64>) -> ImageReport {
     if trace.unsimplified > 0 {
         lines.push(Message::new("pipeline-image-unsimplified").arg("count", trace.unsimplified));
     }
-    ImageReport {
-        id: image.id,
-        shapes,
-        threshold: trace.threshold,
-        dropped: trace.dropped,
-        unsimplified: trace.unsimplified,
-        without_arcs: trace.without_arcs,
-        centre_lines: trace.centre_lines,
-        dots: trace.dots,
-        widths: trace.widths,
-        black_at_border: trace.black_at_border,
-        width: trace.width,
-        height: trace.height,
-        lines: lines.iter().map(Message::english).collect(),
-        messages: lines,
-    }
+    lines
 }

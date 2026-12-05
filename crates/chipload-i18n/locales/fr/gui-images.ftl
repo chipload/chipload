@@ -45,6 +45,7 @@ images-trace = Tracé
 images-trace-hover = Contours autour des parties noires, pour une gravure en V ; ou lignes médianes des traits noirs (écriture, dessin au trait), pour un suivi de tracé.
 images-trace-outlines = Contours (gravure en V)
 images-trace-centre-lines = Lignes médianes (suivi de tracé)
+images-trace-none = Aucun (fond sur lequel dessiner)
 images-arcs = Arcs
 images-arcs-hover = Ajuster des arcs en plus des lignes : programmes plus courts et mouvements plus fluides pour les contours, poches et suivis de tracé.
 images-arcs-check = ajuster des arcs

@@ -45,6 +45,7 @@ images-trace = Ergebnis
 images-trace-hover = Umrisse um die schwarzen Bereiche, für eine V-Gravur; oder die Mittellinien schwarzer Striche (Handschrift, Strichzeichnungen), für Pfad folgen.
 images-trace-outlines = Umrisse (V-Gravur)
 images-trace-centre-lines = Mittellinien (Pfad folgen)
+images-trace-none = Keine (Hintergrund zum Nachzeichnen)
 images-arcs = Bögen
 images-arcs-hover = Neben Linien auch Bögen anpassen: kleinere Programme und ruhigere Bewegung für Konturen, Taschen und Pfad folgen.
 images-arcs-check = Bögen anpassen

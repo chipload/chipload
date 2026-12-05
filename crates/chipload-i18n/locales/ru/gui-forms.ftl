@@ -231,6 +231,7 @@ forms-picture-pixels = { $width } × { $height } пикселей
 forms-traced-as = Векторизация
 forms-traced-outlines = границы
 forms-traced-centre-lines = средние линии
+forms-traced-none = нет, фон для рисования поверх
 forms-position = Положение
 forms-picture-reset-position = Угол рамки в X0 Y0
 forms-rotation = Поворот

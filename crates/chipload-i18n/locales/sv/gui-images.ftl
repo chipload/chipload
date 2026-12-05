@@ -45,6 +45,7 @@ images-trace = Spårning
 images-trace-hover = Konturer runt de svarta delarna, för V-gravyr; eller mittlinjer i svarta streck (handskrift, linjeteckningar), för Följ bana.
 images-trace-outlines = Konturer (V-gravyr)
 images-trace-centre-lines = Mittlinjer (följ bana)
+images-trace-none = Ingen (bakgrund att rita på)
 images-arcs = Bågar
 images-arcs-hover = Anpassa bågar såväl som linjer: mindre program och mjukare rörelser för konturfräsning, fickor och följ bana.
 images-arcs-check = anpassa bågar

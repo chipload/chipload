@@ -121,8 +121,8 @@ pub struct Settings {
     /// How far an edge may be simplified, mm, 0.01 to 1 (default 0.05).
     #[arg(value_parser = crate::lengths::length, long)]
     smoothing: Option<f64>,
-    /// What to trace: outline (for a V-carve, default) or centre-line (strokes, for a
-    /// follow path).
+    /// What to trace: outline (for a V-carve, default), centre-line (strokes, for a
+    /// follow path) or none (a background to draw over, no shapes).
     #[arg(long, value_parser = parse_trace)]
     trace: Option<ImageTrace>,
     /// Fit arcs as well as lines (true or false; default true).
@@ -133,8 +133,11 @@ pub struct Settings {
 fn parse_trace(text: &str) -> Result<ImageTrace, String> {
     match text {
         "outline" => Ok(ImageTrace::Outline),
+        "none" => Ok(ImageTrace::Untraced),
         "centre-line" | "centre_line" | "center-line" | "center_line" => Ok(ImageTrace::CentreLine),
-        _ => Err(format!("expected outline or centre-line, got {text:?}")),
+        _ => Err(format!(
+            "expected outline, centre-line or none, got {text:?}"
+        )),
     }
 }
 
@@ -469,6 +472,7 @@ fn trace_text(trace: ImageTrace) -> &'static str {
     match trace {
         ImageTrace::Outline => "outlines",
         ImageTrace::CentreLine => "centre lines",
+        ImageTrace::Untraced => "none",
     }
 }
 

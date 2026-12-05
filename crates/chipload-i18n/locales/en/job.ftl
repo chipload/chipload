@@ -111,6 +111,7 @@ job-shape-id-range = must be between 1 and next_shape_id - 1 ({ $most }), got { 
 # drawing.images, drawing.dxfs and drawing.texts are places in the project file; $id is
 # a number.
 job-no-image = no image { $id } in drawing.images
+job-image-untraced = picture { $id } is a background and has no shapes
 job-no-model = no model { $id } in drawing.models
 job-relief-stepover = must be at most { $most } of the tool, got { $got }
 job-relief-allowance = must be 0 or more, got { $got }

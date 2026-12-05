@@ -167,3 +167,11 @@ chipload image set part.chipload 3 --reference "12,40 310,44" --length 400
    after import. *Instead:* keep pictures to `--width` in the CLI, as decided in
    scale-and-stretch.md.
 7. **Schema 44 shared** with ellipse.md. *Instead:* a version each.
+
+## As built
+
+- **Step 1** (`trace: none`): as specified. In the code the value is
+  `ImageTrace::Untraced` (written `none`), since `None` reads as an `Option`. A shape
+  naming a background picture is the problem `job-image-untraced`. *Explode* on one is
+  refused with a message (§7). The window shows *none* in a picture's properties; its
+  image window gets the choice in step 4.

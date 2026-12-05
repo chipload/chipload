@@ -68,6 +68,7 @@ job-text-height = должно быть больше 0 и не больше { $m
 job-text-spacing = должно быть не больше { $heights } высот в любую сторону ({ $most }), получено { $got }
 job-shape-id-range = должно быть от 1 до next_shape_id - 1 ({ $most }), получено { $got }
 job-no-image = нет изображения { $id } в drawing.images
+job-image-untraced = изображение { $id } — фон, у него нет фигур
 job-no-model = нет модели { $id } в drawing.models
 job-relief-stepover = должно быть не больше { $most } инструмента, а не { $got }
 job-relief-allowance = должно быть 0 или больше, а не { $got }

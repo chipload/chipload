@@ -274,6 +274,7 @@ forms-picture-pixels = { $width } × { $height } pixlar
 forms-traced-as = Spårad som
 forms-traced-outlines = konturer
 forms-traced-centre-lines = mittlinjer
+forms-traced-none = ingen, en bakgrund att rita på
 forms-position = Läge
 forms-picture-reset-position = Ramens hörn i X0 Y0
 forms-rotation = Rotation

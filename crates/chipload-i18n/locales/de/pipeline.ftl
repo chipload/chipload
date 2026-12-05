@@ -262,6 +262,7 @@ pipeline-image-traced = { $file } nachgezeichnet ({ $width } × { $height }, Sch
        *[other] Formen
     }
 } auf Layer { $layer }.
+pipeline-image-background = { $file } ({ $width } × { $height }): nicht nachgezeichnet, ein Hintergrund zum Darüberzeichnen
 pipeline-image-nothing-black = Nichts ist schwarz: ändern Sie den Schwellwert, oder invertieren Sie, falls das Bild hell auf dunkel ist.
 # $narrow is a length without its unit, $wide with it.
 pipeline-image-strokes = Striche { $narrow } bis { $wide } breit: fräsen Sie sie mit Pfad folgen.
@@ -540,6 +541,7 @@ pipeline-text-exploded = Text { $id } { $name } in { $count } gezeichnete { $cou
    *[other] Formen
 } aufgelöst. Seine Wörter können nicht mehr bearbeitet werden.
 pipeline-explode-no-image = das Projekt hat kein Bild zum Auflösen
+pipeline-explode-background = Bild { $id } ist ein Hintergrund, nicht nachgezeichnet: es hat keine Formen zum Auflösen
 pipeline-explode-which-image = das Projekt hat { $count } Bilder ({ $images }): Geben Sie an, welches aufgelöst werden soll
 pipeline-explode-no-text = das Projekt hat keinen Text zum Auflösen
 pipeline-explode-which-text = das Projekt hat { $count } Texte ({ $texts }): Geben Sie an, welcher aufgelöst werden soll

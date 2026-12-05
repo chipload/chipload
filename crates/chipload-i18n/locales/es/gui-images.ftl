@@ -45,6 +45,7 @@ images-trace = Vectorizado
 images-trace-hover = Contornos alrededor de las partes negras, para un tallado en V; o las líneas centrales de los trazos negros (letra manuscrita, dibujo lineal), para un seguir trayectoria.
 images-trace-outlines = Contornos (tallado en V)
 images-trace-centre-lines = Líneas centrales (seguir trayectoria)
+images-trace-none = Ninguno (fondo sobre el que dibujar)
 images-arcs = Arcos
 images-arcs-hover = Ajustar arcos además de líneas: programas más pequeños y movimiento más suave para contorneados, cajeras y seguir trayectoria.
 images-arcs-check = ajustar arcos

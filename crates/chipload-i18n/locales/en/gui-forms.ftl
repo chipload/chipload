@@ -275,6 +275,7 @@ forms-picture-pixels = { $width } × { $height } pixels
 forms-traced-as = Traced as
 forms-traced-outlines = outlines
 forms-traced-centre-lines = centre lines
+forms-traced-none = none, a background to draw over
 forms-position = Position
 forms-picture-reset-position = The box's corner at X0 Y0
 forms-rotation = Rotation

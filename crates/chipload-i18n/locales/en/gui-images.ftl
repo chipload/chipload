@@ -45,6 +45,7 @@ images-trace = Trace
 images-trace-hover = Outlines round the black parts, for a V-carve; or the centre lines of black strokes (handwriting, line art), for a follow path.
 images-trace-outlines = Outlines (V-carve)
 images-trace-centre-lines = Centre lines (follow path)
+images-trace-none = None (background to draw over)
 images-arcs = Arcs
 images-arcs-hover = Fit arcs as well as lines: smaller programs and smoother motion for profiles, pockets and follow paths.
 images-arcs-check = fit arcs

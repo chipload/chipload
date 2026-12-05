@@ -274,6 +274,7 @@ forms-picture-pixels = { $width } × { $height } Pixel
 forms-traced-as = Nachgezeichnet als
 forms-traced-outlines = Umrisse
 forms-traced-centre-lines = Mittellinien
+forms-traced-none = nicht, ein Hintergrund zum Nachzeichnen
 
 forms-position = Position
 forms-picture-reset-position = Ecke des Rahmens auf X0 Y0

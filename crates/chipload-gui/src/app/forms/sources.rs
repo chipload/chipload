@@ -132,6 +132,7 @@ pub(in crate::app) fn image_form(ui: &mut egui::Ui, edit: &EditJob, id: u64) -> 
                 ui.label(match image.trace {
                     ImageTrace::Outline => t!(ui, "forms-traced-outlines"),
                     ImageTrace::CentreLine => t!(ui, "forms-traced-centre-lines"),
+                    ImageTrace::Untraced => t!(ui, "forms-traced-none"),
                 });
                 ui.end_row();
                 // The picture's height follows from its width; its box is turned with it

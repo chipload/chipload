@@ -1086,7 +1086,7 @@
         },
         "trace": {
           "$ref": "#/$defs/ImageTrace",
-          "description": "What it is traced into: the black parts' outlines (for a V-carve) or their centre\nlines (for a follow path)."
+          "description": "What it is traced into: the black parts' outlines (for a V-carve), their centre\nlines (for a follow path), or `none`: a background to draw over."
         },
         "width": {
           "description": "The picture's width on the stock, mm; its height follows from the picture.",
@@ -1151,6 +1151,11 @@
         {
           "const": "centre_line",
           "description": "Open (or closed) paths along the black strokes' middles.",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "description": "Not traced: a background to draw over, with no shapes (`none`;\ndocs/specs/background-pictures.md).",
           "type": "string"
         }
       ]

@@ -762,6 +762,7 @@ fn trace_name(ui: &egui::Ui, trace: ImageTrace) -> String {
     match trace {
         ImageTrace::Outline => t!(ui, "images-trace-outlines"),
         ImageTrace::CentreLine => t!(ui, "images-trace-centre-lines"),
+        ImageTrace::Untraced => t!(ui, "images-trace-none"),
     }
 }
 
