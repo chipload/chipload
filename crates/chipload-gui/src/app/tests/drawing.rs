@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+use egui_kittest::kittest::Queryable;
 
 #[test]
 fn each_kind_is_drawn_by_clicks_and_selected() {
@@ -1313,4 +1314,35 @@ fn a_polyline_closed_by_another_is_still_edited_alone() {
     app.clicked_shape = app.shape_at(outline, (239.5, 115.0));
     app.click(Some(outline), false);
     assert_eq!(app.selected_shape(), Some(first));
+}
+
+/// The circle and the ellipse share a ribbon button: the one drawn last shows, and its
+/// arrow's menu offers both shapes' ways to draw.
+#[test]
+fn the_circle_and_ellipse_share_a_ribbon_button() {
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(1280.0, 800.0))
+        .build_eframe(|_| drawn_part());
+    harness.run();
+    assert!(harness.query_by_label("Circle").is_some());
+    assert!(harness.query_by_label("Ellipse").is_none());
+    harness.get_by_label("Circle").click_secondary();
+    harness.run();
+    harness.get_by_label("Centre and corner").click();
+    harness.run();
+    assert_eq!(
+        harness.state().sketch().map(|s| s.tool),
+        Some(Tool::EllipseCentre)
+    );
+    harness.key_press(egui::Key::Escape);
+    harness.run();
+    assert!(harness.query_by_label("Ellipse").is_some());
+    assert!(harness.query_by_label("Circle").is_none());
+    harness.get_by_label("Ellipse").click();
+    harness.run();
+    assert_eq!(
+        harness.state().sketch().map(|s| s.tool),
+        Some(Tool::EllipseCentre),
+        "the way it was drawn last"
+    );
 }

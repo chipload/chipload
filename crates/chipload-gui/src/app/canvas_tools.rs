@@ -34,6 +34,8 @@ pub struct CanvasTools {
     /// Each shape's way of drawing in use, by its first tool, as last chosen; the first
     /// when none is (docs/specs/drawing-variants.md §3).
     pub variants: std::collections::BTreeMap<Tool, Tool>,
+    /// The shape the ribbon's shared circle and ellipse button shows: the one drawn last.
+    pub round: Tool,
     /// The number of sides new polygons get, as last chosen.
     pub polygon_sides: u32,
     /// The radius new polylines' corners get, mm, as last chosen (0 sharp;
@@ -82,6 +84,7 @@ impl Default for CanvasTools {
             typed: None,
             last_tool: None,
             variants: std::collections::BTreeMap::new(),
+            round: Tool::Circle,
             polygon_sides: crate::draw::POLYGON_SIDES_DEFAULT,
             polyline_radius: 0.0,
             construction_mode: false,

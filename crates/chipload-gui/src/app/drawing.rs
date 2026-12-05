@@ -57,6 +57,9 @@ impl ChiploadApp {
             self.set_tool(ActiveTool::Draw(sketch));
             self.canvas_tools.last_tool = Some(tool);
             self.canvas_tools.variants.insert(tool.shape(), tool);
+            if matches!(tool.shape(), Tool::Circle | Tool::Ellipse) {
+                self.canvas_tools.round = tool.shape();
+            }
         }
     }
 

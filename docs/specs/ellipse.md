@@ -175,7 +175,8 @@ with. The exporter writes R12, which has no ELLIPSE entity.
   without Shift's steps, since they only move along their axis), no dashed box for one
   selected ellipse (it has its own handles), snaps at its centre and axis ends (its
   fitted arcs offer no ends or centres, as a spline's don't).
-  - **Not yet in the ribbon:** the DRAW group's small buttons are four to a row; a ninth
-    needs a fifth column, and then the English ribbon no longer fits the default
-    1280-pixel window with its names (it needs 1300). Where its button goes is for the
-    user to decide.
+  - **In the ribbon** (the user, 2026-12-05, "as recommended"): the DRAW group's small
+    buttons are four to a row, and a ninth would need a fifth column, which the English
+    ribbon can't fit in the default 1280-pixel window with its names. So the ellipse
+    shares the circle's button: it shows whichever of the two was drawn last, and its
+    arrow's menu lists both shapes' ways to draw under their names.

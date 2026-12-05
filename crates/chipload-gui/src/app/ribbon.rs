@@ -64,14 +64,27 @@ fn draw_group(app: &mut ChiploadApp, ui: &mut egui::Ui) {
     let can_draw = app.can_draw();
     // The shape tools as small icon buttons, three to a row, each named with
     // its key on hover (docs/specs/drawing-input.md §2).
-    let tools = [
+    // The circle and the ellipse share a button: the one drawn last, its arrow offering
+    // both shapes' ways to draw (the user, 2026-12-05: a ninth button would not fit).
+    let round = if app.canvas_tools.round == Tool::Ellipse {
+        (
+            Tool::Ellipse,
+            Icon::Ellipse,
+            t!(ui, "header-ellipse"),
+            t!(ui, "header-ellipse-hover"),
+            Action::DrawEllipse,
+        )
+    } else {
         (
             Tool::Circle,
             Icon::Circle,
             t!(ui, "header-circle"),
             t!(ui, "header-circle-hover"),
             Action::DrawCircle,
-        ),
+        )
+    };
+    let tools = [
+        round,
         (
             Tool::Rectangle,
             Icon::Rectangle,
@@ -129,7 +142,8 @@ fn draw_group(app: &mut ChiploadApp, ui: &mut egui::Ui) {
                     // The shape's way of drawing in use; the arrow offers the others
                     // (docs/specs/drawing-variants.md §3).
                     let tool = app.variant_in_use(*shape);
-                    let several = shape.variants().len() > 1;
+                    let several =
+                        shape.variants().len() > 1 || matches!(shape, Tool::Circle | Tool::Ellipse);
                     let active = app.sketch().is_some_and(|s| s.tool.shape() == *shape);
                     let mut hint = format!("{label}: {}", variant_hint(ui, tool, hint));
                     if several {
@@ -138,8 +152,14 @@ fn draw_group(app: &mut ChiploadApp, ui: &mut egui::Ui) {
                     let icon = variant_icon(tool, *icon);
                     let response = small_ribbon_button(ui, icon, label, can_draw, active, None)
                         .on_hover_text(hover_keys(&hint, *action));
-                    let click = if several {
-                        split_button(ui, &response, tool, can_draw)
+                    let click = if matches!(shape, Tool::Circle | Tool::Ellipse) {
+                        let groups = [
+                            (Some(t!(ui, "header-circle")), Tool::Circle),
+                            (Some(t!(ui, "header-ellipse")), Tool::Ellipse),
+                        ];
+                        split_button(ui, &response, tool, &groups, can_draw)
+                    } else if several {
+                        split_button(ui, &response, tool, &[(None, *shape)], can_draw)
                     } else {
                         response.clicked().then_some(tool)
                     };
@@ -855,11 +875,13 @@ const SPLIT_ARROW: f32 = 0.38;
 /// A small ribbon button that is also a split button (docs/specs/drawing-variants.md §3):
 /// a small triangle in its lower right corner; a click there, or a right-click, opens the
 /// menu of the shape's ways to draw. The tool to start: `in_use` on a click elsewhere, or
-/// the variant chosen from the menu.
+/// the variant chosen from the menu. `groups`: the shapes whose variants the menu lists,
+/// each under its name when it has one.
 fn split_button(
     ui: &mut egui::Ui,
     response: &Response,
     in_use: Tool,
+    groups: &[(Option<String>, Tool)],
     enabled: bool,
 ) -> Option<Tool> {
     let rect = response.rect;
@@ -884,10 +906,18 @@ fn split_button(
     let open = (on_arrow || response.secondary_clicked()).then_some(egui::SetOpenCommand::Toggle);
     let mut chosen = None;
     egui::Popup::menu(response).open_memory(open).show(|ui| {
-        for &variant in in_use.variants() {
-            let name = variant_name(ui, variant);
-            if ui.selectable_label(variant == in_use, name).clicked() {
-                chosen = Some(variant);
+        for (index, (heading, shape)) in groups.iter().enumerate() {
+            if index > 0 {
+                ui.separator();
+            }
+            if let Some(heading) = heading {
+                ui.strong(heading.as_str());
+            }
+            for &variant in shape.variants() {
+                let name = variant_name(ui, variant);
+                if ui.selectable_label(variant == in_use, name).clicked() {
+                    chosen = Some(variant);
+                }
             }
         }
     });

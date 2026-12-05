@@ -71,9 +71,11 @@ Chipload draws the parts it cuts, with or without a DXF:
   command line: `chipload shape add P spline --points "0,0 20,15 45,5 60,20" [--closed]`,
   and `shape set P ID --points … --closed`. Moving, turning, mirroring and scaling move
   its points, and the curve follows exactly.
-- **Ellipse** (**E**, or *Draw > Ellipse*): two opposite corners of the box it fits in.
-  Another way: **Centre and corner**, its centre, then a corner of its box (E again
-  while it waits for the first click, or the Draw menu). Type `@120,60` after the first click for its size (from the centre, half of it:
+- **Ellipse** (**E**, *Draw > Ellipse*, or the ribbon's circle button, which it shares
+  with the circle): two opposite corners of the box it fits in. Another way: **Centre and
+  corner**, its centre, then a corner of its box (E again while it waits for the first
+  click, the Draw menu, or the shared button's arrow). The shared button shows whichever
+  of the two you drew last; its arrow lists both shapes' ways to draw. Type `@120,60` after the first click for its size (from the centre, half of it:
   `@60,30`). It keeps its centre, its length along its own X axis, its width along its
   own Y axis, and its angle, all in its form. Handles: the centre moves it, the end of
   each axis changes that axis, and the handle beyond the end of its length turns it
