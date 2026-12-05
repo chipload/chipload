@@ -1,6 +1,6 @@
 # Spec: drawn ellipses
 
-Status: **draft 2026-12-05**, for review. Asked for in issue #19 (Tom, item 1): "draw an
+Status: **approved 2026-12-05** (the user: "Go ahead as recommended"; §10 as recommended). Asked for in issue #19 (Tom, item 1): "draw an
 ellipse directly as a feature, if possible with X and Y length directly typed in,
 switching the axes with tab-key. The handle to turn it around its center (as for
 rectangle) would be great too."

@@ -6,6 +6,7 @@
 pub mod chain;
 pub mod corners;
 pub mod cutter;
+pub mod ellipse;
 pub mod fit;
 pub mod fold;
 pub mod math;

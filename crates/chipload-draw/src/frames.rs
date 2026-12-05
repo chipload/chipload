@@ -8,7 +8,6 @@ use chipload_core::math;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use chipload_core::Point;
-use chipload_core::fit::fit_path;
 use chipload_core::primitives::{Arc, Line, Primitive};
 use chipload_core::tolerances::{ARC_APPROX_TOL_MM, CHAIN_TOL_MM};
 
@@ -443,24 +442,10 @@ fn chamfered(path: &mut Path, a: f64, b: f64, r: f64) {
     }
 }
 
-/// The ellipse with half-axes `a`, `b`, as arcs within the arc tolerance: points close
-/// enough that their chords stay within a tenth of it (closer where it curves tighter),
-/// fitted within the rest.
+/// The ellipse with half-axes `a`, `b`, as arcs within the arc tolerance
+/// (`chipload_core::ellipse`, which drawn ellipses use too).
 fn oval(path: &mut Path, a: f64, b: f64) {
-    let tol = ARC_APPROX_TOL_MM / 10.0;
-    let mut points = Vec::new();
-    let mut t = 0.0;
-    while t < TAU {
-        let (sin, cos) = math::sin_cos(t);
-        points.push((a * cos, b * sin));
-        // How fast the point moves with t, and the radius of the curve there: a chord of
-        // length L sags L² / 8ρ.
-        let speed = (a * a * sin * sin + b * b * cos * cos).sqrt();
-        let curve = speed.powi(3) / (a * b);
-        let step = (8.0 * curve * tol).sqrt();
-        t += (step / speed).min(TAU / 16.0);
-    }
-    path.prims = fit_path(&points, true, ARC_APPROX_TOL_MM - tol, true);
+    path.prims = chipload_core::ellipse::segments(a, b, ARC_APPROX_TOL_MM);
 }
 
 /// The top side an arc of height `r` above the top corners; with `r` the whole height the

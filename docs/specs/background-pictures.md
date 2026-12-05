@@ -1,6 +1,6 @@
 # Spec: a picture as a background to draw over
 
-Status: **draft 2026-12-05**, for review. Asked for in issue #19 (Tom, item 2): "Some
+Status: **approved 2026-12-05** (the user: "Go ahead as recommended"; §10 as recommended). Asked for in issue #19 (Tom, item 2): "Some
 pictures are meant as template, to draw Splines along whatever contours. Do you think it
 is possible to add a possibility to import an image without vectorizing, simply as
 'background'. The images imported for vectorizing look as if they were edited for the
