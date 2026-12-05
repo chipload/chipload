@@ -55,7 +55,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      column makes the English ribbon miss the 1280 px window by ~6 px);
    - ~~a picture as an untraced background~~ built 2026-12-05
      (docs/specs/background-pictures.md, steps 1–4, schema 44 shared with the ellipse);
-   - text along any shape (a spline, an ellipse): spec after the ellipse.
+   - text along any shape (a spline, an ellipse): spec draft docs/specs/text-along-shape.md
+     (2026-12-05), for the user's review.
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many
    tools make it a problem. Perhaps later: the oval frame as tangent arcs (biarcs).
