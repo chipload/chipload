@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Images - Chipload 0.41.0 user guide</title>
+        <title>Images - Chipload 0.42.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
+            window.path_to_searchindex_js = "../searchindex-09352937.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.42.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -301,18 +301,63 @@ same window opens (its button says <strong>Apply</strong>).</li>
 <li><strong>Edit its shapes by hand:</strong> right-click &gt; <strong>Explode into shapes…</strong> makes them drawn
 shapes and takes the picture out of the project (<a href="explode.html">Exploding</a>).</li>
 <li><strong>See it:</strong> <strong>Images</strong> on the canvas’s navigation bar (or <em>View &gt; Show images</em>) shows the
-pictures faintly on the stock top, over the simulated stock and under the drawing, in
-top view and 3D, for comparing the traced shapes, and the cut, with the picture.</li>
+pictures in their colours, faded to half, on the stock top, over the simulated stock and
+under the drawing, in top view and 3D, for comparing the traced shapes, and the cut,
+with the picture. The image window’s preview stays black and white: that is what the
+trace sees.</li>
 <li><strong>Leaving shapes out:</strong> with the picture selected, Ctrl+click a shape to leave it out of
 the operation (<a href="several.html#what-an-operation-selects">What an operation selects</a>).</li>
 <li><strong>Operations:</strong> clicking traced shapes on the canvas and adding an operation selects the
 whole image, not the shapes.</li>
 </ul>
+<h2 id="background-pictures"><a class="header" href="#background-pictures">Background pictures</a></h2>
+<p>A photo of a part, a scanned sketch or a template can stay a picture, untraced, to draw
+over: <strong>Trace: None (background to draw over)</strong> in the image window (<code>--trace none</code> on the
+command line). The window then hides the black-and-white settings and shows the picture
+in its colours.</p>
+<ul>
+<li>
+<p><strong>Scaled right after importing:</strong> the Scale tool starts with the picture selected. Click
+two points on it whose distance you know, then type the distance; the first point stays
+where it is. Esc keeps the width it was imported with.</p>
+</li>
+<li>
+<p><strong>Drawing over it:</strong> clicks inside it go to the drawing tools and the shapes, as if it
+weren’t there, and snaps ignore it. Draw splines, polylines and arcs on top.</p>
+</li>
+<li>
+<p><strong>Selecting it:</strong> click its <strong>edge</strong>, or its row in the Browser. It then has its box with
+handles, as any picture: move, scale by the corners, turn; Delete removes it.</p>
+</li>
+<li>
+<p><strong>No shapes:</strong> nothing is traced, so no operation can use it. It never reaches the G-code,
+the setup sheet or the simulation.</p>
+</li>
+<li>
+<p><strong>Placed as any picture:</strong> moved, turned and sized the same way. Its trace settings are
+kept, unused.</p>
+</li>
+<li>
+<p><strong>Traced later:</strong> choosing outlines or centre lines traces it from those settings. Going
+back to none removes its traced shapes; operations that used its layer then find nothing
+and say so.</p>
+</li>
+<li>
+<p><strong>Explode</strong> has nothing to turn into drawn shapes, and says so.</p>
+</li>
+<li>
+<p><strong>To size:</strong> pick two points on the picture whose distance you know and give it:
+<code>image set --reference "X1,Y1 X2,Y2" --length L</code> scales the picture so they are that far
+apart, the first point staying where it is and the turn kept.</p>
+</li>
+</ul>
 <h2 id="on-the-command-line"><a class="header" href="#on-the-command-line">On the command line</a></h2>
 <pre><code>chipload image add part.chipload logo.png --width 120 --at 10,10 --threshold auto
 chipload image add part.chipload signature.png --width 80 --trace centre-line
+chipload image add part.chipload chair.jpg --width 450 --trace none   # a background
 chipload image set part.chipload 1 --threshold 140 --blur 2 --invert true --arcs false
 chipload image set part.chipload 1 --rotate 30         # turned 30° about its centre
+chipload image set part.chipload 1 --reference "12,40 310,44" --length 400   # to size
 chipload place part.chipload --image 1 --at 10,10      # as for a DXF: --at, --rotate, --width
 chipload image list part.chipload
 chipload image preview part.chipload 1 -o bw.png
@@ -321,7 +366,8 @@ chipload image remove part.chipload 1
 <ul>
 <li><strong><code>image add</code>:</strong> the layer is the file’s name unless <code>--layer</code> says otherwise. It reports
 how many shapes were traced, the threshold, the specks dropped, and whether black touches
-the border; for centre lines also the stroke widths and the dots left out.</li>
+the border; for centre lines also the stroke widths and the dots left out. For a
+background picture it says so, with its size.</li>
 <li><strong><code>image preview</code>:</strong> writes the black-and-white picture exactly as it is traced.</li>
 <li><strong><code>chipload set</code>:</strong> also reaches the settings (<code>drawing.images.0.threshold=140</code>). The image
 is then traced again, as with <code>image set</code>, also for <code>--set</code> on a single run.</li>
@@ -329,8 +375,8 @@ is then traced again, as with <code>image set</code>, also for <code>--set</code
 <h2 id="in-the-file"><a class="header" href="#in-the-file">In the file</a></h2>
 <p><code>drawing.images</code> in the <a href="../reference/project-file.html#image">project file</a>: <code>id</code>, <code>file</code>,
 <code>sha256</code>, <code>data</code> (the picture, base64), <code>layer</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>threshold</code> (a number
-or <code>"auto"</code>), <code>invert</code>, <code>blur</code>, <code>min_area</code>, <code>smoothing</code>, <code>trace</code> (<code>"outline"</code> or
-<code>"centre_line"</code>), <code>arcs</code>. The traced shapes are <code>path</code> shapes with <code>"image": id</code>. Images in
+or <code>"auto"</code>), <code>invert</code>, <code>blur</code>, <code>min_area</code>, <code>smoothing</code>, <code>trace</code> (<code>"outline"</code>,
+<code>"centre_line"</code> or <code>"none"</code>, a background), <code>arcs</code>. The traced shapes are <code>path</code> shapes with <code>"image": id</code>. Images in
 projects from Chipload 0.15 open as outlines without arcs, exactly as they were traced.</p>
 
                     </main>

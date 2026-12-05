@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Command line - Chipload 0.41.0 user guide</title>
+        <title>Command line - Chipload 0.42.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
+            window.path_to_searchindex_js = "../searchindex-09352937.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.42.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -993,13 +993,16 @@
 </thead>
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
-<tr><td><code>&lt;KIND&gt;</code></td><td>One of: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code> (The smooth curve through –points (docs/specs/splines.md)), <code>arc-slot</code> (A slot bent round –center at –radius from –start-deg to –end-deg, –width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)).</td></tr>
-<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon)</td></tr>
+<tr><td><code>&lt;KIND&gt;</code></td><td>One of: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code> (The smooth curve through –points (docs/specs/splines.md)), <code>ellipse</code> (–length along its own X axis, –width along its own Y axis, turned by –angle-deg about –center (docs/specs/ellipse.md)), <code>arc-slot</code> (A slot bent round –center at –radius from –start-deg to –end-deg, –width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)), <code>star</code> (A polygon with an inner corner between each two of its –sides points, at –inner or –ratio of –radius (default 0.382, the classic star); its first point straight up unless –angle-deg says otherwise (docs/specs/star.md)).</td></tr>
+<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon, ellipse)</td></tr>
 <tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>A circle’s radius; a polygon’s, to its corners.</td></tr>
 <tr><td><code>--sides &lt;SIDES&gt;</code></td><td>A polygon’s number of sides, 3 to 1000.</td></tr>
 <tr><td><code>--across-flats &lt;ACROSS_FLATS&gt;</code></td><td>A polygon’s size across its flats (twice the radius to the middle of a side), in place of –radius.</td></tr>
-<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s own X axis.</td></tr>
-<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s own Y axis.</td></tr>
+<tr><td><code>--inner &lt;INNER&gt;</code></td><td>A star’s inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star)</td></tr>
+<tr><td><code>--ratio &lt;RATIO&gt;</code></td><td>A star’s inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star)</td></tr>
+<tr><td><code>--no-star</code></td><td>A star becomes a regular polygon again, its points kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
+<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
 <tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
@@ -1028,12 +1031,15 @@
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td>The shape id (as <code>inspect</code> lists it, without the S)</td></tr>
-<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon)</td></tr>
+<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon, ellipse)</td></tr>
 <tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>A circle’s radius; a polygon’s, to its corners.</td></tr>
 <tr><td><code>--sides &lt;SIDES&gt;</code></td><td>A polygon’s number of sides, 3 to 1000.</td></tr>
 <tr><td><code>--across-flats &lt;ACROSS_FLATS&gt;</code></td><td>A polygon’s size across its flats (twice the radius to the middle of a side), in place of –radius.</td></tr>
-<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s own X axis.</td></tr>
-<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s own Y axis.</td></tr>
+<tr><td><code>--inner &lt;INNER&gt;</code></td><td>A star’s inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star)</td></tr>
+<tr><td><code>--ratio &lt;RATIO&gt;</code></td><td>A star’s inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star)</td></tr>
+<tr><td><code>--no-star</code></td><td>A star becomes a regular polygon again, its points kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
+<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
 <tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
@@ -1062,6 +1068,7 @@
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td></td></tr>
+<tr><td><code>--straighten-texts</code></td><td>Texts that follow the shape are written straight where they are first; without it such a shape is refused (docs/specs/text-along-shape.md §4)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -1615,7 +1622,7 @@
 <tr><td><code>--blur &lt;BLUR&gt;</code></td><td>Blur before the threshold, px, 0 to 10 (default 1)</td></tr>
 <tr><td><code>--min-area &lt;MIN_AREA&gt;</code></td><td>Drop specks smaller than this, mm², 0 to 100 (default 0.5)</td></tr>
 <tr><td><code>--smoothing &lt;SMOOTHING&gt;</code></td><td>How far an edge may be simplified, mm, 0.01 to 1 (default 0.05)</td></tr>
-<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default) or centre-line (strokes, for a follow path)</td></tr>
+<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default), centre-line (strokes, for a follow path) or none (a background to draw over, no shapes)</td></tr>
 <tr><td><code>--arcs &lt;ARCS&gt;</code></td><td>Fit arcs as well as lines (true or false; default true) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
@@ -1635,6 +1642,8 @@
 <tr><td><code>&lt;ID&gt;</code></td><td>The image’s id (as <code>image list</code> shows it)</td></tr>
 <tr><td><code>--width &lt;WIDTH&gt;</code></td><td>The picture’s width on the stock, mm.</td></tr>
 <tr><td><code>--rotate &lt;ROTATE&gt;</code></td><td>Turn it about its centre to this angle, degrees counter-clockwise (any angle; 0: as the picture is). <code>--at</code> stays the corner before the turn.</td></tr>
+<tr><td><code>--reference &lt;REFERENCE&gt;</code></td><td>Two points “X1,Y1 X2,Y2” on the picture: scale it so their distance becomes –length, the first point staying, its turn kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>With –reference: the length the two points’ distance becomes, mm (or with a unit)</td></tr>
 <tr><td><code>--layer &lt;LAYER&gt;</code></td><td>The layer for its shapes.</td></tr>
 <tr><td><code>--invert &lt;INVERT&gt;</code></td><td>Carve the light parts instead (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>--at &lt;AT&gt;</code></td><td>Where the picture’s lower-left corner goes: X,Y in mm (default 0,0)</td></tr>
@@ -1642,7 +1651,7 @@
 <tr><td><code>--blur &lt;BLUR&gt;</code></td><td>Blur before the threshold, px, 0 to 10 (default 1)</td></tr>
 <tr><td><code>--min-area &lt;MIN_AREA&gt;</code></td><td>Drop specks smaller than this, mm², 0 to 100 (default 0.5)</td></tr>
 <tr><td><code>--smoothing &lt;SMOOTHING&gt;</code></td><td>How far an edge may be simplified, mm, 0.01 to 1 (default 0.05)</td></tr>
-<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default) or centre-line (strokes, for a follow path)</td></tr>
+<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default), centre-line (strokes, for a follow path) or none (a background to draw over, no shapes)</td></tr>
 <tr><td><code>--arcs &lt;ARCS&gt;</code></td><td>Fit arcs as well as lines (true or false; default true) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
@@ -1836,7 +1845,10 @@
 <tr><td><code>--arc &lt;ARC&gt;</code></td><td>Write it along a circle round –at of this radius, through the letters’ middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless –align says otherwise.</td></tr>
 <tr><td><code>--side &lt;SIDE&gt;</code></td><td>On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: <code>top</code>, <code>bottom</code>.</td></tr>
 <tr><td><code>--angle &lt;ANGLE&gt;</code></td><td>On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom)</td></tr>
-<tr><td><code>--straight</code></td><td>Off the arc: on straight lines again.</td></tr>
+<tr><td><code>--along &lt;ALONG&gt;</code></td><td>Write it along drawn shape ID (docs/specs/text-along-shape.md): –at is then the point it sits nearest to (default: halfway along); centred there unless –align says otherwise.</td></tr>
+<tr><td><code>--reversed &lt;REVERSED&gt;</code></td><td>Along a shape: read against the shape’s own direction (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
+<tr><td><code>--offset &lt;OFFSET&gt;</code></td><td>Along a shape: how far its line runs to the letters’ left of the shape (negative: to their right)</td></tr>
+<tr><td><code>--straight</code></td><td>Off the arc or the shape: on straight lines again.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -1866,7 +1878,10 @@
 <tr><td><code>--arc &lt;ARC&gt;</code></td><td>Write it along a circle round –at of this radius, through the letters’ middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless –align says otherwise.</td></tr>
 <tr><td><code>--side &lt;SIDE&gt;</code></td><td>On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: <code>top</code>, <code>bottom</code>.</td></tr>
 <tr><td><code>--angle &lt;ANGLE&gt;</code></td><td>On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom)</td></tr>
-<tr><td><code>--straight</code></td><td>Off the arc: on straight lines again.</td></tr>
+<tr><td><code>--along &lt;ALONG&gt;</code></td><td>Write it along drawn shape ID (docs/specs/text-along-shape.md): –at is then the point it sits nearest to (default: halfway along); centred there unless –align says otherwise.</td></tr>
+<tr><td><code>--reversed &lt;REVERSED&gt;</code></td><td>Along a shape: read against the shape’s own direction (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
+<tr><td><code>--offset &lt;OFFSET&gt;</code></td><td>Along a shape: how far its line runs to the letters’ left of the shape (negative: to their right)</td></tr>
+<tr><td><code>--straight</code></td><td>Off the arc or the shape: on straight lines again.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -2038,8 +2053,8 @@
 <tr><td><code>--around-text &lt;AROUND_TEXT&gt;</code></td><td>Round these texts’ letters. Repeatable.</td></tr>
 <tr><td><code>--around-image &lt;AROUND_IMAGE&gt;</code></td><td>Round these traced pictures (ids as <code>image list</code> shows them): carved as the picture, the frame following it when it is traced again. Repeatable.</td></tr>
 <tr><td><code>--font &lt;FONT&gt;</code></td><td>The font (<code>chipload text fonts</code>)</td></tr>
-<tr><td><code>--height &lt;HEIGHT&gt;</code></td><td>The capital height, mm. Default: <code>30</code>.</td></tr>
-<tr><td><code>--size &lt;SIZE&gt;</code></td><td>The sign’s outer size “W×H”, such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, instead of –height (docs/specs/sign-size-and-start.md §1)</td></tr>
+<tr><td><code>--height &lt;HEIGHT&gt;</code></td><td>The capital height, mm (default 30). With –size: the letters this high instead of the most that fit, which is still printed to compare.</td></tr>
+<tr><td><code>--size &lt;SIZE&gt;</code></td><td>The sign’s outer size “W×H”, such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, or –height (docs/specs/sign-size-and-start.md §1, §8)</td></tr>
 <tr><td><code>--engrave-depth &lt;ENGRAVE_DEPTH&gt;</code></td><td>With a single-line font (<code>text fonts</code>): how deep the follow path engraves the words, mm (default 1)</td></tr>
 <tr><td><code>--frame &lt;FRAME&gt;</code></td><td>The frame (<code>frame kinds</code>) One of: <code>rectangle</code>, <code>rounded</code>, <code>notched</code>, <code>chamfered</code>, <code>stepped</code>, <code>oval</code>, <code>arched</code>, <code>double-arch</code>, <code>gable</code>, <code>shield</code>, <code>plaque</code>, <code>banner</code>, <code>octagon</code>. Default: <code>rounded</code>.</td></tr>
 <tr><td><code>--corners &lt;CORNERS&gt;</code></td><td>A rectangular frame’s corners: sharp, round, notch, chamfer or step. One of: <code>sharp</code>, <code>round</code>, <code>notch</code>, <code>chamfer</code>, <code>step</code>.</td></tr>

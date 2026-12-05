@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Text - Chipload 0.41.0 user guide</title>
+        <title>Text - Chipload 0.42.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
+            window.path_to_searchindex_js = "../searchindex-09352937.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.42.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -251,8 +251,43 @@ bottom. A line longer than its circle, or one that would reach the centre, is re
 with the reason. On the canvas the box is the square round the ring: its middle moves the
 circle, its turn handle moves the text round it, and a corner scales the radius and the
 letters together.</p>
+<h2 id="along-a-shape"><a class="header" href="#along-a-shape">Along a shape</a></h2>
+<p>A text can follow a drawn shape instead: an ellipse, a spline, a polyline, an arc, a
+circle, a rectangle or a polygon. Its line runs along the shape, and its letters follow
+whenever the shape changes. Tick <strong>Construction</strong> on the shape if it is only there to
+write along; or cut it too, as a border the words follow.</p>
+<p><strong>In the window:</strong> select a drawn shape and press <strong>T</strong> (or right-click it: <strong>New text
+along this shape</strong>): a new text goes halfway along it, ready to type into. To put texts
+you have already written along a shape, select them and the shape, right-click: <strong>Text
+along this shape</strong>; each goes to the point of the shape nearest it. In the text’s
+properties, <strong>Line</strong> chooses <em>Straight</em>, <em>On an arc</em> or <em>Along a shape</em>; along a shape
+it shows the <strong>Shape</strong>, <strong>Reversed</strong> and <strong>Offset</strong>. The text’s Move handle slides it
+along the shape; it has no turn handle, as the shape turns its letters.</p>
+<ul>
+<li><strong>Which way it reads:</strong> along the shape as it was drawn, or <strong>reversed</strong>. The letters
+always stand upright for the reader. A drawn ellipse or circle runs counter-clockwise,
+so <em>reversed</em> writes along its top (letters outside, read clockwise) and as drawn along
+its bottom (letters inside, upright), as on an arc.</li>
+<li><strong>Where:</strong> the text sits at the point of the shape nearest its <strong>Position</strong>; <em>Align</em>
+says whether its start, middle (which a text gets when it goes along a shape) or end
+is there.</li>
+<li><strong>Offset:</strong> the shape runs through the middle of the letters; an offset moves the line
+to the letters’ left (outside, along the top of an oval), or with a minus to their
+right. More lines stack to the letters’ right.</li>
+<li><strong>Refused, with the reason:</strong> a line longer than an open shape from where it sits, or
+longer than a closed one all the way round, and an offset that leaves no line where the
+shape bends tightly. On a bend tighter than the letters are tall, the report notes that
+they close in and may overlap there. A sharp corner turns the letters in one step: a
+smooth shape reads better.</li>
+<li><strong>When its shape goes:</strong> deleting a shape a text follows asks whether the text is
+kept, written straight where it is, or deleted too. On the command line <code>shape remove</code>
+refuses a shape a text follows unless you add <code>--straighten-texts</code>. A shape that goes
+some other way (joined into another, say) leaves its texts straight where they were,
+with a note.</li>
+</ul>
+<p>Each letter is moved and turned whole, as on an arc, so it keeps the font’s exact shape.</p>
 <h2 id="fonts"><a class="header" href="#fonts">Fonts</a></h2>
-<p>Chipload has 18 fonts built in, so a project writes the same letters on every computer. The
+<p>Chipload has 22 fonts built in, so a project writes the same letters on every computer. The
 <em>Font</em> list groups them and shows each name in its own face; <code>chipload text fonts</code> lists
 them with their style.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/fonts.png" alt="Every built-in font writing “Maker Space · Oak &amp; Iron 1926”"><span class="img-wrapper"><img src="../images/fonts.png" alt="Every built-in font writing “Maker Space · Oak &amp; Iron 1926”"></span></label></p>
@@ -263,8 +298,10 @@ Slab and Roboto Slab Bold.</li>
 <li><strong>Display:</strong> Luckiest Guy, Ultra, Chewy, Smokum, Cherry Cream Soda and Permanent Marker,
 bold and decorative, for headings and signs.</li>
 <li><strong>Single-line:</strong> Relief SingleLine, made for CNC engraving (below).</li>
+<li><strong>Arabic:</strong> Noto Naskh Arabic, the everyday book style, and Noto Kufi Arabic, angular
+and even, each also bold (below).</li>
 </ul>
-<p>They all have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
+<p>All but the Arabic fonts have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
 symbols (€, °, ±; ⌀ only in some of the FreeFont faces). A character a font lacks is left
 out, and the report names it.</p>
 <p><strong>Joined letters:</strong> where letters overlap, as in a script where one letter runs into the
@@ -275,8 +312,18 @@ them. Letters that don’t overlap anything keep the font’s exact outline.</p>
 the thick ones deep. The scripts V-carve well too. For a pocket or a profile, a font with
 even, sturdy strokes works best (FreeSans Bold, Roboto Slab, Ultra, Luckiest Guy, Chewy);
 Smokum’s pointed serifs need a pocketing tool of 2 mm or more.</p>
+<p><strong>Arabic and other right-to-left text:</strong> Arabic words are written right to left, each
+letter in its joined form, with the font’s ligatures (لا) and its vowel marks in place.
+Choose one of the Arabic fonts (or a font on your computer that has Arabic letters); a
+font without them is refused, and the message names the Arabic fonts. Numbers and Latin
+words in an Arabic line read left to right, in Unicode’s order, so “هاتف 0123” puts the
+number on the left. A new text whose first line is Arabic lines up on the right (change
+<em>Align</em> if you want otherwise). <em>Letter spacing</em> goes between words only on such a line,
+since space between joined letters would break their joins. On an arc and along a shape
+the words read right to left too. Hebrew works the same in a font that has its letters.
+Kufi V-carves and pockets cleanly; Naskh’s fine strokes suit a V-carve.</p>
 <p><strong>Licences:</strong> GNU FreeFont is under the GPL with the font exception, Relief SingleLine
-under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
+and the Noto Arabic fonts under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
 condition on what you make: the letters you cut and their G-code are yours.</p>
 <h3 id="single-line-text"><a class="header" href="#single-line-text">Single-line text</a></h3>
 <p>The other fonts give each letter as the outline round its strokes, which suits a V-carve or
@@ -328,6 +375,8 @@ chipload text set sign.chipload 1 --anchor center --at 85,55  # centred on X85 Y
 chipload text add plaque.chipload "MAKER SPACE" --height 12 --at 0,0 --arc 60   # along the top of a circle round 0,0
 chipload text add plaque.chipload "EST. 2026" --height 8 --at 0,0 --arc 60 --side bottom
 chipload text set plaque.chipload 1 --angle 100               # turned round the circle; --straight: off the arc
+chipload text add oval.chipload "OAK &amp; ASH" --height 10 --along 15 --reversed true --at 0,60   # along the top of shape 15
+chipload text set oval.chipload 2 --offset 3                  # 3 mm to the letters' left of it; --straight: off it
 chipload place sign.chipload --text 1 --at 10,10 --height 25  # its corner, turn and height
 chipload text list sign.chipload
 chipload text remove sign.chipload 1

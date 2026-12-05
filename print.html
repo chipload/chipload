@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chipload 0.41.0 user guide</title>
+        <title>Chipload 0.42.0 user guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fb0d8f51.js";
+            window.path_to_searchindex_js = "searchindex-09352937.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.42.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -567,7 +567,7 @@ mine</strong> (your next Save overwrites the file).</li>
 </thead>
 <tbody>
 <tr><td>FILE</td><td>New, Open, Import (a DXF, SVG or STL as a new project), Save</td><td>open recent, add a picture, a DXF/SVG or a <a href="#3d-models">3D model</a>, save as, update drawing, export, the <em>…from path</em> items, quit</td></tr>
-<tr><td>DRAW</td><td>the shape tools as small buttons (Circle, Rectangle, Polyline, Arc, Slot, Polygon, Text: hover for the name and key), Image, DXF/SVG (add a DXF or SVG), 3D model (add an STL for a <a href="#3d-models">relief</a>)</td><td>Frame… (<a href="#signs-and-frames">a frame for a sign</a>)</td></tr>
+<tr><td>DRAW</td><td>the shape tools as small buttons (Circle, Rectangle, Polyline, Arc, Slot, Polygon, Spline, Text: hover for the name and key), Image, DXF/SVG (add a DXF or SVG), 3D model (add an STL for a <a href="#3d-models">relief</a>)</td><td>Frame… (<a href="#signs-and-frames">a frame for a sign</a>)</td></tr>
 <tr><td>MODIFY</td><td>small buttons: Offset, Fillet, Chamfer, Trim, Extend, Break, Union, Subtract, Intersect, Array, Polar array (<a href="#editing-operations">Editing operations</a>), and the <a href="#the-compass">Compass</a> (Q)</td><td>the same</td></tr>
 <tr><td>OPERATION</td><td>Profile, Pocket, V-carve, Follow, Holes (for the selected shapes), and as small buttons Surface (the whole stock), Relief (of the selected <a href="#3d-models">3D model</a>, or the first), Style (one of your <a href="#styles">styles</a>, for the selected shapes) and <a href="#chamfer">Chamfer</a> (under Style), <a href="#flute">Flute</a> and <a href="#pattern">Pattern</a> (beside them); <a href="#prism">Prism</a> and <a href="#moulding">Moulding</a> are in the Operation menu and the S menu</td><td>New Chamfer, New Flute, New Pattern, New Prism, New Moulding, New Relief, <em>Apply style ▸</em>, Generate</td></tr>
 <tr><td>WIZARDS</td><td>Sign: <a href="#a-sign-in-one-step">a whole sign in one step</a>, its drawing and its operations; Two-sided: <a href="#in-the-window">a back side with its dowel pins</a>; Inlay…: <a href="#v-carve">a V-carve inlay</a> of the selected shapes; Relief: <a href="#a-relief-in-one-step">a whole relief in one step</a></td><td>New sign…, Two-sided…, New inlay…, Relief…</td></tr>
@@ -814,7 +814,7 @@ selects with a box: from left to right it takes what lies wholly inside, from ri
 it touches; Shift adds to the selection, Ctrl adds or takes out. A left drag on a drawn
 shape <a href="#editing">moves it</a>. To pan, drag with the right or middle
 button, or hold Space and drag (the way on a touchpad; the status bar’s hint starts with
-it). In 3D, a left drag orbits: the model turns with the mouse. To have a left-right
+it). In 3D, a left drag orbits: the model turns with the mouse, about the point of the board where the drag starts (or the middle of the window when you start off the board), so what you are looking at stays in view. To have a left-right
 drag move the view round the model instead, tick <em>View &gt; Reverse left-right orbit in 3D</em>. In Simulate a left drag pans (in 3D it orbits). On a
 touchpad, a two-finger scroll or a pinch zooms.</p>
 </li>
@@ -1584,6 +1584,16 @@ twice that distance (type it as a length: <code>6.5</code> for a 13 mm nut). Sna
 perpendicular from the centre onto a line makes a polygon that touches it.</li>
 <li><strong>On an edge:</strong> the two ends of one side. The polygon lies to the side’s left, so
 click from left to right for a polygon above the side, right to left for one below.</li>
+<li><strong>Star:</strong> tick <em>Star</em> on the status bar while drawing a polygon: an inner corner
+goes between each two points, and <em>Sides</em> is then the number of points. <em>Inner</em> is
+how far the inner corners are from the centre, as a share of the radius: 0.382 is the
+classic five-pointed star whose edges line up, 0.5 a fat one, 0.2 a thin one. The
+three ways above still work: by the centre and a point, by the centre and an inner
+corner (its distance is the inner radius), or by two points next to each other. In
+its form, <em>Star</em> turns any polygon into a star and back; <em>Inner radius</em> and <em>Ratio</em>
+set each other, and a new <em>Radius</em> keeps the ratio. A handle on the first inner
+corner drags the inner radius alone. Fillet rounds its points and inner corners and
+it stays a star; an offset or a stretch makes it a polyline. <code>chipload shape add P star --center 50,50 --radius 40 --sides 5 [--ratio 0.4 | --inner 16] [--angle-deg 90]</code> (the first point straight up unless the angle says otherwise); <code>shape set P 4 --ratio 0.5</code>, <code>--no-star</code> for a polygon again.</li>
 </ul>
 </li>
 <li><strong>Spline</strong> (<strong>B</strong>): click the points a smooth curve passes through, as for a polyline:
@@ -1597,6 +1607,16 @@ and arcs within 0.01 mm of the curve, since controllers have no spline move. On 
 command line: <code>chipload shape add P spline --points "0,0 20,15 45,5 60,20" [--closed]</code>,
 and <code>shape set P ID --points … --closed</code>. Moving, turning, mirroring and scaling move
 its points, and the curve follows exactly.</li>
+<li><strong>Ellipse</strong> (<strong>E</strong>, <em>Draw &gt; Ellipse</em>, or the ribbon’s circle button, which it shares
+with the circle): two opposite corners of the box it fits in. Another way: <strong>Centre and
+corner</strong>, its centre, then a corner of its box (E again while it waits for the first
+click, the Draw menu, or the shared button’s arrow). The shared button shows whichever
+of the two you drew last; its arrow lists both shapes’ ways to draw. Type <code>@120,60</code> after the first click for its size (from the centre, half of it:
+<code>@60,30</code>). It keeps its centre, its length along its own X axis, its width along its
+own Y axis, and its angle, all in its form. Handles: the centre moves it, the end of
+each axis changes that axis, and the handle beyond the end of its length turns it
+(Shift: 15° steps). It snaps at its centre and the ends of its axes. It is cut as lines
+and arcs within 0.01 mm of the ellipse. On the command line: <code>chipload shape add P ellipse --center 80,40 --length 120 --width 60 [--angle-deg 15]</code>, and <code>shape set P ID --length …</code>.</li>
 </ul>
 <p>Pick the tool in the ribbon’s DRAW group (the small buttons; hover over one for its name
 and key) or by its key, then click on the canvas. With no
@@ -1742,11 +1762,11 @@ whole DXF, which is handy for a drawing or a traced picture that came in at the 
 size. On the command line: <code>chipload shape scale P 3 4 --reference "10,10 110,12" --length 120</code>, and for a DXF <code>chipload place P --reference "0,0 254,0" --length 100</code>.</li>
 <li><strong>Stretch:</strong> a different factor along X and along Y, to make shapes wider without making
 them taller. Straight sides stretch exactly. A rectangle square to the axes stays a
-rectangle; a spline goes through its stretched points. A stretched circle or arc is part
-of an ellipse, which can’t be cut as one arc, so a circle, a polygon, a turned
-rectangle or a polyline with arcs becomes a polyline of lines and arcs that follows the
-stretched curve within 0.01 mm; it keeps its number, so the operations that cut it
-follow. Corner radii stay the radii you typed. Equal factors scale evenly, and a circle
+rectangle; a spline goes through its stretched points. A stretched circle or ellipse
+becomes an ellipse, exactly, which you can still resize. A stretched arc is part of an
+ellipse, which can’t be cut as one arc, so a polygon, a turned rectangle or a polyline
+with arcs becomes a polyline of lines and arcs that follows the stretched curve within
+0.01 mm; it keeps its number, so the operations that cut it follow. Corner radii stay the radii you typed. Equal factors scale evenly, and a circle
 stays a circle. Only drawn shapes stretch: explode a DXF (<code>chipload dxf explode</code>) or
 turn a text’s letters into shapes first. In the window: drag the middle of a side of the
 box round the selected shapes, or untick <em>Keep proportions</em> and type a width or height
@@ -1858,7 +1878,7 @@ and <em>Turn</em>: ⟲ 90, ⟳ 90, or type an angle and press Enter. With <em>Ke
 unticked, it stretches them one way. A polyline keeps no angle of its own; turning moves
 its points.</li>
 <li><strong>In the Browser:</strong> under <em>Drawing</em>, the <em>Circles</em>, <em>Rectangles</em>, <em>Polylines</em>,
-<em>Polygons</em> and <em>Splines</em> groups list their shapes in a folder per layer. Click a row to select the
+<em>Polygons</em>, <em>Splines</em> and <em>Ellipses</em> groups list their shapes in a folder per layer. Click a row to select the
 shape (Ctrl+click adds or removes); right-click to rename, copy or delete it. A group
 with more than 20 shapes starts closed.</li>
 <li><strong>Names:</strong> give a drawn shape a <em>Name</em> in its form (or <em>Rename…</em> in the Browser); the
@@ -1896,7 +1916,13 @@ the angle, or ΔX and ΔY (two numbers), then Enter.</li>
 turns grey: drag its centre onto a corner, a hole’s centre or a line’s middle (the
 selection’s own points count too), or drag an arrow to turn its axes, which lie along a
 line under the cursor. Tap Space again to lock it: the next drag is measured from
-there. Holding Space while dragging still moves the view.</li>
+there. Holding Space while dragging still moves the view.
+<ul>
+<li><em>To turn shapes about one of their corners:</em> select them, press <strong>Q</strong>, tap <strong>Space</strong>,
+drag the centre onto the corner, tap <strong>Space</strong> again, then drag the ring (or
+double-click it and type the angle).</li>
+</ul>
+</li>
 <li><strong>Right-drag</strong> an arrow, the ring or the centre, and choose when you let go:
 <em>Move here</em> (or <em>Turn here</em>), <em>Copy here</em> (the copy is then selected, so you can place
 the next one), <strong>Linear array…</strong> (from an arrow or the centre: count and step, the step
@@ -2509,18 +2535,63 @@ same window opens (its button says <strong>Apply</strong>).</li>
 <li><strong>Edit its shapes by hand:</strong> right-click &gt; <strong>Explode into shapes…</strong> makes them drawn
 shapes and takes the picture out of the project (<a href="#exploding-a-dxf-picture-or-text-joining-ends">Exploding</a>).</li>
 <li><strong>See it:</strong> <strong>Images</strong> on the canvas’s navigation bar (or <em>View &gt; Show images</em>) shows the
-pictures faintly on the stock top, over the simulated stock and under the drawing, in
-top view and 3D, for comparing the traced shapes, and the cut, with the picture.</li>
+pictures in their colours, faded to half, on the stock top, over the simulated stock and
+under the drawing, in top view and 3D, for comparing the traced shapes, and the cut,
+with the picture. The image window’s preview stays black and white: that is what the
+trace sees.</li>
 <li><strong>Leaving shapes out:</strong> with the picture selected, Ctrl+click a shape to leave it out of
 the operation (<a href="#what-an-operation-selects">What an operation selects</a>).</li>
 <li><strong>Operations:</strong> clicking traced shapes on the canvas and adding an operation selects the
 whole image, not the shapes.</li>
 </ul>
+<h2 id="background-pictures"><a class="header" href="#background-pictures">Background pictures</a></h2>
+<p>A photo of a part, a scanned sketch or a template can stay a picture, untraced, to draw
+over: <strong>Trace: None (background to draw over)</strong> in the image window (<code>--trace none</code> on the
+command line). The window then hides the black-and-white settings and shows the picture
+in its colours.</p>
+<ul>
+<li>
+<p><strong>Scaled right after importing:</strong> the Scale tool starts with the picture selected. Click
+two points on it whose distance you know, then type the distance; the first point stays
+where it is. Esc keeps the width it was imported with.</p>
+</li>
+<li>
+<p><strong>Drawing over it:</strong> clicks inside it go to the drawing tools and the shapes, as if it
+weren’t there, and snaps ignore it. Draw splines, polylines and arcs on top.</p>
+</li>
+<li>
+<p><strong>Selecting it:</strong> click its <strong>edge</strong>, or its row in the Browser. It then has its box with
+handles, as any picture: move, scale by the corners, turn; Delete removes it.</p>
+</li>
+<li>
+<p><strong>No shapes:</strong> nothing is traced, so no operation can use it. It never reaches the G-code,
+the setup sheet or the simulation.</p>
+</li>
+<li>
+<p><strong>Placed as any picture:</strong> moved, turned and sized the same way. Its trace settings are
+kept, unused.</p>
+</li>
+<li>
+<p><strong>Traced later:</strong> choosing outlines or centre lines traces it from those settings. Going
+back to none removes its traced shapes; operations that used its layer then find nothing
+and say so.</p>
+</li>
+<li>
+<p><strong>Explode</strong> has nothing to turn into drawn shapes, and says so.</p>
+</li>
+<li>
+<p><strong>To size:</strong> pick two points on the picture whose distance you know and give it:
+<code>image set --reference "X1,Y1 X2,Y2" --length L</code> scales the picture so they are that far
+apart, the first point staying where it is and the turn kept.</p>
+</li>
+</ul>
 <h2 id="on-the-command-line-5"><a class="header" href="#on-the-command-line-5">On the command line</a></h2>
 <pre><code>chipload image add part.chipload logo.png --width 120 --at 10,10 --threshold auto
 chipload image add part.chipload signature.png --width 80 --trace centre-line
+chipload image add part.chipload chair.jpg --width 450 --trace none   # a background
 chipload image set part.chipload 1 --threshold 140 --blur 2 --invert true --arcs false
 chipload image set part.chipload 1 --rotate 30         # turned 30° about its centre
+chipload image set part.chipload 1 --reference "12,40 310,44" --length 400   # to size
 chipload place part.chipload --image 1 --at 10,10      # as for a DXF: --at, --rotate, --width
 chipload image list part.chipload
 chipload image preview part.chipload 1 -o bw.png
@@ -2529,7 +2600,8 @@ chipload image remove part.chipload 1
 <ul>
 <li><strong><code>image add</code>:</strong> the layer is the file’s name unless <code>--layer</code> says otherwise. It reports
 how many shapes were traced, the threshold, the specks dropped, and whether black touches
-the border; for centre lines also the stroke widths and the dots left out.</li>
+the border; for centre lines also the stroke widths and the dots left out. For a
+background picture it says so, with its size.</li>
 <li><strong><code>image preview</code>:</strong> writes the black-and-white picture exactly as it is traced.</li>
 <li><strong><code>chipload set</code>:</strong> also reaches the settings (<code>drawing.images.0.threshold=140</code>). The image
 is then traced again, as with <code>image set</code>, also for <code>--set</code> on a single run.</li>
@@ -2537,8 +2609,8 @@ is then traced again, as with <code>image set</code>, also for <code>--set</code
 <h2 id="in-the-file"><a class="header" href="#in-the-file">In the file</a></h2>
 <p><code>drawing.images</code> in the <a href="#image">project file</a>: <code>id</code>, <code>file</code>,
 <code>sha256</code>, <code>data</code> (the picture, base64), <code>layer</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>threshold</code> (a number
-or <code>"auto"</code>), <code>invert</code>, <code>blur</code>, <code>min_area</code>, <code>smoothing</code>, <code>trace</code> (<code>"outline"</code> or
-<code>"centre_line"</code>), <code>arcs</code>. The traced shapes are <code>path</code> shapes with <code>"image": id</code>. Images in
+or <code>"auto"</code>), <code>invert</code>, <code>blur</code>, <code>min_area</code>, <code>smoothing</code>, <code>trace</code> (<code>"outline"</code>,
+<code>"centre_line"</code> or <code>"none"</code>, a background), <code>arcs</code>. The traced shapes are <code>path</code> shapes with <code>"image": id</code>. Images in
 projects from Chipload 0.15 open as outlines without arcs, exactly as they were traced.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="text"><a class="header" href="#text">Text</a></h1>
@@ -2615,8 +2687,43 @@ bottom. A line longer than its circle, or one that would reach the centre, is re
 with the reason. On the canvas the box is the square round the ring: its middle moves the
 circle, its turn handle moves the text round it, and a corner scales the radius and the
 letters together.</p>
+<h2 id="along-a-shape"><a class="header" href="#along-a-shape">Along a shape</a></h2>
+<p>A text can follow a drawn shape instead: an ellipse, a spline, a polyline, an arc, a
+circle, a rectangle or a polygon. Its line runs along the shape, and its letters follow
+whenever the shape changes. Tick <strong>Construction</strong> on the shape if it is only there to
+write along; or cut it too, as a border the words follow.</p>
+<p><strong>In the window:</strong> select a drawn shape and press <strong>T</strong> (or right-click it: <strong>New text
+along this shape</strong>): a new text goes halfway along it, ready to type into. To put texts
+you have already written along a shape, select them and the shape, right-click: <strong>Text
+along this shape</strong>; each goes to the point of the shape nearest it. In the text’s
+properties, <strong>Line</strong> chooses <em>Straight</em>, <em>On an arc</em> or <em>Along a shape</em>; along a shape
+it shows the <strong>Shape</strong>, <strong>Reversed</strong> and <strong>Offset</strong>. The text’s Move handle slides it
+along the shape; it has no turn handle, as the shape turns its letters.</p>
+<ul>
+<li><strong>Which way it reads:</strong> along the shape as it was drawn, or <strong>reversed</strong>. The letters
+always stand upright for the reader. A drawn ellipse or circle runs counter-clockwise,
+so <em>reversed</em> writes along its top (letters outside, read clockwise) and as drawn along
+its bottom (letters inside, upright), as on an arc.</li>
+<li><strong>Where:</strong> the text sits at the point of the shape nearest its <strong>Position</strong>; <em>Align</em>
+says whether its start, middle (which a text gets when it goes along a shape) or end
+is there.</li>
+<li><strong>Offset:</strong> the shape runs through the middle of the letters; an offset moves the line
+to the letters’ left (outside, along the top of an oval), or with a minus to their
+right. More lines stack to the letters’ right.</li>
+<li><strong>Refused, with the reason:</strong> a line longer than an open shape from where it sits, or
+longer than a closed one all the way round, and an offset that leaves no line where the
+shape bends tightly. On a bend tighter than the letters are tall, the report notes that
+they close in and may overlap there. A sharp corner turns the letters in one step: a
+smooth shape reads better.</li>
+<li><strong>When its shape goes:</strong> deleting a shape a text follows asks whether the text is
+kept, written straight where it is, or deleted too. On the command line <code>shape remove</code>
+refuses a shape a text follows unless you add <code>--straighten-texts</code>. A shape that goes
+some other way (joined into another, say) leaves its texts straight where they were,
+with a note.</li>
+</ul>
+<p>Each letter is moved and turned whole, as on an arc, so it keeps the font’s exact shape.</p>
 <h2 id="fonts"><a class="header" href="#fonts">Fonts</a></h2>
-<p>Chipload has 18 fonts built in, so a project writes the same letters on every computer. The
+<p>Chipload has 22 fonts built in, so a project writes the same letters on every computer. The
 <em>Font</em> list groups them and shows each name in its own face; <code>chipload text fonts</code> lists
 them with their style.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/fonts.png" alt="Every built-in font writing “Maker Space · Oak &amp; Iron 1926”"><span class="img-wrapper"><img src="images/fonts.png" alt="Every built-in font writing “Maker Space · Oak &amp; Iron 1926”"></span></label></p>
@@ -2627,8 +2734,10 @@ Slab and Roboto Slab Bold.</li>
 <li><strong>Display:</strong> Luckiest Guy, Ultra, Chewy, Smokum, Cherry Cream Soda and Permanent Marker,
 bold and decorative, for headings and signs.</li>
 <li><strong>Single-line:</strong> Relief SingleLine, made for CNC engraving (below).</li>
+<li><strong>Arabic:</strong> Noto Naskh Arabic, the everyday book style, and Noto Kufi Arabic, angular
+and even, each also bold (below).</li>
 </ul>
-<p>They all have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
+<p>All but the Arabic fonts have the Latin letters with accents (Å, Ä, Ö, É, Ñ, Ø, …), digits and the common
 symbols (€, °, ±; ⌀ only in some of the FreeFont faces). A character a font lacks is left
 out, and the report names it.</p>
 <p><strong>Joined letters:</strong> where letters overlap, as in a script where one letter runs into the
@@ -2639,8 +2748,18 @@ them. Letters that don’t overlap anything keep the font’s exact outline.</p>
 the thick ones deep. The scripts V-carve well too. For a pocket or a profile, a font with
 even, sturdy strokes works best (FreeSans Bold, Roboto Slab, Ultra, Luckiest Guy, Chewy);
 Smokum’s pointed serifs need a pocketing tool of 2 mm or more.</p>
+<p><strong>Arabic and other right-to-left text:</strong> Arabic words are written right to left, each
+letter in its joined form, with the font’s ligatures (لا) and its vowel marks in place.
+Choose one of the Arabic fonts (or a font on your computer that has Arabic letters); a
+font without them is refused, and the message names the Arabic fonts. Numbers and Latin
+words in an Arabic line read left to right, in Unicode’s order, so “هاتف 0123” puts the
+number on the left. A new text whose first line is Arabic lines up on the right (change
+<em>Align</em> if you want otherwise). <em>Letter spacing</em> goes between words only on such a line,
+since space between joined letters would break their joins. On an arc and along a shape
+the words read right to left too. Hebrew works the same in a font that has its letters.
+Kufi V-carves and pockets cleanly; Naskh’s fine strokes suit a V-carve.</p>
 <p><strong>Licences:</strong> GNU FreeFont is under the GPL with the font exception, Relief SingleLine
-under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
+and the Noto Arabic fonts under the SIL Open Font License 1.1, the others under the Apache License 2.0. None puts any
 condition on what you make: the letters you cut and their G-code are yours.</p>
 <h3 id="single-line-text"><a class="header" href="#single-line-text">Single-line text</a></h3>
 <p>The other fonts give each letter as the outline round its strokes, which suits a V-carve or
@@ -2692,6 +2811,8 @@ chipload text set sign.chipload 1 --anchor center --at 85,55  # centred on X85 Y
 chipload text add plaque.chipload "MAKER SPACE" --height 12 --at 0,0 --arc 60   # along the top of a circle round 0,0
 chipload text add plaque.chipload "EST. 2026" --height 8 --at 0,0 --arc 60 --side bottom
 chipload text set plaque.chipload 1 --angle 100               # turned round the circle; --straight: off the arc
+chipload text add oval.chipload "OAK &amp; ASH" --height 10 --along 15 --reversed true --at 0,60   # along the top of shape 15
+chipload text set oval.chipload 2 --offset 3                  # 3 mm to the letters' left of it; --straight: off it
 chipload place sign.chipload --text 1 --at 10,10 --height 25  # its corner, turn and height
 chipload text list sign.chipload
 chipload text remove sign.chipload 1
@@ -3069,7 +3190,10 @@ letters, and it follows them when you change the texts’ radius, words or size.
 plaque of 200 mm. <em>Fixed</em> asks for the <strong>Outer size</strong> (for round words on the round
 frame, a <strong>Diameter</strong>) instead of the height: that is the outline that is cut out, and
 the letters get the largest height that fits inside the borders, gap and margin, to
-0.1 mm, shown as <strong>Letters</strong> while you type. The frame keeps that size afterwards:
+0.1 mm, shown in <strong>Letters</strong> while you type. That height is a suggestion: type another
+in <strong>Letters</strong> and the sign keeps it, with the fit shown beside it (“fits: 8.6 mm”) and
+<strong>Fit</strong> to go back to it. Letters taller than fit are allowed, with a warning that the
+words reach past the border. The frame keeps that size afterwards:
 changing the words later doesn’t grow it or refit the letters, so change the text’s
 height yourself if they no longer fit. Round shapes already drawn, the frame is that
 size round them.</li>
@@ -3116,7 +3240,8 @@ and the dialog says <em>Making the sign…</em> until they are in the project.</
 <ul>
 <li><strong>Every sign the same:</strong> the font, frame, borders, style, edge and tools are the ones
 set. With <em>Size: Fixed</em> every sign is that size and <strong>every sign gets the same letter
-height</strong>, the largest that fits the longest line of the list, so the signs match. With
+height</strong>, the largest that fits the longest line of the list (or the one you type in
+<em>Letters</em>), so the signs match. With
 <em>Fit the words</em>, each frame follows its own words.</li>
 <li><strong>One part, cut at once:</strong> the signs go in one part named after the first and the count
 (“ANNA BERG +19”). Its operations cut every sign together: all the letters, then all
@@ -7063,13 +7188,16 @@ reaches the assistant only once you save.</li>
 </thead>
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
-<tr><td><code>&lt;KIND&gt;</code></td><td>One of: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code> (The smooth curve through –points (docs/specs/splines.md)), <code>arc-slot</code> (A slot bent round –center at –radius from –start-deg to –end-deg, –width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)).</td></tr>
-<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon)</td></tr>
+<tr><td><code>&lt;KIND&gt;</code></td><td>One of: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code> (The smooth curve through –points (docs/specs/splines.md)), <code>ellipse</code> (–length along its own X axis, –width along its own Y axis, turned by –angle-deg about –center (docs/specs/ellipse.md)), <code>arc-slot</code> (A slot bent round –center at –radius from –start-deg to –end-deg, –width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)), <code>star</code> (A polygon with an inner corner between each two of its –sides points, at –inner or –ratio of –radius (default 0.382, the classic star); its first point straight up unless –angle-deg says otherwise (docs/specs/star.md)).</td></tr>
+<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon, ellipse)</td></tr>
 <tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>A circle’s radius; a polygon’s, to its corners.</td></tr>
 <tr><td><code>--sides &lt;SIDES&gt;</code></td><td>A polygon’s number of sides, 3 to 1000.</td></tr>
 <tr><td><code>--across-flats &lt;ACROSS_FLATS&gt;</code></td><td>A polygon’s size across its flats (twice the radius to the middle of a side), in place of –radius.</td></tr>
-<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s own X axis.</td></tr>
-<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s own Y axis.</td></tr>
+<tr><td><code>--inner &lt;INNER&gt;</code></td><td>A star’s inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star)</td></tr>
+<tr><td><code>--ratio &lt;RATIO&gt;</code></td><td>A star’s inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star)</td></tr>
+<tr><td><code>--no-star</code></td><td>A star becomes a regular polygon again, its points kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
+<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
 <tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
@@ -7098,12 +7226,15 @@ reaches the assistant only once you save.</li>
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td>The shape id (as <code>inspect</code> lists it, without the S)</td></tr>
-<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon)</td></tr>
+<tr><td><code>--center &lt;CENTER&gt;</code></td><td>Centre “X,Y” (circle, rectangle, polygon, ellipse)</td></tr>
 <tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>A circle’s radius; a polygon’s, to its corners.</td></tr>
 <tr><td><code>--sides &lt;SIDES&gt;</code></td><td>A polygon’s number of sides, 3 to 1000.</td></tr>
 <tr><td><code>--across-flats &lt;ACROSS_FLATS&gt;</code></td><td>A polygon’s size across its flats (twice the radius to the middle of a side), in place of –radius.</td></tr>
-<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s own X axis.</td></tr>
-<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s own Y axis.</td></tr>
+<tr><td><code>--inner &lt;INNER&gt;</code></td><td>A star’s inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star)</td></tr>
+<tr><td><code>--ratio &lt;RATIO&gt;</code></td><td>A star’s inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star)</td></tr>
+<tr><td><code>--no-star</code></td><td>A star becomes a regular polygon again, its points kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
+<tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
 <tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
@@ -7132,6 +7263,7 @@ reaches the assistant only once you save.</li>
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td></td></tr>
+<tr><td><code>--straighten-texts</code></td><td>Texts that follow the shape are written straight where they are first; without it such a shape is refused (docs/specs/text-along-shape.md §4)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -7685,7 +7817,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--blur &lt;BLUR&gt;</code></td><td>Blur before the threshold, px, 0 to 10 (default 1)</td></tr>
 <tr><td><code>--min-area &lt;MIN_AREA&gt;</code></td><td>Drop specks smaller than this, mm², 0 to 100 (default 0.5)</td></tr>
 <tr><td><code>--smoothing &lt;SMOOTHING&gt;</code></td><td>How far an edge may be simplified, mm, 0.01 to 1 (default 0.05)</td></tr>
-<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default) or centre-line (strokes, for a follow path)</td></tr>
+<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default), centre-line (strokes, for a follow path) or none (a background to draw over, no shapes)</td></tr>
 <tr><td><code>--arcs &lt;ARCS&gt;</code></td><td>Fit arcs as well as lines (true or false; default true) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
@@ -7705,6 +7837,8 @@ reaches the assistant only once you save.</li>
 <tr><td><code>&lt;ID&gt;</code></td><td>The image’s id (as <code>image list</code> shows it)</td></tr>
 <tr><td><code>--width &lt;WIDTH&gt;</code></td><td>The picture’s width on the stock, mm.</td></tr>
 <tr><td><code>--rotate &lt;ROTATE&gt;</code></td><td>Turn it about its centre to this angle, degrees counter-clockwise (any angle; 0: as the picture is). <code>--at</code> stays the corner before the turn.</td></tr>
+<tr><td><code>--reference &lt;REFERENCE&gt;</code></td><td>Two points “X1,Y1 X2,Y2” on the picture: scale it so their distance becomes –length, the first point staying, its turn kept.</td></tr>
+<tr><td><code>--length &lt;LENGTH&gt;</code></td><td>With –reference: the length the two points’ distance becomes, mm (or with a unit)</td></tr>
 <tr><td><code>--layer &lt;LAYER&gt;</code></td><td>The layer for its shapes.</td></tr>
 <tr><td><code>--invert &lt;INVERT&gt;</code></td><td>Carve the light parts instead (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>--at &lt;AT&gt;</code></td><td>Where the picture’s lower-left corner goes: X,Y in mm (default 0,0)</td></tr>
@@ -7712,7 +7846,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--blur &lt;BLUR&gt;</code></td><td>Blur before the threshold, px, 0 to 10 (default 1)</td></tr>
 <tr><td><code>--min-area &lt;MIN_AREA&gt;</code></td><td>Drop specks smaller than this, mm², 0 to 100 (default 0.5)</td></tr>
 <tr><td><code>--smoothing &lt;SMOOTHING&gt;</code></td><td>How far an edge may be simplified, mm, 0.01 to 1 (default 0.05)</td></tr>
-<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default) or centre-line (strokes, for a follow path)</td></tr>
+<tr><td><code>--trace &lt;TRACE&gt;</code></td><td>What to trace: outline (for a V-carve, default), centre-line (strokes, for a follow path) or none (a background to draw over, no shapes)</td></tr>
 <tr><td><code>--arcs &lt;ARCS&gt;</code></td><td>Fit arcs as well as lines (true or false; default true) One of: <code>true</code>, <code>false</code>.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
@@ -7906,7 +8040,10 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--arc &lt;ARC&gt;</code></td><td>Write it along a circle round –at of this radius, through the letters’ middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless –align says otherwise.</td></tr>
 <tr><td><code>--side &lt;SIDE&gt;</code></td><td>On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: <code>top</code>, <code>bottom</code>.</td></tr>
 <tr><td><code>--angle &lt;ANGLE&gt;</code></td><td>On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom)</td></tr>
-<tr><td><code>--straight</code></td><td>Off the arc: on straight lines again.</td></tr>
+<tr><td><code>--along &lt;ALONG&gt;</code></td><td>Write it along drawn shape ID (docs/specs/text-along-shape.md): –at is then the point it sits nearest to (default: halfway along); centred there unless –align says otherwise.</td></tr>
+<tr><td><code>--reversed &lt;REVERSED&gt;</code></td><td>Along a shape: read against the shape’s own direction (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
+<tr><td><code>--offset &lt;OFFSET&gt;</code></td><td>Along a shape: how far its line runs to the letters’ left of the shape (negative: to their right)</td></tr>
+<tr><td><code>--straight</code></td><td>Off the arc or the shape: on straight lines again.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -7936,7 +8073,10 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--arc &lt;ARC&gt;</code></td><td>Write it along a circle round –at of this radius, through the letters’ middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless –align says otherwise.</td></tr>
 <tr><td><code>--side &lt;SIDE&gt;</code></td><td>On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: <code>top</code>, <code>bottom</code>.</td></tr>
 <tr><td><code>--angle &lt;ANGLE&gt;</code></td><td>On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom)</td></tr>
-<tr><td><code>--straight</code></td><td>Off the arc: on straight lines again.</td></tr>
+<tr><td><code>--along &lt;ALONG&gt;</code></td><td>Write it along drawn shape ID (docs/specs/text-along-shape.md): –at is then the point it sits nearest to (default: halfway along); centred there unless –align says otherwise.</td></tr>
+<tr><td><code>--reversed &lt;REVERSED&gt;</code></td><td>Along a shape: read against the shape’s own direction (true or false) One of: <code>true</code>, <code>false</code>.</td></tr>
+<tr><td><code>--offset &lt;OFFSET&gt;</code></td><td>Along a shape: how far its line runs to the letters’ left of the shape (negative: to their right)</td></tr>
+<tr><td><code>--straight</code></td><td>Off the arc or the shape: on straight lines again.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -8108,8 +8248,8 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--around-text &lt;AROUND_TEXT&gt;</code></td><td>Round these texts’ letters. Repeatable.</td></tr>
 <tr><td><code>--around-image &lt;AROUND_IMAGE&gt;</code></td><td>Round these traced pictures (ids as <code>image list</code> shows them): carved as the picture, the frame following it when it is traced again. Repeatable.</td></tr>
 <tr><td><code>--font &lt;FONT&gt;</code></td><td>The font (<code>chipload text fonts</code>)</td></tr>
-<tr><td><code>--height &lt;HEIGHT&gt;</code></td><td>The capital height, mm. Default: <code>30</code>.</td></tr>
-<tr><td><code>--size &lt;SIZE&gt;</code></td><td>The sign’s outer size “W×H”, such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, instead of –height (docs/specs/sign-size-and-start.md §1)</td></tr>
+<tr><td><code>--height &lt;HEIGHT&gt;</code></td><td>The capital height, mm (default 30). With –size: the letters this high instead of the most that fit, which is still printed to compare.</td></tr>
+<tr><td><code>--size &lt;SIZE&gt;</code></td><td>The sign’s outer size “W×H”, such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, or –height (docs/specs/sign-size-and-start.md §1, §8)</td></tr>
 <tr><td><code>--engrave-depth &lt;ENGRAVE_DEPTH&gt;</code></td><td>With a single-line font (<code>text fonts</code>): how deep the follow path engraves the words, mm (default 1)</td></tr>
 <tr><td><code>--frame &lt;FRAME&gt;</code></td><td>The frame (<code>frame kinds</code>) One of: <code>rectangle</code>, <code>rounded</code>, <code>notched</code>, <code>chamfered</code>, <code>stepped</code>, <code>oval</code>, <code>arched</code>, <code>double-arch</code>, <code>gable</code>, <code>shield</code>, <code>plaque</code>, <code>banner</code>, <code>octagon</code>. Default: <code>rounded</code>.</td></tr>
 <tr><td><code>--corners &lt;CORNERS&gt;</code></td><td>A rectangular frame’s corners: sharp, round, notch, chamfer or step. One of: <code>sharp</code>, <code>round</code>, <code>notch</code>, <code>chamfer</code>, <code>step</code>.</td></tr>
@@ -9542,7 +9682,7 @@ reaches the assistant only once you save.</li>
 <h1 id="project-file"><a class="header" href="#project-file">Project file</a></h1>
 <!-- Generated by `chipload reference`; do not edit. Regenerate with CHIPLOAD_UPDATE_GOLDEN=1 cargo test -p chipload-cli --test guide. -->
 <p>A project (<code>.chipload</code>) is a JSON file. Chipload writes every field; when you write one by hand or with a script, the fields marked <em>no</em> may be left out. Lengths are in mm, angles in radians, feeds in mm/min. <code>chipload schema project</code> prints the JSON Schema this page is made from.</p>
-<p>Schema version 43. Older files load through Chipload’s migrations; this schema describes only the current version.</p>
+<p>Schema version 44. Older files load through Chipload’s migrations; this schema describes only the current version.</p>
 <h2 id="the-file-2"><a class="header" href="#the-file-2">The file</a></h2>
 <div class="table-wrapper">
 <table>
@@ -9556,7 +9696,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>machine</code></td><td><a href="#machine">Machine</a></td><td>yes</td><td>The machine: post-processor, safe height, limits.</td></tr>
 <tr><td><code>operations</code></td><td>list of <a href="#operation">Operation</a></td><td>yes</td><td>The operations, cut in this order: grouped by part, in the parts’ order.</td></tr>
 <tr><td><code>parts</code></td><td>list of <a href="#part">Part</a></td><td>yes</td><td>The parts: groups of operations, each cut with its copies before the next part. At least one.</td></tr>
-<tr><td><code>schema_version</code></td><td><code>43</code></td><td>yes</td><td>The version of the file format. Chipload upgrades older files when it reads them, and refuses newer ones.</td></tr>
+<tr><td><code>schema_version</code></td><td><code>44</code></td><td>yes</td><td>The version of the file format. Chipload upgrades older files when it reads them, and refuses newer ones.</td></tr>
 <tr><td><code>setups</code></td><td>list of <a href="#setup">Setup</a></td><td>yes</td><td>The setups: each a board clamped on the machine, with its stock, its work zero and the parts cut from it, written as a program of its own. At least one. Since schema 34.</td></tr>
 <tr><td><code>tools</code></td><td>list of <a href="#tool">Tool</a></td><td>yes</td><td>The tools the operations cut with.</td></tr>
 <tr><td><code>written_by</code></td><td>string or null</td><td>no</td><td>The Chipload version that wrote the file, for reference.</td></tr>
@@ -9897,7 +10037,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>sha256</code></td><td>string</td><td>yes</td><td>The picture’s SHA-256.</td></tr>
 <tr><td><code>smoothing</code></td><td>number</td><td>yes</td><td>How far a traced edge may be simplified away from the picture’s edge, mm, 0.01 to 1.</td></tr>
 <tr><td><code>threshold</code></td><td><a href="#imagethreshold">ImageThreshold</a></td><td>yes</td><td>Grey values below this (0–255) are black: 1 to 254, or “auto” to pick it from the picture (Otsu’s method).</td></tr>
-<tr><td><code>trace</code></td><td><a href="#imagetrace">ImageTrace</a></td><td>yes</td><td>What it is traced into: the black parts’ outlines (for a V-carve) or their centre lines (for a follow path).</td></tr>
+<tr><td><code>trace</code></td><td><a href="#imagetrace">ImageTrace</a></td><td>yes</td><td>What it is traced into: the black parts’ outlines (for a V-carve), their centre lines (for a follow path), or <code>none</code>: a background to draw over.</td></tr>
 <tr><td><code>width</code></td><td>number</td><td>yes</td><td>The picture’s width on the stock, mm; its height follows from the picture.</td></tr>
 <tr><td><code>x</code></td><td>number</td><td>yes</td><td>X of the picture’s lower-left corner on the stock, mm.</td></tr>
 <tr><td><code>y</code></td><td>number</td><td>yes</td><td>Y of the picture’s lower-left corner on the stock, mm.</td></tr>
@@ -9922,6 +10062,9 @@ reaches the assistant only once you save.</li>
 </li>
 <li>
 <p><code>"centre_line"</code>: Open (or closed) paths along the black strokes’ middles.</p>
+</li>
+<li>
+<p><code>"none"</code>: Not traced: a background to draw over, with no shapes (<code>none</code>; docs/specs/background-pictures.md).</p>
 </li>
 </ul>
 <h2 id="inflateprofile"><a class="header" href="#inflateprofile">InflateProfile</a></h2>
@@ -10773,7 +10916,8 @@ reaches the assistant only once you save.</li>
 <tr><td><code>dxf_type</code></td><td>string or null</td><td>no</td><td>path: the DXF entity’s type, e.g. LWPOLYLINE.</td></tr>
 <tr><td><code>id</code></td><td>integer</td><td>yes</td><td>The shape’s id, which operations select it by.</td></tr>
 <tr><td><code>image</code></td><td>integer or null</td><td>no</td><td>path: the image it was traced from; absent for shapes from a DXF.</td></tr>
-<tr><td><code>kind</code></td><td><a href="#shapekind">ShapeKind</a></td><td>yes</td><td><code>path</code> (imported from a DXF), or a shape drawn in Chipload: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code>.</td></tr>
+<tr><td><code>inner</code></td><td>number or null</td><td>no</td><td>polygon: a star’s inner radius, mm, the distance of the corners between its points from the centre; left out for a regular polygon (docs/specs/star.md).</td></tr>
+<tr><td><code>kind</code></td><td><a href="#shapekind">ShapeKind</a></td><td>yes</td><td><code>path</code> (imported from a DXF), or a shape drawn in Chipload: <code>circle</code>, <code>rectangle</code>, <code>polyline</code>, <code>polygon</code>, <code>spline</code>, <code>ellipse</code>.</td></tr>
 <tr><td><code>layer</code></td><td>string</td><td>yes</td><td>Its layer.</td></tr>
 <tr><td><code>length</code></td><td>number or null</td><td>no</td><td>rectangle: its size along its own X axis, mm.</td></tr>
 <tr><td><code>model</code></td><td>integer or null</td><td>no</td><td>path: the 3D model it is the footprint outline of (its id in <code>drawing.models</code>).</td></tr>
@@ -10782,7 +10926,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>radii</code></td><td>list of number or null</td><td>no</td><td>polyline: a radius at each point, mm, rounding the corner there with an arc tangent to both sides (0 sharp); left out when every corner is sharp.</td></tr>
 <tr><td><code>radius</code></td><td>number or null</td><td>no</td><td>circle: the radius, mm; polygon: the radius to its corners, mm.</td></tr>
 <tr><td><code>segments</code></td><td>list of <a href="#pathsegment">PathSegment</a> or null</td><td>no</td><td>path: its lines and arcs, mm.</td></tr>
-<tr><td><code>sides</code></td><td>integer or null</td><td>no</td><td>polygon: how many sides (and corners) it has, 3 to 1000.</td></tr>
+<tr><td><code>sides</code></td><td>integer or null</td><td>no</td><td>polygon: how many sides (and corners) it has, 3 to 1000; a star: how many points.</td></tr>
 <tr><td><code>text</code></td><td>integer or null</td><td>no</td><td>path: the text it is a letter of (its id in <code>drawing.texts</code>).</td></tr>
 <tr><td><code>width</code></td><td>number or null</td><td>no</td><td>rectangle: its size along its own Y axis, mm.</td></tr>
 </tbody>
@@ -10805,7 +10949,7 @@ reaches the assistant only once you save.</li>
 </table>
 </div>
 <h2 id="shapekind"><a class="header" href="#shapekind">ShapeKind</a></h2>
-<p>One of: <code>"path"</code>, <code>"circle"</code>, <code>"rectangle"</code>, <code>"polyline"</code>, <code>"polygon"</code>, <code>"spline"</code>.</p>
+<p>One of: <code>"path"</code>, <code>"circle"</code>, <code>"rectangle"</code>, <code>"polyline"</code>, <code>"polygon"</code>, <code>"spline"</code>, <code>"ellipse"</code>.</p>
 <h2 id="side"><a class="header" href="#side">Side</a></h2>
 <p>One of: <code>"inside"</code>, <code>"outside"</code>, <code>"on"</code>.</p>
 <h2 id="skin"><a class="header" href="#skin">Skin</a></h2>
@@ -10897,6 +11041,7 @@ reaches the assistant only once you save.</li>
 </thead>
 <tbody>
 <tr><td><code>align</code></td><td><a href="#textalign">TextAlign</a></td><td>yes</td><td>How the lines line up against each other.</td></tr>
+<tr><td><code>along</code></td><td><a href="#textalong">TextAlong</a> or null</td><td>no</td><td>Written along a drawn shape (docs/specs/text-along-shape.md §4); None: straight or on its arc. Optional, no schema bump: an older Chipload refuses the field.</td></tr>
 <tr><td><code>anchor</code></td><td><a href="#textanchor">TextAnchor</a></td><td>no</td><td>What <code>x</code> and <code>y</code> are: the box’s lower-left corner (before the turn), or its centre. A centred text stays centred there when its words, font or size change. Missing: the corner.</td></tr>
 <tr><td><code>arc</code></td><td><a href="#textarc">TextArc</a> or null</td><td>no</td><td>Written along a circle round its position (docs/specs/text-on-arc.md §4); None: on straight lines. Optional, no schema bump: an older Chipload refuses the field.</td></tr>
 <tr><td><code>font</code></td><td>string</td><td>yes</td><td>The font: a built-in one (FreeSans, FreeSerif, …) or one on the computer, by its full name (<code>chipload text fonts</code>). Only its name is stored; its letters are the text’s shapes, kept where the font isn’t (docs/specs/system-fonts.md).</td></tr>
@@ -10915,6 +11060,20 @@ reaches the assistant only once you save.</li>
 <h2 id="textalign"><a class="header" href="#textalign">TextAlign</a></h2>
 <p>How a text’s lines line up.</p>
 <p>One of: <code>"left"</code>, <code>"center"</code>, <code>"right"</code>.</p>
+<h2 id="textalong"><a class="header" href="#textalong">TextAlong</a></h2>
+<p>A text along a drawn shape: which shape, which way it reads, and how far to the letters’ left the line runs from it (docs/specs/text-along-shape.md §2).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>offset</code></td><td>number</td><td>yes</td><td>How far the line runs to the letters’ left of the shape (negative: to their right), mm.</td></tr>
+<tr><td><code>reversed</code></td><td>boolean</td><td>yes</td><td>Read against the shape’s own direction. The letters stand on the reader’s left either way.</td></tr>
+<tr><td><code>shape</code></td><td>integer</td><td>yes</td><td>The drawn shape the first line’s letters’ middles follow.</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="textanchor"><a class="header" href="#textanchor">TextAnchor</a></h2>
 <p>What a text’s position is (docs/specs/text.md §3).</p>
 <ul>
