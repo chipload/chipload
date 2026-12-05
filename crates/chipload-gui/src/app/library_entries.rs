@@ -251,6 +251,7 @@ pub(super) fn take_machine_values(profile: &mut MachineProfile, machine: Machine
         spindle,
         max_feed,
         travel,
+        path_blend,
         tool_change,
         custom_post: _,
     } = machine;
@@ -260,6 +261,7 @@ pub(super) fn take_machine_values(profile: &mut MachineProfile, machine: Machine
     profile.spindle = spindle;
     profile.max_feed = max_feed;
     profile.travel = travel;
+    profile.path_blend = path_blend;
     profile.tool_change = tool_change;
 }
 

@@ -72,6 +72,7 @@ job-id-twice = { $id } wird zweimal verwendet
 job-frame-shape-twice = Form { $id } gehört zu zwei Rahmen
 # Unitless numbers.
 job-more-than-0-at-most = muss mehr als 0 und höchstens { $most } sein, ist { $got }
+job-path-blend-range = muss 0 bis { $most } sein, ist { $got }
 job-rotation-range = muss mindestens 0 und kleiner als 360 Grad sein, ist { $got }
 job-angle-below-180 = muss mehr als 0 und weniger als 180 Grad sein, ist { $got } Grad
 job-ramp-angle-range = muss mehr als 0 und höchstens 30 Grad sein, ist { $got } Grad
@@ -292,6 +293,7 @@ job-library-field = { $field ->
     [safe-Z] Sicherheitshöhe
     [spindle] Spindel
     [max-feed] max. Vorschub
+    [path-blend] Bahnglättung
     [travel] Verfahrweg
     [work-zero] Werkstücknullpunkt
     [max-overcut] max. Tiefe unter Rohteil

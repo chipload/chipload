@@ -62,7 +62,7 @@ The easiest start is a copy of a built-in post, from the `crates/chipload-post/p
 - **The checker still decides.** Whatever your template writes, the [checker](first-part.md#the-checker)
   reads it back as a controller would. It accepts only the codes it knows: G0–G3, G4, G17,
   G20, G21, G90, G91.1, G94, the setup codes G40, G49, G80, G54, G61 and G64 P (at most
-  0.05 mm; P is in the program's units, so at most 0.002 under G20), M3–M6, M7–M9 and M30, and `%` lines. Anything else, such as G41/G42 cutter
+  0.05 mm; P is in the program's units, so at most 0.0019 under G20), M3–M6, M7–M9 and M30, and `%` lines. Anything else, such as G41/G42 cutter
   compensation, G43 tool lengths, G28 or G53 machine moves, or G91 relative moves, makes the
   check fail, and nothing is exported.
 
@@ -85,6 +85,7 @@ cut).
 | `dwell` | the wait after starting the spindle, in seconds (or milliseconds with `dwell_unit = "ms"`), or none |
 | `work_zero` | where the work zero is, as text for a comment, or none |
 | `file` | with one file per tool: `number`, `count`, `tool` (text) and `operations` (text); otherwise none |
+| `path_blend` | with `path_blend = 0.01` in the settings: how far the controller may round corners (`G64 P`), in the program's units, rounded down; the machine's *Path blending* replaces the settings' value. Otherwise none |
 | `tools` | with one file and tool changes: a list of the tools as text; otherwise none |
 | `segments` | the program in parts: one, or one per tool with tool changes |
 | `segment.change` | before every part but the first: `comment`, `tool_id`, `rpm`; otherwise none |

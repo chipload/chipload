@@ -5,6 +5,7 @@ A machine profile keeps a machine's values, so new projects start with them:
 - safe Z, the travel, the max feed;
 - the spindle direction;
 - how tool changes are written;
+- the path blending, for a post that writes it (LinuxCNC's `G64 P`);
 - the work zero.
 
 Profiles are kept in `machines.json` in your [settings folder](../install.md#your-settings).
@@ -21,7 +22,7 @@ In Machine:
 - **Profile** names the project's profile in a dropdown; pick another to give the project
   its machine values. Its safe Z, work zero and max depth below the stock stay as they are.
 - **While the project's machine is the same as its profile**, the machine's values (post,
-  spindle, max feed, tool changes, travel) are shown greyed under **From the profile**.
+  spindle, max feed, path blending, tool changes, travel) are shown greyed under **From the profile**.
   **Edit here** makes them editable for this project; it stays linked.
 - **When they differ,** each value that differs has a ↶ button: hover it for the profile's
   value, click it to take it. *Update from library* takes them all.
@@ -35,6 +36,15 @@ In Machine:
 
 ![The project's machine from the profile "Shapeoko": the same as in the library, its
 machine values greyed under From the profile](../images/machine.png)
+
+**Path blending** shows only for a post that writes `G64 P` (LinuxCNC): how far the
+controller may round a corner to keep moving rather than stop at it. Without its tick the
+post's value is used (0.01 mm); tick it to set the machine's own, from 0 (stop at every
+corner) to 0.05 mm, the most the [checker](../first-part.md#the-checker) accepts. A larger
+value runs smoother and faster through short moves, and leaves the drawn path by up to that
+much. In inch G-code the value is rounded down to the program's decimals, so it never
+blends farther than set. Command line: `--path-blend 0.02` on `machine add` and
+`machine set`, or `chipload set part.chipload machine.path_blend=0.02`.
 
 A profile whose post is one of your own [post-processors](../posts.md#your-own-post) copies
 that post into the project.

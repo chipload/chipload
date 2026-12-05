@@ -72,6 +72,7 @@ job-id-twice = { $id } is used twice
 job-frame-shape-twice = shape { $id } belongs to two frames
 # Unitless numbers.
 job-more-than-0-at-most = must be more than 0 and at most { $most }, got { $got }
+job-path-blend-range = must be 0 to { $most }, got { $got }
 job-rotation-range = must be at least 0 and less than 360 degrees, got { $got }
 job-angle-below-180 = must be more than 0 and less than 180 degrees, got { $got } degrees
 job-ramp-angle-range = must be more than 0 and at most 30 degrees, got { $got } degrees
@@ -294,6 +295,7 @@ job-library-field = { $field ->
     [safe-Z] safe Z
     [spindle] spindle
     [max-feed] max feed
+    [path-blend] path blending
     [travel] travel
     [work-zero] work zero
     [max-overcut] max overcut

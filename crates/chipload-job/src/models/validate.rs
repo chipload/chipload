@@ -84,6 +84,16 @@ impl Machine {
                 problems.extend(positive_problem(&format!("{at}.travel"), axis, value));
             }
         }
+        if let Some(blend) = self.path_blend
+            && !(0.0..=MAX_PATH_BLEND_MM).contains(&blend)
+        {
+            problems.push(Problem::at(
+                format!("{at}.path_blend"),
+                Message::new("job-path-blend-range")
+                    .arg("most", Value::Length(MAX_PATH_BLEND_MM, Digits::Shortest))
+                    .arg("got", Value::Length(blend, Digits::Shortest)),
+            ));
+        }
         problems
     }
 }

@@ -457,6 +457,33 @@ pub(in crate::app) fn machine_rows(
         }
     });
     ui.end_row();
+    // Only for a post that writes G64 P: its value is the default (issue #17).
+    if let Some(default) = chipload_pipeline::posts::post_path_blend(machine) {
+        ui.label(t!(ui, "forms-path-blend"))
+            .on_hover_text(t!(ui, "forms-path-blend-hover"));
+        ui.horizontal(|ui| {
+            let mut set = machine.path_blend.is_some();
+            if ui.checkbox(&mut set, "").changed() {
+                machine.path_blend = set.then_some(default);
+            }
+            match &mut machine.path_blend {
+                Some(blend) => {
+                    let field = mm(blend).range(0.0..=chipload_job::MAX_PATH_BLEND_MM);
+                    flag(ui.add(field.speed(0.001)), ui, "machine.path_blend");
+                }
+                None => {
+                    ui.weak(path_blend_text(ui, None, default));
+                }
+            }
+            if let Some(from) = from
+                && from.path_blend != machine.path_blend
+                && revert_mark(ui, profile, &path_blend_text(ui, from.path_blend, default))
+            {
+                machine.path_blend = from.path_blend;
+            }
+        });
+        ui.end_row();
+    }
     ui.label(t!(ui, "forms-tool-changes"))
         .on_hover_text(t!(ui, "forms-tool-changes-hover"));
     ui.horizontal(|ui| {
@@ -531,7 +558,16 @@ pub(super) fn machine_text_rows(ui: &mut egui::Ui, machine: &Machine) {
             t!(ui, "forms-travel"),
             travel_text(ui, machine.travel.as_ref()),
         ),
-    ] {
+    ]
+    .into_iter()
+    .chain(
+        chipload_pipeline::posts::post_path_blend(machine).map(|default| {
+            (
+                t!(ui, "forms-path-blend"),
+                path_blend_text(ui, machine.path_blend, default),
+            )
+        }),
+    ) {
         ui.label(label);
         // Wrapped: a travel's three lengths run past a narrow panel's edge.
         ui.add(egui::Label::new(egui::RichText::new(value).weak()).wrap());
@@ -584,6 +620,20 @@ pub(super) fn max_feed_text(ui: &egui::Ui, max: Option<f64>) -> String {
     max.map_or(t!(ui, "forms-max-feed-not-set"), |f| {
         format!("{} {feed_unit}", feed_in(units, f))
     })
+}
+
+/// The path blending: the machine's own, or the post's default marked as such.
+pub(super) fn path_blend_text(ui: &egui::Ui, blend: Option<f64>, default: f64) -> String {
+    let units = crate::units::display(ui.ctx());
+    let len_unit = chipload_pipeline::units::length_unit(units);
+    match blend {
+        Some(b) => format!("{} {len_unit}", len_in(units, b)),
+        None => t!(
+            ui,
+            "forms-path-blend-default",
+            value = format!("{} {len_unit}", len_in(units, default))
+        ),
+    }
 }
 
 pub(super) fn travel_text(ui: &egui::Ui, travel: Option<&Travel>) -> String {

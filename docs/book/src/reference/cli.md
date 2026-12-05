@@ -2382,6 +2382,7 @@ chipload machine add <NAME> [OPTIONS]
 | `--spindle <SPINDLE>` | One of: `cw`, `ccw`. |
 | `--max-feed <MAX_FEED>` |  |
 | `--travel <TRAVEL>` | Travel "X,Y,Z". |
+| `--path-blend <PATH_BLEND>` | How far the controller may round the path to keep its speed (LinuxCNC's G64 P), 0 to 0.05 mm, for a post that writes it. |
 | `--work-zero <WORK_ZERO>` | drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point "X,Y". |
 | `--max-overcut <MAX_OVERCUT>` | How far below the stock a cut may go (into the spoilboard) |
 | `--tool-change <TOOL_CHANGE>` | With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: `files` (One G-code file per tool group), `program` (One file with `T<n> M6` at each tool change). |
@@ -2403,6 +2404,7 @@ chipload machine set <NAME> [OPTIONS]
 | `--spindle <SPINDLE>` | One of: `cw`, `ccw`. |
 | `--max-feed <MAX_FEED>` |  |
 | `--travel <TRAVEL>` | Travel "X,Y,Z". |
+| `--path-blend <PATH_BLEND>` | How far the controller may round the path to keep its speed (LinuxCNC's G64 P), 0 to 0.05 mm, for a post that writes it. |
 | `--work-zero <WORK_ZERO>` | drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point "X,Y". |
 | `--max-overcut <MAX_OVERCUT>` | How far below the stock a cut may go (into the spoilboard) |
 | `--tool-change <TOOL_CHANGE>` | With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: `files` (One G-code file per tool group), `program` (One file with `T<n> M6` at each tool change). |

@@ -60,6 +60,9 @@ pub const FLOOR_LEFT_SHARE: f64 = 0.01;
 /// Imported geometry within this of the stored one counts as unchanged after an update: a
 /// drawing moved several times may differ in the last bits (docs/specs/drawing-placement.md).
 pub const PLACEMENT_ROUNDING_MM: f64 = 1e-9;
+/// A share of the last written digit taken as float noise when a value is rounded down to
+/// it: 0.29 is 28.999999999999996 hundredths, still written 0.29.
+pub const LAST_DIGIT_NOISE: f64 = 1e-6;
 /// Grid the V-carve outline is snapped to for the Voronoi diagram, which needs integers
 /// (docs/specs/v-carve.md §4).
 pub const VORONOI_GRID_MM: f64 = 0.0001;

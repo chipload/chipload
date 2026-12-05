@@ -25,6 +25,7 @@ One machine profile: a project's machine values plus the spoilboard allowance.
 | `max_feed` | number or null | no | The machine's fastest feed, mm/min: higher feeds are refused, and the cycle time uses it for rapids. Null: unknown. |
 | `max_overcut` | number | yes | How far a new project's cuts may go below the stock bottom, mm (`stock.max_overcut`). |
 | `name` | string | yes | The profile's name, unique in the file. |
+| `path_blend` | number or null | no | How far the controller may round the path, mm (the machine's `path_blend`). Null: the post's own. |
 | `post` | string | yes | The post-processor: `grbl`, `linuxcnc`, `mach3`, or the name of your own. |
 | `safe_z` | number | yes | The height for rapid moves sideways, mm above Z0. Above the stock top. |
 | `spindle` | [Spindle](#spindle) | yes | The spindle's direction: `cw` (M3) or `ccw` (M4). |

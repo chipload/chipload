@@ -152,6 +152,11 @@ pub struct PostConfig {
     /// seconds (docs/specs/more-posts.md §4).
     #[serde(default)]
     pub dwell_unit: DwellUnit,
+    /// How far the controller may round the path to keep its speed, mm, for a template that
+    /// writes it (LinuxCNC's `G64 P`; issue #17); the machine's *Path blending* replaces it.
+    /// Missing: the template writes none.
+    #[serde(default)]
+    pub path_blend: Option<f64>,
     /// A word for the operator, shown on the setup sheet, e.g. that the post isn't tested
     /// on a real controller yet. Missing: none.
     // Spec: docs/specs/setup-sheet.md §2.
@@ -177,6 +182,22 @@ pub enum DwellUnit {
 
 impl PostConfig {
     /// The spindle's dwell as the template writes it, in the post's unit; None for none.
+    /// The path blending in the program's units, to its decimals, trailing zeros dropped:
+    /// `0.01` mm, `0.0004` in.
+    fn path_blend_text(&self, out: Output) -> Option<String> {
+        let mm = self.path_blend?;
+        let decimals = usize::try_from(out.decimals).unwrap_or(4);
+        // Rounded down: the controller never leaves the path by more than asked, so 0.05 mm
+        // under G20 is P0.0019, not P0.002 (0.0508 mm, past the checker's limit).
+        let mut scale = 1.0;
+        for _ in 0..decimals {
+            scale *= 10.0;
+        }
+        let noise = chipload_core::tolerances::LAST_DIGIT_NOISE;
+        let steps = (mm / out.units.mm_per_unit() * scale + noise).floor();
+        Some(chipload_core::text::trimmed(steps / scale, decimals))
+    }
+
     fn dwell_text(&self) -> Option<String> {
         (self.spindle_dwell_s > 0.0).then(|| match self.dwell_unit {
             DwellUnit::S => format_number(self.spindle_dwell_s, self.decimals),
@@ -519,6 +540,9 @@ struct Context {
     file: Option<FileContext>,
     /// One file with tool changes: every tool, for the header; None otherwise.
     tools: Option<Vec<String>>,
+    /// How far the controller may round the path, in the program's units (`0.01`); None
+    /// when the post sets none.
+    path_blend: Option<String>,
     /// The moves, split where the tool changes; one segment without a change otherwise.
     segments: Vec<Segment>,
 }
@@ -767,6 +791,7 @@ fn render(
             operations: operations_text(&f.operations),
         }),
         tools: None,
+        path_blend: config.path_blend_text(out),
         segments: vec![Segment {
             change: None,
             moves: compress_moves(&output, out.decimals)?,
@@ -840,6 +865,7 @@ pub fn render_with_tool_changes(
         work_zero: work_zero.map(comment_safe),
         file: None,
         tools: Some(tool_list(parts, out)),
+        path_blend: config.path_blend_text(out),
         segments,
     };
     fill_template(config, &context)

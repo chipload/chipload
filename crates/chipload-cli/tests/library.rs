@@ -956,3 +956,54 @@ fn materials_fill_a_project_and_learn_from_it() {
     assert_eq!(job["operations"][1]["feed"], 1300.0);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// Path blending (issue #17): a profile's value goes into its projects and their G-code
+/// (LinuxCNC's G64 P); past the checker's 0.05 mm it is refused.
+#[test]
+fn a_profiles_path_blend_reaches_the_program() {
+    let dir = temp_dir("path-blend");
+    ok(
+        &dir,
+        &[
+            "machine",
+            "add",
+            "Mill",
+            "--post",
+            "linuxcnc",
+            "--path-blend",
+            "0.03",
+        ],
+    );
+    assert_eq!(
+        json(&dir.join("machines.json"))["machines"][0]["path_blend"],
+        0.03
+    );
+    let err = refused(&dir, &["machine", "set", "Mill", "--path-blend", "0.1"]);
+    assert!(err.contains("path-blend"), "{err}");
+    let project = dir.join("part.chipload");
+    let dxf = corpus("dxf/simple_part.dxf");
+    ok(
+        &dir,
+        &[
+            "import",
+            path(&dxf),
+            "-o",
+            path(&project),
+            "--machine",
+            "Mill",
+        ],
+    );
+    let got = ok(&dir, &["get", path(&project), "machine.path_blend"]);
+    assert_eq!(got.trim(), "0.03");
+    ok(
+        &dir,
+        &["op", "add", path(&project), "profile", "--dxf", "1"],
+    );
+    let nc = dir.join("part.ngc");
+    ok(
+        &dir,
+        &["run", path(&project), "-o", path(&nc), "--no-sheet"],
+    );
+    let gcode = std::fs::read_to_string(&nc).unwrap();
+    assert!(gcode.lines().any(|l| l == "G64 P0.03"), "{gcode}");
+}

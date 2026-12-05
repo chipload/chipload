@@ -16,6 +16,7 @@ A post-processor is a small TOML file (`name.toml`) and a Jinja template (`name.
 | `inch_decimals` | integer | no | Decimals for coordinates and feeds in inches. Missing: 4. |
 | `name` | string | yes | The post's display name, e.g. "GRBL". |
 | `note` | string or null | no | A word for the operator, shown on the setup sheet, e.g. that the post isn't tested on a real controller yet. Missing: none. |
+| `path_blend` | number or null | no | How far the controller may round the path to keep its speed, mm, for a template that writes it (LinuxCNC's `G64 P`; issue #17); the machine's *Path blending* replaces it. Missing: the template writes none. |
 | `schema_version` | integer | yes | The version of the settings format: 1. |
 | `spindle_dwell_s` | number | yes | Seconds to wait after starting the spindle, for it to reach speed; 0 for none. Required: a silent default could start cutting at low speed. |
 | `template` | string | yes | The template's file name, next to this file, e.g. `myrouter.nc.j2`. |

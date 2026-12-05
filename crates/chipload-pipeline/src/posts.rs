@@ -21,15 +21,35 @@ pub fn posts_dir(settings: &Path) -> PathBuf {
     settings.join(POSTS_DIR)
 }
 
-/// The post a job renders with: its copy of a user post, else the built-in it names.
+/// The post a job renders with: its copy of a user post, else the built-in it names; the
+/// machine's path blending in place of the post's own.
 pub fn job_post(job: &Job) -> Result<PostConfig, PipelineError> {
-    Ok(match &job.machine.custom_post {
+    let mut post = machine_post(&job.machine)?;
+    // Only where the post writes it (issue #17): a post without G64 stays without.
+    if post.path_blend.is_some()
+        && let Some(blend) = job.machine.path_blend
+    {
+        post.path_blend = Some(blend);
+    }
+    Ok(post)
+}
+
+/// The post `machine` names, as its settings say (its copy of a user post, else the
+/// built-in), without the machine's own values.
+fn machine_post(machine: &chipload_job::Machine) -> Result<PostConfig, PipelineError> {
+    Ok(match &machine.custom_post {
         Some(copy) => parse_user_post(&UserPost {
             config: copy.config.clone(),
             template: copy.template.clone(),
         })?,
-        None => load_builtin_post(&job.machine.post)?,
+        None => load_builtin_post(&machine.post)?,
     })
+}
+
+/// The path blending `machine`'s post writes by default, mm; None when it writes none, and
+/// the machine's *Path blending* means nothing (issue #17).
+pub fn post_path_blend(machine: &chipload_job::Machine) -> Option<f64> {
+    machine_post(machine).ok()?.path_blend
 }
 
 /// A post that can be chosen, for lists.

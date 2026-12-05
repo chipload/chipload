@@ -325,6 +325,7 @@ impl ChiploadApp {
                         spindle: Spindle::Cw,
                         max_feed: None,
                         travel: None,
+                        path_blend: None,
                         // As a new project (docs/specs/work-zero-marker.md §7).
                         work_zero: WorkZero::Stock {
                             corner: chipload_job::StockCorner::BottomLeft,

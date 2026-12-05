@@ -144,6 +144,10 @@ impl ToolChange {
     }
 }
 
+/// The most path blending a machine may ask for, mm: the checker's limit for `G64 P`
+/// (`chipload_check::MAX_BLEND_MM`; this crate keeps its own copy).
+pub const MAX_PATH_BLEND_MM: f64 = 0.05;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
@@ -175,6 +179,12 @@ pub struct Machine {
     /// not checked.
     #[serde(default)]
     pub travel: Option<Travel>,
+    /// How far the controller may round the path to keep its speed, mm, 0 to
+    /// [`MAX_PATH_BLEND_MM`]: LinuxCNC's `G64 P`, for a post that writes it. Null: the
+    /// post's own (LinuxCNC's 0.01).
+    // Optional, no schema bump (issue #17).
+    #[serde(default)]
+    pub path_blend: Option<f64>,
     /// With several tools: `files` (one file per tool) or `program` (one file with tool
     /// changes).
     pub tool_change: ToolChange,

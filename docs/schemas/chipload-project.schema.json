@@ -1352,6 +1352,15 @@
             "null"
           ]
         },
+        "path_blend": {
+          "default": null,
+          "description": "How far the controller may round the path to keep its speed, mm, 0 to\n[`MAX_PATH_BLEND_MM`]: LinuxCNC's `G64 P`, for a post that writes it. Null: the\npost's own (LinuxCNC's 0.01).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "post": {
           "description": "The post-processor: `grbl`, `linuxcnc`, `mach3`, or the name of your own.",
           "type": "string"

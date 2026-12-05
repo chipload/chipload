@@ -72,6 +72,7 @@ job-id-twice = { $id } används två gånger
 job-frame-shape-twice = form { $id } hör till två ramar
 # Unitless numbers.
 job-more-than-0-at-most = måste vara mer än 0 och högst { $most }, fick { $got }
+job-path-blend-range = måste vara 0 till { $most }, fick { $got }
 job-rotation-range = måste vara minst 0 och mindre än 360 grader, fick { $got }
 job-angle-below-180 = måste vara mer än 0 och mindre än 180 grader, fick { $got } grader
 job-ramp-angle-range = måste vara mer än 0 och högst 30 grader, fick { $got } grader
@@ -292,6 +293,7 @@ job-library-field = { $field ->
     [safe-Z] säker Z
     [spindle] spindel
     [max-feed] max matning
+    [path-blend] banutjämning
     [travel] slaglängd
     [work-zero] arbetsnollpunkt
     [max-overcut] max djup under ämnet

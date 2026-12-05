@@ -61,8 +61,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      LinuxCNC "not yet tested" note gone (he air-cut it);
    - ~~the setup sheet named after the program~~ (`out.ngc` → `out.html`) for LinuxCNC's
      Setup tab, one copy per file;
-   - *Path blending (G64 P)* on the machine, 0 to 0.05 mm (the checker's limit), 0.01
-     by default;
+   - ~~*Path blending (G64 P)* on the machine~~, 0 to 0.05 mm (the checker's limit), the
+     post's 0.01 by default (`path_blend` in the post's settings), rounded down in inch G-code;
    - the menu bar follows the pointer once a menu is open;
    - a project tool's number can be changed (its operations follow), `tool renumber`;
    - the tool library as a list with a side panel: spec first.

@@ -97,6 +97,7 @@ pub fn empty_project() -> Job {
                 y: DEFAULT_TRAVEL.1,
                 z: DEFAULT_TRAVEL.2,
             }),
+            path_blend: None,
             tool_change: ToolChange::Files,
             custom_post: None,
         },

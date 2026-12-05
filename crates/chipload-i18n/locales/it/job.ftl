@@ -72,6 +72,7 @@ job-id-twice = { $id } è usato due volte
 job-frame-shape-twice = la forma { $id } appartiene a due cornici
 # Unitless numbers.
 job-more-than-0-at-most = deve essere più di 0 e al massimo { $most }, trovato { $got }
+job-path-blend-range = deve essere da 0 a { $most }, trovato { $got }
 job-rotation-range = deve essere almeno 0 e meno di 360 gradi, trovato { $got }
 job-angle-below-180 = deve essere più di 0 e meno di 180 gradi, trovato { $got } gradi
 job-ramp-angle-range = deve essere più di 0 e al massimo 30 gradi, trovato { $got } gradi
@@ -292,6 +293,7 @@ job-library-field = { $field ->
     [safe-Z] Z sicura
     [spindle] mandrino
     [max-feed] avanzamento max
+    [path-blend] raccordo del percorso
     [travel] corse
     [work-zero] zero pezzo
     [max-overcut] prof. max sotto grezzo

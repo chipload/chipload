@@ -46,6 +46,7 @@ job-xy-must-be-numbers = x и y должны быть числами, получ
 job-id-twice = { $id } используется дважды
 job-frame-shape-twice = фигура { $id } входит в две рамки
 job-more-than-0-at-most = должно быть больше 0 и не больше { $most }, получено { $got }
+job-path-blend-range = должно быть от 0 до { $most }, получено { $got }
 job-rotation-range = должно быть не меньше 0 и меньше 360 градусов, получено { $got }
 job-angle-below-180 = должно быть больше 0 и меньше 180 градусов, получено { $got } градусов
 job-ramp-angle-range = должно быть больше 0 и не больше 30 градусов, получено { $got } градусов
@@ -195,6 +196,7 @@ job-library-field = { $field ->
     [safe-Z] безопасная Z
     [spindle] шпиндель
     [max-feed] макс. подача
+    [path-blend] сглаживание траектории
     [travel] ходы осей
     [work-zero] ноль детали
     [max-overcut] макс. глубина под заготовкой

@@ -50,6 +50,7 @@ mod library {
                 y: 830.0,
                 z: 95.0,
             }),
+            path_blend: None,
             work_zero: WorkZero::Stock {
                 corner: StockCorner::BottomLeft,
             },

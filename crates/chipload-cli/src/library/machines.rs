@@ -98,6 +98,10 @@ pub struct MachineValues {
     /// Travel "X,Y,Z".
     #[arg(long)]
     travel: Option<String>,
+    /// How far the controller may round the path to keep its speed (LinuxCNC's G64 P), 0
+    /// to 0.05 mm, for a post that writes it.
+    #[arg(value_parser = crate::lengths::length, long)]
+    path_blend: Option<f64>,
     /// drawing-origin, stock-center, stock-bottom-left, stock-bottom-right,
     /// stock-top-left, stock-top-right, or a point "X,Y".
     #[arg(long, allow_hyphen_values = true)]
@@ -174,6 +178,7 @@ pub fn machine(out: &mut Out, action: MachineAction) -> ExitCode {
                 spindle: Spindle::Cw,
                 max_feed: None,
                 travel: None,
+                path_blend: None,
                 // As a new project (docs/specs/work-zero-marker.md §7).
                 work_zero: WorkZero::Stock {
                     corner: chipload_job::StockCorner::BottomLeft,
@@ -301,6 +306,9 @@ fn set_machine_values(
             SpindleArg::Cw => Spindle::Cw,
             SpindleArg::Ccw => Spindle::Ccw,
         };
+    }
+    if let Some(blend) = values.path_blend {
+        profile.path_blend = Some(blend);
     }
     if let Some(feed) = values.max_feed {
         profile.max_feed = Some(feed);

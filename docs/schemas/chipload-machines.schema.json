@@ -26,6 +26,15 @@
           "description": "The profile's name, unique in the file.",
           "type": "string"
         },
+        "path_blend": {
+          "default": null,
+          "description": "How far the controller may round the path, mm (the machine's `path_blend`). Null:\nthe post's own.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "post": {
           "description": "The post-processor: `grbl`, `linuxcnc`, `mach3`, or the name of your own.",
           "type": "string"

@@ -41,6 +41,10 @@ pub struct MachineProfile {
     /// not checked.
     #[serde(default)]
     pub travel: Option<Travel>,
+    /// How far the controller may round the path, mm (the machine's `path_blend`). Null:
+    /// the post's own.
+    #[serde(default)]
+    pub path_blend: Option<f64>,
     /// The point of the drawing that becomes X0 Y0 in the G-code. Missing: the drawing's
     /// origin.
     pub work_zero: WorkZero,
@@ -65,6 +69,7 @@ impl MachineProfile {
             spindle: m.spindle,
             max_feed: m.max_feed,
             travel: m.travel.clone(),
+            path_blend: m.path_blend,
             work_zero: job.work_zero(),
             max_overcut: job.stock().max_overcut,
             tool_change: m.tool_change,
@@ -82,6 +87,7 @@ impl MachineProfile {
             spindle: self.spindle,
             max_feed: self.max_feed,
             travel: self.travel.clone(),
+            path_blend: self.path_blend,
             tool_change: self.tool_change,
             // A user post is copied in by the caller, which knows the posts folder.
             custom_post: None,
@@ -137,6 +143,11 @@ impl MachineProfile {
             "travel",
             optional(old.travel.as_ref().map(travel_text)),
             optional(self.travel.as_ref().map(travel_text)),
+        );
+        changes.differs(
+            "path-blend",
+            optional(old.path_blend.map(mm)),
+            optional(self.path_blend.map(mm)),
         );
         if let Some((max_overcut, work_zero)) = job {
             changes.differs(
@@ -365,6 +376,14 @@ impl MachineLibrary {
                 && (feed <= 0.0 || feed.is_nan())
             {
                 problems.push(format!("{at}.max_feed: must be greater than 0, got {feed}"));
+            }
+            if let Some(blend) = profile.path_blend
+                && !(0.0..=crate::MAX_PATH_BLEND_MM).contains(&blend)
+            {
+                problems.push(format!(
+                    "{at}.path_blend: must be 0 to {} mm, got {blend}",
+                    crate::MAX_PATH_BLEND_MM
+                ));
             }
         }
         problems

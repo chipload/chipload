@@ -396,6 +396,7 @@ Quarter-circle lead-in and lead-out.
 | `library_uid` | string or null | no | The `uid` of the machine profile these values came from, for reference; nothing that cuts reads it. Null: not from a profile. |
 | `max_feed` | number or null | no | The machine's fastest feed, mm/min: higher feeds are refused, and the cycle time uses it for rapids. Null: unknown. |
 | `name` | string or null | no | The machine profile these values came from, for reference; nothing reads it. |
+| `path_blend` | number or null | no | How far the controller may round the path to keep its speed, mm, 0 to [`MAX_PATH_BLEND_MM`]: LinuxCNC's `G64 P`, for a post that writes it. Null: the post's own (LinuxCNC's 0.01). |
 | `post` | string | yes | The post-processor: `grbl`, `linuxcnc`, `mach3`, or the name of your own. |
 | `safe_z` | number | yes | The height for rapid moves sideways, mm above Z0. Above the stock top. |
 | `spindle` | [Spindle](#spindle) | yes | The spindle's direction: `cw` (M3) or `ccw` (M4). |

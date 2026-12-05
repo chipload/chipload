@@ -16,3 +16,6 @@ arcs = true  # G2/G3 with I/J relative to the start (G91.1 in the header)
 # The program writes no G43 (a table's offset could undo what the remap measured) and no
 # G49 or G54 (they would cancel the operator's tool length and work offset).
 tool_changes = ["files", "program"]
+# G64 P: how far LinuxCNC may round the path to keep its speed, mm; the machine's Path
+# blending replaces it, at most 0.05 (the checker's limit).
+path_blend = 0.01
