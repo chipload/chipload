@@ -103,6 +103,8 @@ job-text-empty = è vuoto: scrivi qualcosa da tagliare
 job-text-height = deve essere più di 0 e al massimo { $most }, trovato { $got }
 # $heights is a number of text heights, $most that as a length.
 job-text-spacing = deve essere al massimo { $heights } altezze in entrambi i sensi ({ $most }), trovato { $got }
+job-text-along-and-arc = segue insieme una forma e un arco: indicane solo uno
+job-text-along-no-shape = non esiste una forma disegnata { $id } da seguire
 
 ## The drawing
 

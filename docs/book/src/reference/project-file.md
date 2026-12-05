@@ -1108,6 +1108,7 @@ A text written into shapes: what it says, its font and size, and where it goes. 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `align` | [TextAlign](#textalign) | yes | How the lines line up against each other. |
+| `along` | [TextAlong](#textalong) or null | no | Written along a drawn shape (docs/specs/text-along-shape.md §4); None: straight or on its arc. Optional, no schema bump: an older Chipload refuses the field. |
 | `anchor` | [TextAnchor](#textanchor) | no | What `x` and `y` are: the box's lower-left corner (before the turn), or its centre. A centred text stays centred there when its words, font or size change. Missing: the corner. |
 | `arc` | [TextArc](#textarc) or null | no | Written along a circle round its position (docs/specs/text-on-arc.md §4); None: on straight lines. Optional, no schema bump: an older Chipload refuses the field. |
 | `font` | string | yes | The font: a built-in one (FreeSans, FreeSerif, …) or one on the computer, by its full name (`chipload text fonts`). Only its name is stored; its letters are the text's shapes, kept where the font isn't (docs/specs/system-fonts.md). |
@@ -1126,6 +1127,16 @@ A text written into shapes: what it says, its font and size, and where it goes. 
 How a text's lines line up.
 
 One of: `"left"`, `"center"`, `"right"`.
+
+## TextAlong
+
+A text along a drawn shape: which shape, which way it reads, and how far to the letters' left the line runs from it (docs/specs/text-along-shape.md §2).
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `offset` | number | yes | How far the line runs to the letters' left of the shape (negative: to their right), mm. |
+| `reversed` | boolean | yes | Read against the shape's own direction. The letters stand on the reader's left either way. |
+| `shape` | integer | yes | The drawn shape the first line's letters' middles follow. |
 
 ## TextAnchor
 

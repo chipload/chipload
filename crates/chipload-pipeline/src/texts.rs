@@ -33,6 +33,8 @@ pub struct NewText<'a> {
     pub layer: &'a str,
     /// On an arc round (x, y) (docs/specs/text-on-arc.md); None: straight.
     pub arc: Option<chipload_job::TextArc>,
+    /// Along a drawn shape (docs/specs/text-along-shape.md); None: straight or on its arc.
+    pub along: Option<chipload_job::TextAlong>,
 }
 
 impl<'a> NewText<'a> {
@@ -51,6 +53,7 @@ impl<'a> NewText<'a> {
             line_spacing: TEXT_DEFAULT_LINE_SPACING,
             layer: DEFAULT_LAYER,
             arc: None,
+            along: None,
         }
     }
 }
@@ -93,6 +96,7 @@ pub fn add_text(
         line_spacing: new.line_spacing,
         layer: new.layer.to_string(),
         arc: new.arc,
+        along: new.along,
     };
     let mut out = job.clone();
     out.drawing.texts.push(text);
@@ -104,7 +108,22 @@ pub fn add_text(
 /// ones that don't cross (docs/specs/more-fonts.md §4).
 /// A built-in font is found by its name, any other through `fonts`; a font that is in
 /// neither gives the note that the text keeps its letters (docs/specs/system-fonts.md §5).
-pub fn lettering(text: &Text, fonts: &dyn FontSource) -> Result<Lettering, PipelineError> {
+/// A text along a shape finds its shape in `job` (docs/specs/text-along-shape.md).
+pub fn lettering(
+    job: &Job,
+    text: &Text,
+    fonts: &dyn FontSource,
+) -> Result<Lettering, PipelineError> {
+    Ok(lettering_noted(job, text, fonts)?.0)
+}
+
+/// `lettering`, and the notes on how its letters were placed (a bend tighter than the
+/// letters are tall).
+fn lettering_noted(
+    job: &Job,
+    text: &Text,
+    fonts: &dyn FontSource,
+) -> Result<(Lettering, Vec<Message>), PipelineError> {
     let layout = Layout {
         text: &text.text,
         font: &text.font,
@@ -132,8 +151,13 @@ pub fn lettering(text: &Text, fonts: &dyn FontSource) -> Result<Lettering, Pipel
     };
     // On an arc: each letter moved onto the circle first, so overlaps are joined where
     // the letters end up (docs/specs/text-on-arc.md §3); the box is then where they are.
+    let mut notes = Vec::new();
     if let Some(arc) = &text.arc {
         (lettering.outlines, lettering.letter) = crate::texts_arc::on_arc(text, arc, &lettering)?;
+    } else if let Some(along) = &text.along {
+        // Along a shape, as on an arc: placed first (docs/specs/text-along-shape.md §3).
+        (lettering.outlines, lettering.letter, notes) =
+            crate::texts_along::along_shape(job, text, along, &lettering)?;
     }
     // A single-line font's strokes stay as they are: strokes that cross are each cut
     // (docs/specs/single-line-text.md §5).
@@ -150,11 +174,17 @@ pub fn lettering(text: &Text, fonts: &dyn FontSource) -> Result<Lettering, Pipel
         (lettering.outlines, lettering.letter) = merged.into_iter().unzip();
         lettering.closed = vec![true; lettering.outlines.len()];
     }
-    if text.arc.is_some() {
+    if placed(text) {
         let (lo, hi) = letters_box(&lettering.outlines);
         (lettering.width, lettering.height) = (hi.0 - lo.0, hi.1 - lo.1);
     }
-    Ok(lettering)
+    Ok((lettering, notes))
+}
+
+/// Whether a text's letters are placed one by one, on an arc or along a shape, rather
+/// than as a box moved and turned.
+pub fn placed(text: &Text) -> bool {
+    text.arc.is_some() || text.along.is_some()
 }
 
 /// The note for a text whose font isn't on this computer.
@@ -209,7 +239,7 @@ pub fn remake(
             _ => Err(no_font(text)),
         };
     }
-    let lettering = lettering(text, fonts)?;
+    let (lettering, notes) = lettering_noted(job, text, fonts)?;
     let mut out = job.clone();
     let old: Vec<Shape> = job
         .drawing
@@ -231,8 +261,8 @@ pub fn remake(
             name: None,
             geometry: Geometry::Path {
                 closed: lettering.closed.get(k).copied().unwrap_or(true),
-                // On an arc the letters are already in place.
-                segments: if text.arc.is_some() {
+                // On an arc or along a shape the letters are already in place.
+                segments: if placed(text) {
                     segments_of(outline)
                 } else {
                     placed_box(
@@ -247,6 +277,8 @@ pub fn remake(
         });
     }
     let mut report = report(text, &lettering, ids);
+    report.lines.extend(notes.iter().map(Message::english));
+    report.messages.extend(notes);
     let found = find_left_out_again(&mut out, ShapeFrom::Text(id), &old);
     report.lines.extend(found.iter().map(Message::english));
     report.messages.extend(found);
@@ -298,6 +330,159 @@ pub fn remake_changed(
     Ok((out, reports))
 }
 
+/// Write every text along a shape again where its shape now is, after any edit: called by
+/// the window when it records an undo step and by the command line before it saves, as
+/// frames follow (docs/specs/text-along-shape.md §2). A text whose letters are already
+/// where they belong is left alone, so its letters keep their ids. One that can't follow
+/// (its shape now too short, its font not on this computer) keeps its letters, with a note.
+pub fn follow_shapes(job: Job, fonts: &dyn FontSource) -> (Job, Vec<Message>) {
+    let ids: Vec<u64> = job
+        .drawing
+        .texts
+        .iter()
+        .filter(|t| t.along.is_some())
+        .map(|t| t.id)
+        .collect();
+    let mut out = job;
+    let mut notes = Vec::new();
+    for id in ids {
+        let Some(text) = out.drawing.texts.iter().find(|t| t.id == id) else {
+            continue;
+        };
+        if !crate::fonts::available(&text.font, fonts) {
+            continue;
+        }
+        // Its shape gone (a union, a frame let go of): written straight where it was.
+        let shape = text.along.map_or(0, |a| a.shape);
+        if !out
+            .drawing
+            .shapes
+            .iter()
+            .any(|s| s.id == shape && s.is_drawn())
+        {
+            let label = text_label(text);
+            match straighten_texts(&out, &[shape], fonts) {
+                Ok(job) => {
+                    out = job;
+                    notes.push(
+                        Message::new("pipeline-text-along-let-go")
+                            .arg("text", label)
+                            .arg("shape", shape),
+                    );
+                }
+                Err(err) => notes.push(
+                    Message::new("pipeline-text-along-stays")
+                        .arg("text", label)
+                        .arg("why", err.message()),
+                ),
+            }
+            continue;
+        }
+        let fresh = match lettering(&out, text, fonts) {
+            Ok(fresh) => fresh,
+            Err(err) => {
+                notes.push(
+                    Message::new("pipeline-text-along-stays")
+                        .arg("text", text_label(text))
+                        .arg("why", err.message()),
+                );
+                continue;
+            }
+        };
+        let now: Vec<&Shape> = out
+            .drawing
+            .shapes
+            .iter()
+            .filter(|s| s.text() == Some(id))
+            .collect();
+        let same = now.len() == fresh.outlines.len()
+            && now
+                .iter()
+                .zip(&fresh.outlines)
+                .all(|(shape, outline)| shape.segments() == segments_of(outline));
+        if same {
+            continue;
+        }
+        match remake(&out, &out, id, fonts) {
+            Ok((job, _)) => out = job,
+            Err(err) => notes.push(
+                Message::new("pipeline-text-along-stays")
+                    .arg("text", text_label(text))
+                    .arg("why", err.message()),
+            ),
+        }
+    }
+    (out, notes)
+}
+
+/// Texts that follow any of `shapes`, put on a straight line where they are (centred on
+/// their letters' box, unturned), before those shapes go (docs/specs/text-along-shape.md
+/// §4). Their letters are written again.
+pub fn straighten_texts(
+    job: &Job,
+    shapes: &[u64],
+    fonts: &dyn FontSource,
+) -> Result<Job, PipelineError> {
+    let mut out = job.clone();
+    let ids: Vec<u64> = job
+        .drawing
+        .texts
+        .iter()
+        .filter(|t| t.along.is_some_and(|a| shapes.contains(&a.shape)))
+        .map(|t| t.id)
+        .collect();
+    for id in ids {
+        let Some(index) = out.drawing.texts.iter().position(|t| t.id == id) else {
+            continue;
+        };
+        out.drawing.texts[index] = straight_where_it_is(&out, &out.drawing.texts[index], id);
+        out = remake(job, &out, id, fonts)?.0;
+    }
+    Ok(out)
+}
+
+/// `text` on a straight line, unturned and centred where its letters (text `id`'s in
+/// `job`) are now.
+pub fn straight_where_it_is(job: &Job, text: &Text, id: u64) -> Text {
+    let mut straight = Text {
+        along: None,
+        arc: None,
+        rotation: 0.0,
+        anchor: TextAnchor::Center,
+        ..text.clone()
+    };
+    if let Some([x, y]) = stored_centre(job, id) {
+        (straight.x, straight.y) = (x, y);
+    }
+    straight
+}
+
+/// The middle of the box round text `id`'s letters as they are.
+fn stored_centre(job: &Job, id: u64) -> Option<[f64; 2]> {
+    let mut lo = [f64::INFINITY; 2];
+    let mut hi = [f64::NEG_INFINITY; 2];
+    for shape in job.drawing.shapes.iter().filter(|s| s.text() == Some(id)) {
+        for segment in shape.segments() {
+            let (a, b) = segment.to_primitive().bounds();
+            lo = [lo[0].min(a.0), lo[1].min(a.1)];
+            hi = [hi[0].max(b.0), hi[1].max(b.1)];
+        }
+    }
+    lo[0]
+        .is_finite()
+        .then(|| [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0])
+}
+
+/// The texts that follow any of `shapes`, by id.
+pub fn texts_following(job: &Job, shapes: &[u64]) -> Vec<u64> {
+    job.drawing
+        .texts
+        .iter()
+        .filter(|t| t.along.is_some_and(|a| shapes.contains(&a.shape)))
+        .map(|t| t.id)
+        .collect()
+}
+
 /// Remove text `id` and its letters. Operations that select it then find nothing, which
 /// the project's problems show.
 pub fn remove_text(job: &Job, id: u64) -> Result<Job, PipelineError> {
@@ -319,7 +504,7 @@ pub fn text_size(
     if !crate::fonts::available(&text.font, fonts) {
         return stored_size(job, text).ok_or_else(|| font_missing(text));
     }
-    let l = lettering(text, fonts)?;
+    let l = lettering(job, text, fonts)?;
     Ok((l.width, l.height))
 }
 

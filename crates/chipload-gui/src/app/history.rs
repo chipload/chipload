@@ -17,6 +17,7 @@ impl ChiploadApp {
     /// once the user has finished an edit (no drag or text entry in progress).
     pub fn commit(&mut self) {
         if self.edit != self.history.committed {
+            self.follow_shapes();
             self.follow_frames();
             self.history.undo.push(self.history.committed.take());
             self.history.redo.clear();
@@ -29,6 +30,31 @@ impl ChiploadApp {
             } else {
                 self.toolpath_out_of_date();
             }
+        }
+    }
+
+    /// Texts along shapes written again where their shapes now are, as part of the edit
+    /// being recorded (docs/specs/text-along-shape.md §2); a note for each that can't.
+    fn follow_shapes(&mut self) {
+        let fonts = self.font_source();
+        let Some(edit) = self.edit.as_mut() else {
+            return;
+        };
+        if edit.job.drawing.texts.iter().all(|t| t.along.is_none()) {
+            return;
+        }
+        let (job, notes) = chipload_pipeline::texts::follow_shapes(edit.job.clone(), &*fonts);
+        if job.drawing != edit.job.drawing {
+            edit.job.drawing = job.drawing;
+            self.refresh_drawing();
+        }
+        if !notes.is_empty() {
+            let units = self.prefs.units.into();
+            let text: Vec<String> = notes
+                .iter()
+                .map(|n| n.render(self.prefs.language, units))
+                .collect();
+            self.set_status(text.join(" "), STATUS_SECONDS);
         }
     }
 

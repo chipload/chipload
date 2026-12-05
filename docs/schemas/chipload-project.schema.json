@@ -4476,6 +4476,17 @@
           "$ref": "#/$defs/TextAlign",
           "description": "How the lines line up against each other."
         },
+        "along": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlong"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Written along a drawn shape (docs/specs/text-along-shape.md §4); None: straight or\non its arc. Optional, no schema bump: an older Chipload refuses the field."
+        },
         "anchor": {
           "$ref": "#/$defs/TextAnchor",
           "default": "corner",
@@ -4564,6 +4575,33 @@
         "right"
       ],
       "type": "string"
+    },
+    "TextAlong": {
+      "additionalProperties": false,
+      "description": "A text along a drawn shape: which shape, which way it reads, and how far to the\nletters' left the line runs from it (docs/specs/text-along-shape.md §2).",
+      "properties": {
+        "offset": {
+          "description": "How far the line runs to the letters' left of the shape (negative: to their right),\nmm.",
+          "format": "double",
+          "type": "number"
+        },
+        "reversed": {
+          "description": "Read against the shape's own direction. The letters stand on the reader's left\neither way.",
+          "type": "boolean"
+        },
+        "shape": {
+          "description": "The drawn shape the first line's letters' middles follow.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "shape",
+        "reversed",
+        "offset"
+      ],
+      "type": "object"
     },
     "TextAnchor": {
       "description": "What a text's position is (docs/specs/text.md §3).",

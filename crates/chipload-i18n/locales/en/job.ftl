@@ -103,6 +103,8 @@ job-text-empty = is empty: write something to cut
 job-text-height = must be more than 0 and at most { $most }, got { $got }
 # $heights is a number of text heights, $most that as a length.
 job-text-spacing = must be at most { $heights } heights either way ({ $most }), got { $got }
+job-text-along-and-arc = follows a shape and an arc at once: give it one of them
+job-text-along-no-shape = there is no drawn shape { $id } to follow
 
 ## The drawing
 

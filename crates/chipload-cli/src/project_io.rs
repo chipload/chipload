@@ -141,7 +141,14 @@ pub(crate) fn save_project(
     job: &Job,
     target: &Path,
 ) -> Result<(), chipload_job::JobError> {
-    let (job, notes) = chipload_pipeline::frames::follow_frames(job.clone());
+    // Texts along shapes follow them (docs/specs/text-along-shape.md §2), then frames
+    // follow the texts.
+    let (job, notes) =
+        chipload_pipeline::texts::follow_shapes(job.clone(), &texts::computer_fonts());
+    for note in notes {
+        out.line(note.english());
+    }
+    let (job, notes) = chipload_pipeline::frames::follow_frames(job);
     for note in notes {
         out.line(note.english());
     }
@@ -189,7 +196,13 @@ pub(crate) fn load_set(out: &mut Out, project: &Path, sets: &[String]) -> Result
     }
     // A changed model's outline drawn again (docs/specs/stl-relief.md §4).
     let written = models::remake_changed(out, &job, written)?;
-    // Frames round a changed text drawn again (docs/specs/sign-maker.md §4).
+    // Texts along a changed shape, then frames round a changed text, drawn again
+    // (text-along-shape.md §2, sign-maker.md §4).
+    let (written, notes) =
+        chipload_pipeline::texts::follow_shapes(written, &texts::computer_fonts());
+    for note in notes {
+        out.line(note.english());
+    }
     let (followed, notes) = chipload_pipeline::frames::follow_frames(written);
     for note in notes {
         out.line(note.english());

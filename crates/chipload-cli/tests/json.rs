@@ -545,6 +545,93 @@ fn a_background_picture_is_added_traced_and_untraced() {
 }
 
 #[test]
+fn a_text_follows_a_shape_from_the_command_line() {
+    // docs/specs/text-along-shape.md §5.
+    let dir = temp_dir("along");
+    let ok = |args: &[&str]| {
+        let mut all = args.to_vec();
+        all.push("--json");
+        let value = json_of(&chipload(&dir, &all), &all);
+        assert_eq!(value["ok"], json!(true), "{all:?}: {value}");
+        value
+    };
+    ok(&["new", "-o", "p.chipload"]);
+    let added = ok(&[
+        "shape",
+        "add",
+        "p.chipload",
+        "ellipse",
+        "--center",
+        "100,100",
+        "--length",
+        "160",
+        "--width",
+        "90",
+    ]);
+    let shape = added["ids"][0].as_u64().unwrap().to_string();
+    ok(&[
+        "text",
+        "add",
+        "p.chipload",
+        "OAK",
+        "--height",
+        "10",
+        "--along",
+        &shape,
+        "--reversed",
+        "true",
+        "--at",
+        "100,200",
+    ]);
+    let listed = ok(&["text", "list", "p.chipload"]);
+    let along = &listed["texts"][0]["along"];
+    assert_eq!(along["reversed"], json!(true), "{listed}");
+    assert_eq!(listed["texts"][0]["align"], json!("center"));
+    ok(&["text", "set", "p.chipload", "1", "--offset", "3"]);
+    let listed = ok(&["text", "list", "p.chipload"]);
+    assert_eq!(listed["texts"][0]["along"]["offset"], json!(3.0));
+    // Plain: the list says what it follows.
+    let plain = chipload(&dir, &["text", "list", "p.chipload"]);
+    assert!(
+        plain
+            .stdout
+            .contains(&format!("along shape S{shape}, reversed")),
+        "{}",
+        plain.stdout
+    );
+    // Its shape moved: the letters follow when the project is saved.
+    let before = ok(&["get", "p.chipload", "drawing.shapes"]);
+    ok(&["shape", "set", "p.chipload", &shape, "--center", "130,100"]);
+    let after = ok(&["get", "p.chipload", "drawing.shapes"]);
+    assert_ne!(before["value"], after["value"]);
+    // Removing the shape is refused while the text follows it...
+    let refused = chipload(&dir, &["shape", "remove", "p.chipload", &shape]);
+    assert_ne!(refused.code, Some(0));
+    assert!(
+        refused.stderr.contains("--straighten-texts"),
+        "{}",
+        refused.stderr
+    );
+    // ...and with --straighten-texts the text stays, straight.
+    ok(&[
+        "shape",
+        "remove",
+        "p.chipload",
+        &shape,
+        "--straighten-texts",
+    ]);
+    let listed = ok(&["text", "list", "p.chipload"]);
+    assert!(listed["texts"][0]["along"].is_null(), "{listed}");
+    // --reversed alone needs --along.
+    let alone = chipload(
+        &dir,
+        &["text", "set", "p.chipload", "1", "--reversed", "true"],
+    );
+    assert_ne!(alone.code, Some(0));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn dxfs_are_added_listed_placed_updated_and_removed() {
     // docs/specs/drawing-sources.md §2.
     let dir = temp_dir("dxfs");

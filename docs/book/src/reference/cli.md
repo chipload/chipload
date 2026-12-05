@@ -814,6 +814,7 @@ chipload shape remove <PROJECT> <ID> [OPTIONS]
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
 | `<ID>` |  |
+| `--straighten-texts` | Texts that follow the shape are written straight where they are first; without it such a shape is refused (docs/specs/text-along-shape.md §4) |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
 ### `chipload shape copy`
@@ -1518,7 +1519,10 @@ chipload text add <PROJECT> <TEXT> [OPTIONS]
 | `--arc <ARC>` | Write it along a circle round --at of this radius, through the letters' middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless --align says otherwise. |
 | `--side <SIDE>` | On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: `top`, `bottom`. |
 | `--angle <ANGLE>` | On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom) |
-| `--straight` | Off the arc: on straight lines again. |
+| `--along <ALONG>` | Write it along drawn shape ID (docs/specs/text-along-shape.md): --at is then the point it sits nearest to (default: halfway along); centred there unless --align says otherwise. |
+| `--reversed <REVERSED>` | Along a shape: read against the shape's own direction (true or false) One of: `true`, `false`. |
+| `--offset <OFFSET>` | Along a shape: how far its line runs to the letters' left of the shape (negative: to their right) |
+| `--straight` | Off the arc or the shape: on straight lines again. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
 ### `chipload text set`
@@ -1546,7 +1550,10 @@ chipload text set <PROJECT> <ID> [OPTIONS]
 | `--arc <ARC>` | Write it along a circle round --at of this radius, through the letters' middles (docs/specs/text-on-arc.md); a new text on an arc is centred on its angle unless --align says otherwise. |
 | `--side <SIDE>` | On an arc: along the top (read clockwise, the default) or the bottom (upright, read counter-clockwise) One of: `top`, `bottom`. |
 | `--angle <ANGLE>` | On an arc: where it sits, degrees counter-clockwise from +X (its middle, start or end as aligned; default 90 on the top, 270 on the bottom) |
-| `--straight` | Off the arc: on straight lines again. |
+| `--along <ALONG>` | Write it along drawn shape ID (docs/specs/text-along-shape.md): --at is then the point it sits nearest to (default: halfway along); centred there unless --align says otherwise. |
+| `--reversed <REVERSED>` | Along a shape: read against the shape's own direction (true or false) One of: `true`, `false`. |
+| `--offset <OFFSET>` | Along a shape: how far its line runs to the letters' left of the shape (negative: to their right) |
+| `--straight` | Off the arc or the shape: on straight lines again. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
 ### `chipload text list`

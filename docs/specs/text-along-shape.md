@@ -1,6 +1,6 @@
 # Spec: text along a shape
 
-Status: **draft 2026-12-05, for review.** Asked for in issue #19 (Tom, item 4): "I like
+Status: **approved 2026-12-05** (the user: "Go ahead as recommended"; §9 as recommended). Asked for in issue #19 (Tom, item 4): "I like
 the 'text-on-radius' feature a lot! Do you think it is possible to align a text to a
 spline or any given contour with a radius that allows aligning? The ellipse would be a
 great example..."
@@ -186,3 +186,26 @@ right, but it may not read well. The report says which line and how tight the be
 8. **The text on an arc stays as it is.** It needs no shape and is what plaques use;
    a circle shape followed gives the same letters, which a test checks. *Instead:*
    migrate texts on arcs to texts along circle shapes, and remove `arc`.
+
+## As built
+
+- **Step 1:** `chipload_job::TextAlong`, `Text::along`; `chipload_pipeline::texts_along`
+  places the letters before overlapping outlines are joined, as on an arc. Two things
+  differ from §3–§5:
+  - **The offset line** is each line and arc of the shape moved sideways on its own (a
+    line along its normal, an arc to a smaller or larger radius about its centre), not
+    the toolpath crate's offsetting, which can split an open path into pieces. On a
+    smooth shape (an ellipse, a spline: tangent arcs) that is the exact offset curve; at a
+    sharp corner the pieces leave a small gap or overlap there, which only moves the
+    letters at that corner. An arc that would shrink to nothing refuses the offset.
+  - **Following** works as frames do (sign-maker.md §4): `texts::follow_shapes` writes
+    every text along a shape again from the project as it is, when the window records an
+    undo step and before the command line saves. A text whose letters are already where
+    they belong keeps them, ids and all. A text whose shape is gone (a union, a frame let
+    go of) is written straight where it was, with a note; `shape remove` refuses a
+    followed shape without `--straighten-texts`.
+  - **The shape library** keeps a text with the shape it follows (both renumbered); a
+    text saved without its shape is saved straight where it is.
+  - `text add --along` without `--at` puts the text halfway along the shape.
+  - Golden `v44_oval_plaque`: the round plaque's two texts along a construction ellipse;
+    its oval frame follows them.

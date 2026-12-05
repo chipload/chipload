@@ -650,6 +650,18 @@ impl Drawing {
                 ));
             }
             problems.extend(text.problems(i));
+            // The shape it follows is a drawn one (docs/specs/text-along-shape.md §3).
+            if let Some(along) = &text.along
+                && !self
+                    .shapes
+                    .iter()
+                    .any(|s| s.id == along.shape && s.is_drawn())
+            {
+                problems.push(Problem::at(
+                    format!("drawing.texts.{i}.along.shape"),
+                    Message::new("job-text-along-no-shape").arg("id", along.shape),
+                ));
+            }
         }
         let mut ids = std::collections::BTreeSet::new();
         for (i, dxf) in self.dxfs.iter().enumerate() {

@@ -977,6 +977,7 @@ mod arc_tests {
     fn a_text_goes_onto_an_arc_where_it_is_and_back() {
         // docs/specs/text-on-arc.md §5.
         let text = Text {
+            along: None,
             id: 1,
             text: "ROUND".into(),
             font: "FreeSans".into(),

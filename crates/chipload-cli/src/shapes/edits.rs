@@ -347,12 +347,42 @@ fn change_shapes(
                 lines.extend(notes.iter().map(|n| format!("warning: {}", n.english())));
                 (job, lines)
             }),
-        ShapeAction::Remove { id, .. } => delete_shape(job, id).map(|(job, flagged)| {
-            report.flagged_ops = flagged.len();
-            let mut lines = vec![format!("Deleted shape S{id}.")];
-            lines.extend(flagged.into_iter().map(|l| format!("warning: {l}")));
-            (job, lines)
-        }),
+        ShapeAction::Remove {
+            id,
+            straighten_texts,
+            ..
+        } => {
+            let following = chipload_pipeline::texts::texts_following(job, &[id]);
+            let straightened = if following.is_empty() {
+                Ok(job.clone())
+            } else if straighten_texts {
+                chipload_pipeline::texts::straighten_texts(
+                    job,
+                    &[id],
+                    &crate::texts::computer_fonts(),
+                )
+            } else {
+                let texts: Vec<String> = following.iter().map(|t| format!("T{t}")).collect();
+                Err(PipelineError::Job(
+                    Message::new("pipeline-shape-followed")
+                        .arg("id", id)
+                        .arg("texts", texts.join(", ")),
+                ))
+            };
+            straightened.and_then(|job| {
+                delete_shape(&job, id).map(|(job, flagged)| {
+                    report.flagged_ops = flagged.len();
+                    let mut lines = vec![format!("Deleted shape S{id}.")];
+                    lines.extend(
+                        following
+                            .iter()
+                            .map(|t| format!("Text {t} is written straight where it was.")),
+                    );
+                    lines.extend(flagged.into_iter().map(|l| format!("warning: {l}")));
+                    (job, lines)
+                })
+            })
+        }
         ShapeAction::Copy { ids, dx, dy, .. } => {
             copy_shapes(job, &ids, (dx, dy)).map(|(job, new)| {
                 let names: Vec<String> = new.iter().map(|id| format!("S{id}")).collect();

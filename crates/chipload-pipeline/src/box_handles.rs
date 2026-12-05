@@ -492,6 +492,7 @@ mod tests {
     #[test]
     fn a_centred_text_keeps_its_anchor_at_the_new_centre() {
         let text = Text {
+            along: None,
             id: 1,
             text: "A".into(),
             font: "FreeSans".into(),
@@ -523,6 +524,7 @@ mod tests {
     fn a_text_on_an_arc_has_the_square_round_its_ring_and_turns_its_angle() {
         // docs/specs/text-on-arc.md §5.
         let text = Text {
+            along: None,
             id: 1,
             text: "ROUND".into(),
             font: "FreeSans".into(),

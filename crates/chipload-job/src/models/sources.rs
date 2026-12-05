@@ -496,6 +496,26 @@ pub struct Text {
     /// on straight lines. Optional, no schema bump: an older Chipload refuses the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arc: Option<TextArc>,
+    /// Written along a drawn shape (docs/specs/text-along-shape.md §4); None: straight or
+    /// on its arc. Optional, no schema bump: an older Chipload refuses the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub along: Option<TextAlong>,
+}
+
+/// A text along a drawn shape: which shape, which way it reads, and how far to the
+/// letters' left the line runs from it (docs/specs/text-along-shape.md §2).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct TextAlong {
+    /// The drawn shape the first line's letters' middles follow.
+    pub shape: u64,
+    /// Read against the shape's own direction. The letters stand on the reader's left
+    /// either way.
+    pub reversed: bool,
+    /// How far the line runs to the letters' left of the shape (negative: to their right),
+    /// mm.
+    pub offset: f64,
 }
 
 /// A text on an arc: the circle through its letters' middles and where on it the text
@@ -652,6 +672,20 @@ impl Text {
             if !arc.angle.is_finite() {
                 problems.push(Problem::at(
                     format!("{at}.arc.angle"),
+                    Message::new("job-must-be-finite"),
+                ));
+            }
+        }
+        if let Some(along) = &self.along {
+            if self.arc.is_some() {
+                problems.push(Problem::at(
+                    format!("{at}.along"),
+                    Message::new("job-text-along-and-arc"),
+                ));
+            }
+            if !along.offset.is_finite() {
+                problems.push(Problem::at(
+                    format!("{at}.along.offset"),
                     Message::new("job-must-be-finite"),
                 ));
             }

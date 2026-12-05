@@ -62,6 +62,10 @@ pub(crate) enum ShapeAction {
         /// The project (.chipload).
         project: PathBuf,
         id: u64,
+        /// Texts that follow the shape are written straight where they are first; without
+        /// it such a shape is refused (docs/specs/text-along-shape.md §4).
+        #[arg(long)]
+        straighten_texts: bool,
         /// Where to write the result; default: the project itself.
         #[arg(short, long)]
         output: Option<PathBuf>,

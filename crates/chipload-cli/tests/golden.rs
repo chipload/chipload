@@ -14,7 +14,7 @@ use std::process::Command;
 
 /// (golden name, frozen project). The names say which schema version the job first had;
 /// the projects are frozen at the version in their path and migrate on load.
-const GOLDEN: [(&str, &str); 95] = [
+const GOLDEN: [(&str, &str); 96] = [
     ("v1_example_job", "jobs/v4/example_job.chipload"),
     ("v2_simple_part_full", "jobs/v4/simple_part_full.chipload"),
     ("v3_messy_2_lower", "jobs/v4/messy_2_lower.chipload"),
@@ -358,6 +358,9 @@ const GOLDEN: [(&str, &str); 95] = [
     // 90` and `--center 10,5 --length 70 --width 30 --angle-deg 20`, then `op add pocket
     // --shapes 2 --depth 3` and `op add profile --shapes 1 --through`.
     ("v44_ellipse", "jobs/v44/ellipse.chipload"),
+    // Words along the top and bottom of a construction ellipse, V-carved in an oval frame
+    // (docs/specs/text-along-shape.md §7).
+    ("v44_oval_plaque", "jobs/v44/oval_plaque.chipload"),
 ];
 
 /// Projects nested before they are run (docs/specs/nesting.md §13): `chipload nest` with

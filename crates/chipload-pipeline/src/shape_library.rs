@@ -244,9 +244,14 @@ pub fn entry_from(job: &Job, shapes: &[u64], texts: &[u64]) -> Result<ShapeEntry
         shapes: Vec::new(),
         texts: Vec::new(),
     };
+    // A drawn shape's new id, for the texts that follow it.
+    let mut new_ids = std::collections::BTreeMap::new();
     for shape in &job.drawing.shapes {
         if shape.text().is_some() || !shapes.contains(&shape.id) {
             continue;
+        }
+        if shape.is_drawn() {
+            new_ids.insert(shape.id, entry.shapes.len() as u64 + 1);
         }
         for geometry in drawn_geometry(shape) {
             entry.shapes.push(Shape {
@@ -265,7 +270,16 @@ pub fn entry_from(job: &Job, shapes: &[u64], texts: &[u64]) -> Result<ShapeEntry
         .filter(|t| text_ids.contains(&t.id))
     {
         let id = entry.texts.len() as u64 + 1;
-        entry.texts.push(Text { id, ..text.clone() });
+        let mut saved = Text { id, ..text.clone() };
+        // Along a shape saved with it, it follows that shape in the entry; else it is
+        // saved straight where it is (docs/specs/text-along-shape.md §4).
+        if let Some(along) = &mut saved.along {
+            match new_ids.get(&along.shape) {
+                Some(&shape) => along.shape = shape,
+                None => saved = crate::texts::straight_where_it_is(job, &saved, text.id),
+            }
+        }
+        entry.texts.push(saved);
         for letter in job
             .drawing
             .shapes
@@ -399,6 +413,7 @@ pub fn insert(
         texts.push(next_text);
     }
     let mut shapes = Vec::new();
+    let mut new_ids = std::collections::BTreeMap::new();
     for shape in &entry.shapes {
         let geometry = match &shape.geometry {
             Geometry::Path {
@@ -419,6 +434,7 @@ pub fn insert(
         };
         let id = out.drawing.next_shape_id;
         out.drawing.next_shape_id += 1;
+        new_ids.insert(shape.id, id);
         out.drawing.shapes.push(Shape {
             construction: shape.construction,
             id,
@@ -427,6 +443,18 @@ pub fn insert(
             geometry,
         });
         shapes.push(id);
+    }
+    // Texts along a shape follow its new copy, their offset scaled with it.
+    for text in out
+        .drawing
+        .texts
+        .iter_mut()
+        .filter(|t| texts.contains(&t.id))
+    {
+        if let Some(along) = &mut text.along {
+            along.shape = new_ids.get(&along.shape).copied().unwrap_or(0);
+            along.offset *= scale;
+        }
     }
     crate::refuse_problems(&out.drawing.validate())?;
     let drawn: Vec<u64> = shapes

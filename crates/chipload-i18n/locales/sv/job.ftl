@@ -103,6 +103,8 @@ job-text-empty = är tom: skriv något att fräsa
 job-text-height = måste vara mer än 0 och högst { $most }, fick { $got }
 # $heights is a number of text heights, $most that as a length.
 job-text-spacing = måste vara högst { $heights } teckenhöjder åt båda hållen ({ $most }), fick { $got }
+job-text-along-and-arc = följer både en form och en båge: ange bara den ena
+job-text-along-no-shape = det finns ingen ritad form { $id } att följa
 
 ## The drawing
 

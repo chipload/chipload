@@ -51,6 +51,7 @@ pub mod styles;
 pub mod surface;
 pub mod tabs;
 pub mod texts;
+pub mod texts_along;
 mod texts_arc;
 pub mod two_sided;
 pub mod units;

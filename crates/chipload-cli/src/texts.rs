@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use chipload_job::{ArcSide, Job, TextAlign, TextAnchor, TextArc};
+use chipload_job::{ArcSide, Job, TextAlign, TextAlong, TextAnchor, TextArc};
 use chipload_pipeline::explode::{explode_text, which_text};
 use chipload_pipeline::fonts::{ComputerFonts, available};
 use chipload_pipeline::library::{fonts_path, settings_dir};
@@ -134,9 +134,52 @@ pub struct Settings {
     /// end as aligned; default 90 on the top, 270 on the bottom).
     #[arg(long, allow_hyphen_values = true, conflicts_with = "straight")]
     angle: Option<f64>,
-    /// Off the arc: on straight lines again.
+    /// Write it along drawn shape ID (docs/specs/text-along-shape.md): --at is then the
+    /// point it sits nearest to (default: halfway along); centred there unless --align
+    /// says otherwise.
+    #[arg(long, conflicts_with_all = ["straight", "arc", "side", "angle"])]
+    along: Option<u64>,
+    /// Along a shape: read against the shape's own direction (true or false).
+    #[arg(long, conflicts_with = "straight")]
+    reversed: Option<bool>,
+    /// Along a shape: how far its line runs to the letters' left of the shape (negative:
+    /// to their right).
+    #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true, conflicts_with = "straight")]
+    offset: Option<f64>,
+    /// Off the arc or the shape: on straight lines again.
     #[arg(long)]
     straight: bool,
+}
+
+/// The text's shape to follow after `settings`: off with --straight or a new arc; --along,
+/// --reversed or --offset change it (a text not yet along a shape needs --along).
+fn along_after(
+    current: Option<TextAlong>,
+    settings: &Settings,
+) -> Result<Option<TextAlong>, String> {
+    if settings.straight || settings.arc.is_some() {
+        return Ok(None);
+    }
+    if settings.along.is_none() && settings.reversed.is_none() && settings.offset.is_none() {
+        return Ok(current);
+    }
+    let shape = match (settings.along, current) {
+        (Some(id), _) => id,
+        (None, Some(a)) => a.shape,
+        (None, None) => {
+            return Err(
+                "--reversed and --offset are for a text along a shape: give --along ID".into(),
+            );
+        }
+    };
+    Ok(Some(TextAlong {
+        shape,
+        reversed: settings
+            .reversed
+            .or(current.map(|a| a.reversed))
+            .unwrap_or(false),
+        offset: settings.offset.or(current.map(|a| a.offset)).unwrap_or(0.0),
+    }))
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -304,6 +347,10 @@ pub fn text(out: &mut Out, action: TextAction) -> ExitCode {
                     t.layer = layer.clone();
                 }
                 t.arc = arc_after(t.arc, &settings)?;
+                t.along = along_after(t.along, &settings)?;
+                if t.along.is_some() {
+                    t.arc = None;
+                }
                 Ok(())
             };
             set(out, &project, id, change, output.as_deref())
@@ -419,8 +466,20 @@ fn add(
         Ok(arc) => new.arc = arc,
         Err(err) => return out.fail(err),
     }
-    // On an arc the angle is the text's middle unless told otherwise.
-    if new.arc.is_some() && settings.align.is_none() {
+    match along_after(None, settings) {
+        Ok(along) => new.along = along,
+        Err(err) => return out.fail(err),
+    }
+    // Along a shape without --at: halfway along it.
+    if let Some(along) = new.along
+        && settings.at.is_none()
+        && let Some((x, y)) = chipload_pipeline::texts_along::halfway(&job, along.shape)
+    {
+        (new.x, new.y) = (x, y);
+    }
+    // On an arc the angle is the text's middle unless told otherwise; along a shape, the
+    // point.
+    if (new.arc.is_some() || new.along.is_some()) && settings.align.is_none() {
         new.align = TextAlign::Center;
     }
     match add_text(&job, new, &computer_fonts()) {
@@ -534,6 +593,17 @@ fn list(out: &mut Out, project: &Path) -> ExitCode {
                     },
                     chipload_pipeline::placement::degrees_text(arc.angle)
                 )
+            } else if let Some(along) = text.along {
+                format!(
+                    ", along shape S{}{}{}",
+                    along.shape,
+                    if along.reversed { ", reversed" } else { "" },
+                    if along.offset == 0.0 {
+                        String::new()
+                    } else {
+                        format!(", {} to its letters' left", mm(along.offset))
+                    }
+                )
             } else if text.rotation == 0.0 {
                 String::new()
             } else {
@@ -558,6 +628,7 @@ fn list(out: &mut Out, project: &Path) -> ExitCode {
             "line_spacing": text.line_spacing,
             "layer": text.layer,
             "arc": text.arc,
+            "along": text.along,
             "shapes": shapes,
             "font_available": font_here,
         }));

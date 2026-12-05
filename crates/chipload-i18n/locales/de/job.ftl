@@ -103,6 +103,8 @@ job-text-empty = ist leer: schreiben Sie etwas zum Fräsen
 job-text-height = muss mehr als 0 und höchstens { $most } sein, ist { $got }
 # $heights is a number of text heights, $most that as a length.
 job-text-spacing = muss in beide Richtungen höchstens { $heights } Höhen sein ({ $most }), ist { $got }
+job-text-along-and-arc = folgt zugleich einer Form und einem Bogen: nur eins davon angeben
+job-text-along-no-shape = es gibt keine gezeichnete Form { $id }, der er folgen kann
 
 ## The drawing
 

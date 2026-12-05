@@ -149,8 +149,9 @@ fn a_script_word_is_pocketed_as_one_shape() {
 #[test]
 fn letters_that_overlap_nothing_are_kept_exactly() {
     // FreeSans "HELLO": no letter overlaps another, so the outlines are the font's own.
-    let text = &written("HELLO", "FreeSans", 1.4).drawing.texts[0].clone();
-    let merged = lettering(text, &BuiltinOnly).unwrap();
+    let job = written("HELLO", "FreeSans", 1.4);
+    let text = &job.drawing.texts[0].clone();
+    let merged = lettering(&job, text, &BuiltinOnly).unwrap();
     let raw = letters(&Layout {
         text: "HELLO",
         font: "FreeSans",

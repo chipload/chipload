@@ -80,6 +80,34 @@ with the reason. On the canvas the box is the square round the ring: its middle 
 circle, its turn handle moves the text round it, and a corner scales the radius and the
 letters together.
 
+## Along a shape
+
+A text can follow a drawn shape instead: an ellipse, a spline, a polyline, an arc, a
+circle, a rectangle or a polygon. Its line runs along the shape, and its letters follow
+whenever the shape changes. Tick **Construction** on the shape if it is only there to
+write along; or cut it too, as a border the words follow.
+
+- **Which way it reads:** along the shape as it was drawn, or **reversed**. The letters
+  always stand upright for the reader. A drawn ellipse or circle runs counter-clockwise,
+  so *reversed* writes along its top (letters outside, read clockwise) and as drawn along
+  its bottom (letters inside, upright), as on an arc.
+- **Where:** the text sits at the point of the shape nearest its **Position**; *Align*
+  says whether its start, middle (which a text gets when it goes along a shape) or end
+  is there.
+- **Offset:** the shape runs through the middle of the letters; an offset moves the line
+  to the letters' left (outside, along the top of an oval), or with a minus to their
+  right. More lines stack to the letters' right.
+- **Refused, with the reason:** a line longer than an open shape from where it sits, or
+  longer than a closed one all the way round, and an offset that leaves no line where the
+  shape bends tightly. On a bend tighter than the letters are tall, the report notes that
+  they close in and may overlap there. A sharp corner turns the letters in one step: a
+  smooth shape reads better.
+- **When its shape goes:** the text is written straight where it was, with a note. On the
+  command line `shape remove` refuses a shape a text follows unless you add
+  `--straighten-texts`.
+
+Each letter is moved and turned whole, as on an arc, so it keeps the font's exact shape.
+
 ## Fonts
 
 Chipload has 18 fonts built in, so a project writes the same letters on every computer. The
@@ -177,6 +205,8 @@ chipload text set sign.chipload 1 --anchor center --at 85,55  # centred on X85 Y
 chipload text add plaque.chipload "MAKER SPACE" --height 12 --at 0,0 --arc 60   # along the top of a circle round 0,0
 chipload text add plaque.chipload "EST. 2026" --height 8 --at 0,0 --arc 60 --side bottom
 chipload text set plaque.chipload 1 --angle 100               # turned round the circle; --straight: off the arc
+chipload text add oval.chipload "OAK & ASH" --height 10 --along 15 --reversed true --at 0,60   # along the top of shape 15
+chipload text set oval.chipload 2 --offset 3                  # 3 mm to the letters' left of it; --straight: off it
 chipload place sign.chipload --text 1 --at 10,10 --height 25  # its corner, turn and height
 chipload text list sign.chipload
 chipload text remove sign.chipload 1
