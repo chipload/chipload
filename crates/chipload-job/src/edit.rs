@@ -31,6 +31,8 @@ pub enum Handle {
     /// The end of an ellipse's own +X (0) or +Y (1) axis: changes that axis, the centre
     /// staying (docs/specs/ellipse.md §2).
     Axis(usize),
+    /// A star's first inner corner: changes its inner radius only (docs/specs/star.md §5).
+    Inner,
 }
 
 /// What dragging a polyline segment does (the user, 2026-10-28): a plain drag moves it,
@@ -80,16 +82,24 @@ pub fn handles(geometry: &Geometry, rotate_reach: f64) -> Vec<(Handle, [f64; 2])
             list
         }
         // The centre, and the first corner (radius and turn).
+        // A star's first inner corner too: its inner radius (docs/specs/star.md §5).
         Geometry::Polygon {
             center,
             radius,
             sides,
             angle,
+            inner,
             ..
         } => {
             let mut list = vec![(Handle::Center, *center)];
-            if let Some(&first) = polygon_corners(*center, *radius, *sides, *angle).first() {
+            let corners = polygon_corners(*center, *radius, *sides, *angle, *inner);
+            if let Some(&first) = corners.first() {
                 list.push((Handle::Radius, first));
+            }
+            if inner.is_some()
+                && let Some(&second) = corners.get(1)
+            {
+                list.push((Handle::Inner, second));
             }
             list
         }
@@ -461,6 +471,7 @@ pub fn try_drag(
                 center,
                 radius,
                 angle,
+                inner,
                 ..
             },
             Handle::Radius,
@@ -469,8 +480,26 @@ pub fn try_drag(
             if dx == 0.0 && dy == 0.0 {
                 return Err("the corner handle is on the centre".into());
             }
-            *radius = math::hypot(dx, dy);
+            // A star keeps its shape: the inner radius grows with the points.
+            let grown = math::hypot(dx, dy);
+            if let Some(inner) = inner.as_mut()
+                && *radius > 0.0
+            {
+                *inner *= grown / *radius;
+            }
+            *radius = grown;
             *angle = math::atan2(dy, dx);
+        }
+        (
+            Geometry::Polygon {
+                center,
+                radius,
+                inner: Some(inner),
+                ..
+            },
+            Handle::Inner,
+        ) => {
+            *inner = math::hypot(to[0] - center[0], to[1] - center[1]).min(*radius);
         }
         (Geometry::Circle { center, radius }, Handle::Radius) => {
             *radius = math::hypot(to[0] - center[0], to[1] - center[1]);
@@ -763,12 +792,14 @@ fn translated_kind(geometry: &Geometry, by: [f64; 2]) -> Option<Geometry> {
             sides,
             angle,
             radii,
+            inner,
         } => Some(Geometry::Polygon {
             center: shift(center),
             radius: *radius,
             sides: *sides,
             angle: *angle,
             radii: radii.clone(),
+            inner: *inner,
         }),
         Geometry::Spline { closed, points } => Some(Geometry::Spline {
             closed: *closed,
@@ -871,12 +902,14 @@ fn transformed_kind(
             sides,
             angle,
             radii,
+            inner,
         } => Some(Geometry::Polygon {
             center: map(center),
             radius: radius * scale,
             sides: *sides,
             angle: turned_angle(*angle, degrees),
             radii: radii.iter().map(|r| r * scale).collect(),
+            inner: inner.map(|i| i * scale),
         }),
         // The curve depends on distances only: it moves, turns and scales with its points
         // (docs/specs/splines.md §5).
@@ -934,8 +967,9 @@ fn carry_corner_radii(
             radius,
             sides,
             angle,
+            inner,
             ..
-        } => polygon_corners(*center, *radius, *sides, *angle),
+        } => polygon_corners(*center, *radius, *sides, *angle, *inner),
         _ => return new,
     };
     let (new_corners, radii) = match &mut new {
@@ -956,7 +990,11 @@ fn carry_corner_radii(
             sides,
             angle,
             radii,
-        } if !radii.is_empty() => (polygon_corners(*center, *radius, *sides, *angle), radii),
+            inner,
+        } if !radii.is_empty() => (
+            polygon_corners(*center, *radius, *sides, *angle, *inner),
+            radii,
+        ),
         _ => return new,
     };
     let moved: Vec<[f64; 2]> = old_corners.iter().map(|&p| map(p)).collect();
@@ -1048,6 +1086,7 @@ fn mirrored_kind(geometry: &Geometry, mirror: Mirror, about: f64) -> Option<Geom
             sides,
             angle,
             radii,
+            inner,
         } => Some(Geometry::Polygon {
             center: flip(center),
             radius: *radius,
@@ -1057,6 +1096,7 @@ fn mirrored_kind(geometry: &Geometry, mirror: Mirror, about: f64) -> Option<Geom
                 Mirror::UpDown => negated(*angle),
             },
             radii: radii.clone(),
+            inner: *inner,
         }),
         Geometry::Spline { closed, points } => Some(Geometry::Spline {
             closed: *closed,
@@ -1152,12 +1192,14 @@ fn mirrored_about_kind(geometry: &Geometry, a: [f64; 2], b: [f64; 2]) -> Option<
             sides,
             angle,
             radii,
+            inner,
         } => Some(Geometry::Polygon {
             center: flip(center),
             radius: *radius,
             sides: *sides,
             angle: turned(*angle),
             radii: radii.clone(),
+            inner: *inner,
         }),
         Geometry::Polyline {
             closed,

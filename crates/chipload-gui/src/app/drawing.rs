@@ -53,6 +53,10 @@ impl ChiploadApp {
             }
             let mut sketch = Sketch::new(tool);
             sketch.sides = self.canvas_tools.polygon_sides;
+            sketch.star = self
+                .canvas_tools
+                .star
+                .then_some(self.canvas_tools.star_ratio);
             sketch.corner_radius = self.canvas_tools.polyline_radius;
             self.set_tool(ActiveTool::Draw(sketch));
             self.canvas_tools.last_tool = Some(tool);
@@ -742,6 +746,7 @@ pub(super) fn kind_text(lang: &impl crate::i18n::Lang, geometry: Option<&Geometr
         Some(Geometry::Circle { .. }) => t!(lang, "drawing-kind-circle"),
         Some(Geometry::Rectangle { .. }) => t!(lang, "drawing-kind-rectangle"),
         Some(Geometry::Polyline { .. }) => t!(lang, "drawing-kind-polyline"),
+        Some(Geometry::Polygon { inner: Some(_), .. }) => t!(lang, "drawing-kind-star"),
         Some(Geometry::Polygon { .. }) => t!(lang, "drawing-kind-polygon"),
         Some(Geometry::Spline { .. }) => t!(lang, "drawing-kind-spline"),
         Some(Geometry::Ellipse { .. }) => t!(lang, "drawing-kind-ellipse"),

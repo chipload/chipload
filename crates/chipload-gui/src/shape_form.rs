@@ -66,6 +66,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
         ref g if chipload_job::edit::is_slot(g) => t!(ui, "shape-form-title-slot", id = id),
         Geometry::Rectangle { .. } => t!(ui, "shape-form-title-rectangle", id = id),
         Geometry::Polyline { .. } => t!(ui, "shape-form-title-polyline", id = id),
+        Geometry::Polygon { inner: Some(_), .. } => t!(ui, "shape-form-title-star", id = id),
         Geometry::Polygon { .. } => t!(ui, "shape-form-title-polygon", id = id),
         Geometry::Spline { .. } => t!(ui, "shape-form-title-spline", id = id),
         Geometry::Ellipse { .. } => t!(ui, "shape-form-title-ellipse", id = id),
@@ -125,9 +126,26 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     sides,
                     angle,
                     radii,
+                    inner,
                 } => {
                     centre_row(ui, center);
-                    ui.label(t!(ui, "shape-form-sides"));
+                    // A star (docs/specs/star.md §5): its points, inner radius and ratio.
+                    let mut star = inner.is_some();
+                    ui.label(t!(ui, "shape-form-star"));
+                    if ui
+                        .checkbox(&mut star, t!(ui, "shape-form-star-checkbox"))
+                        .on_hover_text(t!(ui, "shape-form-star-hover"))
+                        .changed()
+                    {
+                        *inner = star.then_some(*radius * chipload_job::STAR_RATIO);
+                        radii.clear();
+                    }
+                    ui.end_row();
+                    ui.label(if inner.is_some() {
+                        t!(ui, "shape-form-points")
+                    } else {
+                        t!(ui, "shape-form-sides")
+                    });
                     ui.add(
                         egui::DragValue::new(sides)
                             .range(chipload_job::POLYGON_SIDES)
@@ -136,25 +154,54 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     ui.end_row();
                     ui.label(t!(ui, "shape-form-polygon-radius"))
                         .on_hover_text(t!(ui, "shape-form-polygon-radius-hover"));
-                    ui.add(mm(radius));
-                    ui.end_row();
-                    // Across the flats: twice the distance from the centre to a side's
-                    // middle; changing it changes the radius.
-                    let cos = math::cos(std::f64::consts::PI / f64::from((*sides).max(3)));
-                    let mut flats = 2.0 * *radius * cos;
-                    ui.label(t!(ui, "shape-form-across-flats"))
-                        .on_hover_text(t!(ui, "shape-form-across-flats-hover"));
-                    if ui.add(mm(&mut flats)).changed() {
-                        *radius = flats / 2.0 / cos;
+                    let was = *radius;
+                    if ui.add(mm(radius)).changed()
+                        && let Some(i) = inner.as_mut()
+                        && was > 0.0
+                    {
+                        // Resized, a star keeps its shape.
+                        *i *= *radius / was;
                     }
                     ui.end_row();
+                    if let Some(i) = inner.as_mut() {
+                        ui.label(t!(ui, "shape-form-inner"))
+                            .on_hover_text(t!(ui, "shape-form-inner-hover"));
+                        ui.add(mm(i));
+                        ui.end_row();
+                        let mut ratio = if *radius > 0.0 { *i / *radius } else { 0.0 };
+                        ui.label(t!(ui, "shape-form-ratio"))
+                            .on_hover_text(t!(ui, "shape-form-ratio-hover"));
+                        if ui
+                            .add(
+                                egui::DragValue::new(&mut ratio)
+                                    .range(0.01..=0.99)
+                                    .speed(0.005)
+                                    .fixed_decimals(3),
+                            )
+                            .changed()
+                        {
+                            *i = *radius * ratio;
+                        }
+                        ui.end_row();
+                    } else {
+                        // Across the flats: twice the distance from the centre to a side's
+                        // middle; changing it changes the radius.
+                        let cos = math::cos(std::f64::consts::PI / f64::from((*sides).max(3)));
+                        let mut flats = 2.0 * *radius * cos;
+                        ui.label(t!(ui, "shape-form-across-flats"))
+                            .on_hover_text(t!(ui, "shape-form-across-flats-hover"));
+                        if ui.add(mm(&mut flats)).changed() {
+                            *radius = flats / 2.0 / cos;
+                        }
+                        ui.end_row();
+                    }
                     ui.label(t!(ui, "shape-form-polygon-angle"))
                         .on_hover_text(t!(ui, "shape-form-polygon-angle-hover"));
                     angle_field(ui, angle);
                     ui.end_row();
                     // Its corners: one radius for all, or one each
                     // (docs/specs/polyline-radii.md §4a).
-                    let n = *sides as usize;
+                    let n = *sides as usize * if inner.is_some() { 2 } else { 1 };
                     let alike = radii.windows(2).all(|w| w[0] == w[1]);
                     if each_corner_row(ui, id, !alike) {
                         if radii.len() != n {

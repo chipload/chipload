@@ -106,8 +106,12 @@ pub enum Geometry {
         sides: u32,
         angle: f64,
         /// A radius at each corner from the first, rounding it with a tangent arc
-        /// (docs/specs/polyline-radii.md §4a); empty: all sharp.
+        /// (docs/specs/polyline-radii.md §4a); empty: all sharp. On a star, its points and
+        /// inner corners alternate.
         radii: Vec<f64>,
+        /// A star (docs/specs/star.md): an inner corner between each two points, this far
+        /// from the centre, mm (more than 0, less than `radius`). None: a regular polygon.
+        inner: Option<f64>,
     },
     /// The smooth curve through `points`, and back to the first if `closed`: a centripetal
     /// Catmull–Rom spline, cut as lines and arcs within `ARC_APPROX_TOL_MM`
@@ -134,6 +138,7 @@ impl Shape {
             Geometry::Circle { .. } => "circle",
             Geometry::Rectangle { .. } => "rectangle",
             Geometry::Polyline { .. } => "polyline",
+            Geometry::Polygon { inner: Some(_), .. } => "star",
             Geometry::Polygon { .. } => "polygon",
             Geometry::Spline { .. } => "spline",
             Geometry::Ellipse { .. } => "ellipse",
@@ -285,8 +290,9 @@ impl Shape {
                 sides,
                 angle,
                 radii,
+                inner,
             } if radii.iter().any(|&r| r != 0.0) => {
-                let corners = polygon_corners(*center, *radius, *sides, *angle);
+                let corners = polygon_corners(*center, *radius, *sides, *angle, *inner);
                 let bulges = vec![0.0; corners.len()];
                 rounded_polyline_segments(&corners, &bulges, radii, true)
             }
@@ -295,8 +301,12 @@ impl Shape {
                 radius,
                 sides,
                 angle,
+                inner,
                 ..
-            } => lines_through(&polygon_corners(*center, *radius, *sides, *angle), true),
+            } => lines_through(
+                &polygon_corners(*center, *radius, *sides, *angle, *inner),
+                true,
+            ),
             Geometry::Spline { closed, points } => spline_segments(points, *closed),
             Geometry::Ellipse {
                 center,
@@ -414,16 +424,36 @@ fn radius_problems(
     }
 }
 
-/// A regular polygon's corners, counter-clockwise from the one at `angle`.
-pub fn polygon_corners(center: [f64; 2], radius: f64, sides: u32, angle: f64) -> Vec<[f64; 2]> {
+/// A regular polygon's corners, counter-clockwise from the one at `angle`; a star's
+/// (`inner` given) points and inner corners alternating, the inner ones halfway between
+/// the points in angle (docs/specs/star.md §3).
+pub fn polygon_corners(
+    center: [f64; 2],
+    radius: f64,
+    sides: u32,
+    angle: f64,
+    inner: Option<f64>,
+) -> Vec<[f64; 2]> {
     let n = f64::from(sides.max(1));
-    (0..sides)
+    let (count, step) = match inner {
+        Some(_) => (2 * sides, std::f64::consts::PI / n),
+        None => (sides, std::f64::consts::TAU / n),
+    };
+    (0..count)
         .map(|k| {
-            let (sin, cos) = math::sin_cos(angle + f64::from(k) * std::f64::consts::TAU / n);
-            [center[0] + radius * cos, center[1] + radius * sin]
+            let r = match inner {
+                Some(inner) if k % 2 == 1 => inner,
+                _ => radius,
+            };
+            let (sin, cos) = math::sin_cos(angle + f64::from(k) * step);
+            [center[0] + r * cos, center[1] + r * sin]
         })
         .collect()
 }
+
+/// The inner radius a star starts with, as a share of its radius: the classic five-pointed
+/// star's, whose edges line up across it (cos 72° / cos 36°; docs/specs/star.md §9.5).
+pub const STAR_RATIO: f64 = 0.381_966_011_250_105_1;
 
 /// The fewest and most sides a polygon may have.
 pub const POLYGON_SIDES: std::ops::RangeInclusive<u32> = 3..=1000;
@@ -590,9 +620,13 @@ pub(super) struct RawShape {
     /// circle: the radius, mm; polygon: the radius to its corners, mm.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     radius: Option<f64>,
-    /// polygon: how many sides (and corners) it has, 3 to 1000.
+    /// polygon: how many sides (and corners) it has, 3 to 1000; a star: how many points.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     sides: Option<u32>,
+    /// polygon: a star's inner radius, mm, the distance of the corners between its points
+    /// from the centre; left out for a regular polygon (docs/specs/star.md).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    inner: Option<f64>,
     /// rectangle: its size along its own X axis, mm.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     length: Option<f64>,
@@ -638,6 +672,7 @@ impl RawShape {
             center: None,
             radius: None,
             sides: None,
+            inner: None,
             length: None,
             width: None,
             angle: None,
@@ -664,6 +699,7 @@ impl RawShape {
             ("center", self.center.is_some()),
             ("radius", self.radius.is_some()),
             ("sides", self.sides.is_some()),
+            ("inner", self.inner.is_some()),
             ("length", self.length.is_some()),
             ("width", self.width.is_some()),
             ("angle", self.angle.is_some()),
@@ -755,11 +791,13 @@ impl From<Shape> for RawShape {
                 sides,
                 angle,
                 radii,
+                inner,
             } => {
                 raw.center = Some(center);
                 raw.radius = Some(radius);
                 raw.sides = Some(sides);
                 raw.angle = Some(angle);
+                raw.inner = inner;
                 if radii.iter().any(|&r| r != 0.0) {
                     raw.radii = Some(radii);
                 }
@@ -827,6 +865,7 @@ impl TryFrom<RawShape> for Shape {
                 "sides",
                 "angle",
                 "radii",
+                "inner",
             ],
             ShapeKind::Spline => &["name", "construction", "closed", "points"],
             ShapeKind::Ellipse => &["name", "construction", "center", "length", "width", "angle"],
@@ -879,6 +918,7 @@ impl TryFrom<RawShape> for Shape {
                 sides: raw.sides.ok_or_else(|| missing("sides"))?,
                 angle: raw.angle.ok_or_else(|| missing("angle"))?,
                 radii: raw.radii.clone().unwrap_or_default(),
+                inner: raw.inner,
             },
             ShapeKind::Spline => Geometry::Spline {
                 closed: raw.closed.ok_or_else(|| missing("closed"))?,
@@ -1196,13 +1236,25 @@ pub fn shape_problems(geometry: &Geometry) -> Vec<Problem> {
             sides,
             angle,
             radii,
+            inner,
         } => {
-            if !radii.is_empty() && POLYGON_SIDES.contains(sides) {
-                let corners = polygon_corners(*center, *radius, *sides, *angle);
+            let inner_fits = inner.is_none_or(|i| i.is_finite() && i > 0.0 && i < *radius);
+            if !radii.is_empty() && POLYGON_SIDES.contains(sides) && inner_fits {
+                let corners = polygon_corners(*center, *radius, *sides, *angle, *inner);
                 let bulges = vec![0.0; corners.len()];
                 radius_problems(true, &corners, &bulges, radii, &mut corner_problems);
             }
             positive("radius", *radius);
+            if let Some(got) = inner
+                && !inner_fits
+            {
+                problems.push(Problem::at(
+                    "inner",
+                    Message::new("job-star-inner")
+                        .arg("most", Value::Length(*radius, Digits::Shortest))
+                        .arg("got", Value::Length(*got, Digits::Shortest)),
+                ));
+            }
             if !POLYGON_SIDES.contains(sides) {
                 problems.push(Problem::at(
                     "sides",

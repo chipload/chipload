@@ -154,7 +154,7 @@ pub(crate) fn offset_geometry(
             }])
         }
         // Inward, and outward with sharp corners, a regular polygon's sides move by d: its
-        // corners by d / cos(π / n).
+        // corners by d / cos(π / n). A star becomes a polyline (docs/specs/star.md §3).
         (
             Geometry::Polygon {
                 center,
@@ -162,6 +162,7 @@ pub(crate) fn offset_geometry(
                 sides,
                 angle,
                 radii,
+                inner: None,
             },
             true,
         ) if (!outside || corners == Corners::Sharp) && radii.is_empty() => {
@@ -180,6 +181,7 @@ pub(crate) fn offset_geometry(
                 sides: *sides,
                 angle: *angle,
                 radii: Vec::new(),
+                inner: None,
             }])
         }
         _ => {

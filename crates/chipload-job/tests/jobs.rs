@@ -2575,6 +2575,7 @@ fn a_polygon_is_saved_loaded_and_checked() {
             sides: 6,
             angle: 0.0,
             radii: Vec::new(),
+            inner: None,
         }
     );
     let segments = shape.segments();
@@ -2994,4 +2995,68 @@ fn an_ellipse_is_saved_loaded_and_checked() {
         }
         assert!(parse_job(bad, "p").is_err(), "{field}");
     }
+}
+
+/// A star (docs/specs/star.md): a polygon with `inner`, its points and inner corners
+/// alternating counter-clockwise, saved as loaded, and refused when `inner` can't be.
+#[test]
+fn a_star_is_saved_loaded_and_checked() {
+    use chipload_core::math;
+    use chipload_job::{Geometry, STAR_RATIO, polygon_corners};
+    let mut data = migrate(raw("v29/surface.chipload")).unwrap();
+    data["drawing"]["shapes"] = json!([{"id": 1, "layer": "0", "kind": "polygon",
+        "center": [0.0, 0.0], "radius": 40.0, "sides": 5, "angle": std::f64::consts::FRAC_PI_2,
+        "inner": 15.0}]);
+    data["drawing"]["next_shape_id"] = json!(2);
+    let job = parse_job(data.clone(), "p").unwrap();
+    let shape = &job.drawing.shapes[0];
+    assert_eq!(shape.kind_name(), "star");
+    assert_eq!(
+        shape.segments().len(),
+        10,
+        "five points, five inner corners"
+    );
+    let saved = serde_json::to_value(&job).unwrap();
+    assert_eq!(saved["drawing"]["shapes"][0], data["drawing"]["shapes"][0]);
+    // Corners: a point straight up, then an inner corner 36° on, counter-clockwise.
+    let corners = polygon_corners([0.0, 0.0], 40.0, 5, std::f64::consts::FRAC_PI_2, Some(15.0));
+    assert_eq!(corners.len(), 10);
+    assert!(corners[0][0].abs() < 1e-12 && (corners[0][1] - 40.0).abs() < 1e-12);
+    let r1 = math::hypot(corners[1][0], corners[1][1]);
+    assert!((r1 - 15.0).abs() < 1e-12);
+    assert!(
+        corners[1][0] < 0.0,
+        "counter-clockwise: the next corner is to the left"
+    );
+    // The classic ratio lines up the edges across the star: point 0, inner corner 1 and
+    // point 4 (two points on, the other way) lie on one line.
+    let classic = polygon_corners([0.0, 0.0], 40.0, 5, 0.3, Some(40.0 * STAR_RATIO));
+    let (a, b, c) = (classic[0], classic[1], classic[4]);
+    let cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    assert!(cross.abs() < 1e-9, "{cross}");
+    // Rounded corners count all ten; inner 0, at the radius, beyond it: refused.
+    let mut rounded = data.clone();
+    rounded["drawing"]["shapes"][0]["radii"] =
+        json!([0.0, 2.0, 0.0, 2.0, 0.0, 2.0, 0.0, 2.0, 0.0, 2.0]);
+    let job = parse_job(rounded, "p").unwrap();
+    assert!(matches!(
+        job.drawing.shapes[0].geometry,
+        Geometry::Polygon { inner: Some(_), .. }
+    ));
+    assert!(
+        job.drawing.shapes[0]
+            .segments()
+            .iter()
+            .any(|s| matches!(s, chipload_job::PathSegment::Arc(_)))
+    );
+    for inner in [json!(0.0), json!(40.0), json!(50.0), json!(-3.0)] {
+        let mut bad = data.clone();
+        bad["drawing"]["shapes"][0]["inner"] = inner.clone();
+        assert!(parse_job(bad, "p").is_err(), "{inner}");
+    }
+    // A circle doesn't take it.
+    let mut bad = data.clone();
+    bad["drawing"]["shapes"][0] = json!({"id": 1, "layer": "0", "kind": "circle",
+        "center": [0.0, 0.0], "radius": 4.0, "inner": 2.0});
+    assert!(parse_job(bad, "p").is_err());
 }

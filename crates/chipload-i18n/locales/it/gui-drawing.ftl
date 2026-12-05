@@ -28,5 +28,6 @@ drawing-deleted-status = { $count ->
 drawing-imported-kept = Le forme importate nella selezione sono state mantenute (cambiano solo con il loro file).
 drawing-kind-slot = asola
 drawing-kind-polygon = poligono
+drawing-kind-star = stella
 drawing-kind-spline = spline
 drawing-kind-ellipse = ellisse

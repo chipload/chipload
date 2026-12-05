@@ -749,11 +749,14 @@ chipload shape add <PROJECT> <KIND> [OPTIONS]
 | Argument | Meaning |
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
-| `<KIND>` | One of: `circle`, `rectangle`, `polyline`, `polygon`, `spline` (The smooth curve through --points (docs/specs/splines.md)), `ellipse` (--length along its own X axis, --width along its own Y axis, turned by --angle-deg about --center (docs/specs/ellipse.md)), `arc-slot` (A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)). |
+| `<KIND>` | One of: `circle`, `rectangle`, `polyline`, `polygon`, `spline` (The smooth curve through --points (docs/specs/splines.md)), `ellipse` (--length along its own X axis, --width along its own Y axis, turned by --angle-deg about --center (docs/specs/ellipse.md)), `arc-slot` (A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)), `star` (A polygon with an inner corner between each two of its --sides points, at --inner or --ratio of --radius (default 0.382, the classic star); its first point straight up unless --angle-deg says otherwise (docs/specs/star.md)). |
 | `--center <CENTER>` | Centre "X,Y" (circle, rectangle, polygon, ellipse) |
 | `--radius <RADIUS>` | A circle's radius; a polygon's, to its corners. |
 | `--sides <SIDES>` | A polygon's number of sides, 3 to 1000. |
 | `--across-flats <ACROSS_FLATS>` | A polygon's size across its flats (twice the radius to the middle of a side), in place of --radius. |
+| `--inner <INNER>` | A star's inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star) |
+| `--ratio <RATIO>` | A star's inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star) |
+| `--no-star` | A star becomes a regular polygon again, its points kept. |
 | `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
 | `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |
@@ -786,6 +789,9 @@ chipload shape set <PROJECT> <ID> [OPTIONS]
 | `--radius <RADIUS>` | A circle's radius; a polygon's, to its corners. |
 | `--sides <SIDES>` | A polygon's number of sides, 3 to 1000. |
 | `--across-flats <ACROSS_FLATS>` | A polygon's size across its flats (twice the radius to the middle of a side), in place of --radius. |
+| `--inner <INNER>` | A star's inner radius: how far the corners between its points are from the centre (a polygon given it becomes a star) |
+| `--ratio <RATIO>` | A star's inner radius as a share of its radius, more than 0 and less than 1 (0.382: the classic five-pointed star) |
+| `--no-star` | A star becomes a regular polygon again, its points kept. |
 | `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
 | `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |

@@ -517,6 +517,58 @@ fn a_polygon_is_its_centre_and_a_corner_with_the_sides_kept() {
 }
 
 #[test]
+fn a_star_is_drawn_with_the_polygon_tool_three_ways() {
+    // docs/specs/star.md §5.
+    use egui_kittest::kittest::Queryable;
+    let mut app = drawn_part();
+    app.click(None, false);
+    app.canvas_tools.polygon_sides = 5;
+    app.canvas_tools.star = true;
+    app.canvas_tools.star_ratio = 0.5;
+    // Its centre and a point.
+    app.start_drawing(Tool::Polygon);
+    app.draw_click((200.0, 50.0), false);
+    app.draw_click((200.0, 70.0), false);
+    let id = app.selected_shape().unwrap();
+    assert!(matches!(
+        app.shape(id).unwrap().geometry,
+        Geometry::Polygon { radius, sides: 5, inner: Some(i), .. } if radius == 20.0 && i == 10.0
+    ));
+    // Its centre and an inner corner: that is the inner radius.
+    app.start_drawing(Tool::PolygonSide);
+    app.draw_click((300.0, 50.0), false);
+    app.draw_click((300.0, 60.0), false);
+    let id = app.selected_shape().unwrap();
+    assert!(matches!(
+        app.shape(id).unwrap().geometry,
+        Geometry::Polygon { radius, inner: Some(i), .. } if radius == 20.0 && i == 10.0
+    ));
+    // Two points next to each other.
+    app.start_drawing(Tool::PolygonEdge);
+    app.draw_click((400.0, 50.0), false);
+    app.draw_click((420.0, 50.0), false);
+    let id = app.selected_shape().unwrap();
+    let Geometry::Polygon {
+        inner: Some(i),
+        radius,
+        ..
+    } = app.shape(id).unwrap().geometry
+    else {
+        panic!()
+    };
+    assert!((i - radius / 2.0).abs() < 1e-9);
+    // Its form names it and shows the inner radius and ratio.
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(400.0, 1200.0))
+        .build_ui_state(|ui, app: &mut ChiploadApp| app.properties_panel(ui), app);
+    harness.run();
+    let title = format!("Star S{id}");
+    assert!(harness.query_by_value(&title).is_some() || harness.query_by_label(&title).is_some());
+    assert!(harness.query_by_value("Inner radius").is_some());
+    assert!(harness.query_by_value("Ratio").is_some());
+}
+
+#[test]
 fn a_length_label_takes_a_typed_length() {
     // docs/specs/drawing-input.md §6: the triangle S3's first side, 30 mm, made 40.
     use chipload_job::edit::Dimension;

@@ -4092,6 +4092,14 @@
             "null"
           ]
         },
+        "inner": {
+          "description": "polygon: a star's inner radius, mm, the distance of the corners between its points\nfrom the centre; left out for a regular polygon (docs/specs/star.md).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "kind": {
           "$ref": "#/$defs/ShapeKind",
           "description": "`path` (imported from a DXF), or a shape drawn in Chipload: `circle`, `rectangle`,\n`polyline`, `polygon`, `spline`, `ellipse`."
@@ -4170,7 +4178,7 @@
           ]
         },
         "sides": {
-          "description": "polygon: how many sides (and corners) it has, 3 to 1000.",
+          "description": "polygon: how many sides (and corners) it has, 3 to 1000; a star: how many points.",
           "format": "uint32",
           "minimum": 0,
           "type": [

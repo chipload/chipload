@@ -51,6 +51,7 @@ fn drawn() -> Vec<Shape> {
                 sides: 6,
                 angle: 0.5,
                 radii: Vec::new(),
+                inner: None,
             },
         ),
         shape(

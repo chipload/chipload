@@ -60,6 +60,19 @@ Chipload draws the parts it cuts, with or without a DXF:
     perpendicular from the centre onto a line makes a polygon that touches it.
   - **On an edge:** the two ends of one side. The polygon lies to the side's left, so
     click from left to right for a polygon above the side, right to left for one below.
+  - **Star:** tick *Star* on the status bar while drawing a polygon: an inner corner
+    goes between each two points, and *Sides* is then the number of points. *Inner* is
+    how far the inner corners are from the centre, as a share of the radius: 0.382 is the
+    classic five-pointed star whose edges line up, 0.5 a fat one, 0.2 a thin one. The
+    three ways above still work: by the centre and a point, by the centre and an inner
+    corner (its distance is the inner radius), or by two points next to each other. In
+    its form, *Star* turns any polygon into a star and back; *Inner radius* and *Ratio*
+    set each other, and a new *Radius* keeps the ratio. A handle on the first inner
+    corner drags the inner radius alone. Fillet rounds its points and inner corners and
+    it stays a star; an offset or a stretch makes it a polyline. `chipload shape add P
+    star --center 50,50 --radius 40 --sides 5 [--ratio 0.4 | --inner 16] [--angle-deg
+    90]` (the first point straight up unless the angle says otherwise); `shape set P 4
+    --ratio 0.5`, `--no-star` for a polygon again.
 - **Spline** (**B**): click the points a smooth curve passes through, as for a polyline:
   Enter or a double-click finishes it open, clicking the first point closes it, Backspace
   drops the last point. The preview shows the curve through the cursor. It bends evenly

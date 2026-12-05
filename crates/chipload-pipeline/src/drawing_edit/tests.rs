@@ -894,3 +894,75 @@ fn chamfers_join_lines_and_the_refusals_say_why() {
         "{large}"
     );
 }
+
+#[test]
+fn a_star_keeps_its_kind_where_it_can_and_becomes_a_polyline_where_not() {
+    // docs/specs/star.md §2, §3, §5: a five-pointed star, S9.
+    let mut job = drawn_part();
+    let mut star = job.drawing.shapes[2].clone();
+    star.id = 9;
+    star.geometry = Geometry::Polygon {
+        center: [200.0, 100.0],
+        radius: 40.0,
+        sides: 5,
+        angle: std::f64::consts::FRAC_PI_2,
+        radii: Vec::new(),
+        inner: Some(15.0),
+    };
+    job.drawing.shapes.push(star.clone());
+    job.drawing.next_shape_id = 10;
+    // Ten corners to pick; a fillet on an inner corner keeps the star, with its radius.
+    assert_eq!(shape_corners(&star, true).len(), 10);
+    let one = cut_shape_corners(&job, 9, Some(1), Cut::Fillet(3.0)).unwrap();
+    assert!(matches!(
+        geometry(&one, 9),
+        Geometry::Polygon { inner: Some(i), radii, .. }
+            if *i == 15.0 && radii.len() == 10 && radii[1] == 3.0 && radii[0] == 0.0
+    ));
+    // Offset: never a star (its inner corners move at another rate), a polyline.
+    for corners in [Corners::Round, Corners::Sharp] {
+        let edited = offset_shapes(&job, &[9], 2.0, Some(OffsetSide::Outside), corners, 1).unwrap();
+        let new = edited.new_ids[0];
+        assert!(
+            matches!(geometry(&edited.job, new), Geometry::Polyline { .. }),
+            "{corners:?}"
+        );
+    }
+    // Scaled alike both ways: still a star, both radii scaled; stretched: a polyline.
+    let scaled =
+        chipload_job::edit::transformed(&star.geometry, [200.0, 100.0], [200.0, 100.0], 2.0, 30.0)
+            .unwrap();
+    assert!(matches!(
+        scaled,
+        Geometry::Polygon { radius, inner: Some(i), .. } if radius == 80.0 && i == 30.0
+    ));
+    let stretched =
+        chipload_job::edit::stretch::stretched(&star.geometry, [200.0, 100.0], 2.0, 1.0).unwrap();
+    assert!(
+        matches!(stretched.geometry, Geometry::Polyline { ref points, .. } if points.len() == 10)
+    );
+    // The inner handle changes the inner radius only; the point handle keeps the shape.
+    use chipload_job::edit::{Handle, SegmentDrag, drag};
+    let fatter = drag(
+        &star.geometry,
+        Handle::Inner,
+        [200.0, 120.0],
+        SegmentDrag::Move,
+    )
+    .unwrap();
+    assert!(matches!(
+        fatter,
+        Geometry::Polygon { radius, inner: Some(i), .. } if radius == 40.0 && (i - 20.0).abs() < 1e-12
+    ));
+    let bigger = drag(
+        &star.geometry,
+        Handle::Radius,
+        [200.0, 180.0],
+        SegmentDrag::Move,
+    )
+    .unwrap();
+    assert!(matches!(
+        bigger,
+        Geometry::Polygon { radius, inner: Some(i), .. } if radius == 80.0 && (i - 30.0).abs() < 1e-12
+    ));
+}

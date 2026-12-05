@@ -112,8 +112,9 @@ pub fn stretched(geometry: &Geometry, about: [f64; 2], fx: f64, fy: f64) -> Opti
             sides,
             angle,
             radii,
+            inner,
         } => {
-            let points: Vec<[f64; 2]> = polygon_corners(*center, *radius, *sides, *angle)
+            let points: Vec<[f64; 2]> = polygon_corners(*center, *radius, *sides, *angle, *inner)
                 .into_iter()
                 .map(map)
                 .collect();

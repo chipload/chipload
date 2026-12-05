@@ -62,8 +62,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - ~~corners by clicking~~: Fillet/Chamfer already pick corners; their ribbon hovers no
      longer say "selected shape"; the guide shows turning about a corner with the Compass.
    - origin at 0,0,0: already there (work zero, Z zero bottom); no change.
-   - star from the polygon tool: spec docs/specs/star.md, for review.
-   - Arabic text: spec docs/specs/arabic-text.md, for review (harfrust needs approval).
+   - ~~star from the polygon tool~~ built 2026-12-05 (docs/specs/star.md, golden v44_star).
+   - Arabic text: spec docs/specs/arabic-text.md approved 2026-12-05 (harfrust approved); building.
    - A11E post-processor: waits for Madaa's manual page and a test of the mach3/grbl post.
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many

@@ -132,6 +132,9 @@ pub struct Sketch {
     /// A polyline started on an open shape's end: the direction it goes on in there, so
     /// its first side can be an arc.
     pub start_heading: Option<f64>,
+    /// A polygon drawn as a star: its inner radius as a share of its radius
+    /// (docs/specs/star.md §5). None: a regular polygon.
+    pub star: Option<f64>,
 }
 
 /// What a click or Enter did.
@@ -203,6 +206,7 @@ impl Sketch {
             arcs: false,
             bulges: Vec::new(),
             start_heading: None,
+            star: None,
         }
     }
 
@@ -459,12 +463,14 @@ impl Sketch {
                     radii: Vec::new(),
                 })
             }
-            (Tool::PolygonSide, _) => {
-                polygon_by_side(first, p, self.sides).map(|g| polygon(g, self.sides))
-            }
-            (Tool::PolygonEdge, _) => {
-                polygon_on_edge(first, p, self.sides).map(|g| polygon(g, self.sides))
-            }
+            // A star: the point clicked is an inner corner, its inner radius.
+            (Tool::PolygonSide, _) => match self.star {
+                Some(ratio) => star_by_inner(first, p, self.sides, ratio),
+                None => polygon_by_side(first, p, self.sides).map(|g| polygon(g, self.sides)),
+            },
+            // A star: the two points clicked are two points next to each other.
+            (Tool::PolygonEdge, _) => polygon_on_edge(first, p, self.sides)
+                .map(|g| starred(polygon(g, self.sides), self.star)),
             (Tool::Slot, &[a, b]) => slot(a, b, p),
             (Tool::SlotArc, &[c, start]) => {
                 // While the end is chosen: the centre line.
@@ -489,13 +495,17 @@ impl Sketch {
             }
             (Tool::Polygon, _) => {
                 let radius = distance(first, p);
-                (radius >= CHAIN_TOL_MM).then_some(Geometry::Polygon {
-                    center: [first.0, first.1],
-                    radius,
-                    sides: self.sides,
-                    angle: math::atan2(p.1 - first.1, p.0 - first.0),
-                    radii: Vec::new(),
-                })
+                (radius >= CHAIN_TOL_MM).then_some(starred(
+                    Geometry::Polygon {
+                        center: [first.0, first.1],
+                        radius,
+                        sides: self.sides,
+                        angle: math::atan2(p.1 - first.1, p.0 - first.0),
+                        radii: Vec::new(),
+                        inner: None,
+                    },
+                    self.star,
+                ))
             }
             _ => None,
         }
@@ -891,7 +901,52 @@ fn polygon(g: chipload_draw::construct::Polygon, sides: u32) -> Geometry {
         sides,
         angle: g.angle,
         radii: Vec::new(),
+        inner: None,
     }
+}
+
+/// `geometry`, a polygon, made a star whose inner radius is `ratio` of its radius, when
+/// `ratio` is given.
+fn starred(geometry: Geometry, ratio: Option<f64>) -> Geometry {
+    match (geometry, ratio) {
+        (
+            Geometry::Polygon {
+                center,
+                radius,
+                sides,
+                angle,
+                radii,
+                ..
+            },
+            Some(ratio),
+        ) => Geometry::Polygon {
+            center,
+            radius,
+            sides,
+            angle,
+            radii,
+            inner: Some(radius * ratio),
+        },
+        (geometry, _) => geometry,
+    }
+}
+
+/// A star of `sides` points about `center` with an inner corner at `inner`, its inner
+/// radius `ratio` of its radius (docs/specs/star.md §5). None when `inner` is on the centre.
+fn star_by_inner(center: Point, inner: Point, sides: u32, ratio: f64) -> Option<Geometry> {
+    let reach = distance(center, inner);
+    if reach < CHAIN_TOL_MM || ratio <= 0.0 || sides < 3 {
+        return None;
+    }
+    let half = std::f64::consts::PI / f64::from(sides);
+    Some(Geometry::Polygon {
+        center: [center.0, center.1],
+        radius: reach / ratio,
+        sides,
+        angle: math::atan2(inner.1 - center.1, inner.0 - center.0) - half,
+        radii: Vec::new(),
+        inner: Some(reach),
+    })
 }
 
 /// A drawn circle from its centre and radius.
@@ -1216,6 +1271,9 @@ impl Sketch {
                     Some(arc) => format!("R {}  {:.1}°", n(arc.radius), arc.sweep.to_degrees()),
                     None => format!("L {}", n(distance(from, p))),
                 }
+            }
+            (Tool::PolygonSide, _) if self.star.is_some() => {
+                format!("r {}", n(distance(first, p)))
             }
             (Tool::PolygonSide, _) => {
                 let g = polygon_by_side(first, p, self.sides)?;

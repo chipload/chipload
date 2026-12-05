@@ -28,5 +28,6 @@ drawing-deleted-status = { $count ->
 drawing-imported-kept = Se conservaron las formas importadas de la selección (solo cambian con su archivo).
 drawing-kind-slot = ranura
 drawing-kind-polygon = polígono
+drawing-kind-star = estrella
 drawing-kind-spline = spline
 drawing-kind-ellipse = elipse

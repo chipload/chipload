@@ -4276,3 +4276,77 @@ fn a_text_goes_on_an_arc_and_off_again_from_the_command_line() {
     assert!(!out.status.success());
     assert!(text(&out.stderr).contains("--arc"), "{}", text(&out.stderr));
 }
+
+#[test]
+fn a_star_is_added_changed_and_made_a_polygon_again() {
+    // docs/specs/star.md §5: tests/corpus/jobs/v44/star.chipload (golden v44_star) made
+    // again with these commands; then --ratio, --inner and --no-star.
+    let dir = temp_dir("star");
+    let project = dir.join("p.chipload");
+    let p = path(&project);
+    for step in [
+        &["new", "-o", p][..],
+        &[
+            "shape",
+            "add",
+            p,
+            "star",
+            "--center",
+            "100,100",
+            "--radius",
+            "60",
+            "--sides",
+            "5",
+            "--radii",
+            "0 4 0 4 0 4 0 4 0 4",
+        ],
+        &["op", "add", p, "profile", "--shapes", "1", "--depth", "6"],
+    ] {
+        let out = chipload(step);
+        assert!(out.status.success(), "{step:?}: {}", text(&out.stderr));
+    }
+    let drawing = |path: &Path| {
+        let json: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        json["drawing"]["shapes"].clone()
+    };
+    assert_near(
+        &drawing(&project),
+        &drawing(&corpus("jobs/v44/star.chipload")),
+        "shapes",
+    );
+    let star = |project: &Path| drawing(project)[0].clone();
+    assert_eq!(
+        star(&project)["angle"],
+        serde_json::json!(std::f64::consts::FRAC_PI_2)
+    );
+    let inner = star(&project)["inner"].as_f64().unwrap();
+    assert!((inner - 60.0 * 0.381_966).abs() < 1e-4, "{inner}");
+    // A ratio; resized, it keeps its shape.
+    let out = chipload(&["shape", "set", p, "1", "--ratio", "0.5"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert_eq!(star(&project)["inner"], serde_json::json!(30.0));
+    let out = chipload(&["shape", "set", p, "1", "--radius", "30"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert_eq!(star(&project)["inner"], serde_json::json!(15.0));
+    // Out of range: refused.
+    let out = chipload(&["shape", "set", p, "1", "--inner", "40"]);
+    assert!(!out.status.success());
+    // A polygon again: its rounded corners must be given anew.
+    let out = chipload(&["shape", "set", p, "1", "--no-star"]);
+    assert!(!out.status.success());
+    assert!(
+        text(&out.stderr).contains("give --radii"),
+        "{}",
+        text(&out.stderr)
+    );
+    let out = chipload(&["shape", "set", p, "1", "--no-star", "--radii", "0 0 0 0 0"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(star(&project).get("inner").is_none());
+    // A circle takes no --inner.
+    let out = chipload(&[
+        "shape", "add", p, "circle", "--center", "0,0", "--radius", "5", "--inner", "2",
+    ]);
+    assert!(!out.status.success());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

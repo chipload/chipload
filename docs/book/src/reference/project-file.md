@@ -1010,6 +1010,7 @@ One shape of the drawing: imported from a DXF (`path`: lines and arcs, one shape
 | `dxf_type` | string or null | no | path: the DXF entity's type, e.g. LWPOLYLINE. |
 | `id` | integer | yes | The shape's id, which operations select it by. |
 | `image` | integer or null | no | path: the image it was traced from; absent for shapes from a DXF. |
+| `inner` | number or null | no | polygon: a star's inner radius, mm, the distance of the corners between its points from the centre; left out for a regular polygon (docs/specs/star.md). |
 | `kind` | [ShapeKind](#shapekind) | yes | `path` (imported from a DXF), or a shape drawn in Chipload: `circle`, `rectangle`, `polyline`, `polygon`, `spline`, `ellipse`. |
 | `layer` | string | yes | Its layer. |
 | `length` | number or null | no | rectangle: its size along its own X axis, mm. |
@@ -1019,7 +1020,7 @@ One shape of the drawing: imported from a DXF (`path`: lines and arcs, one shape
 | `radii` | list of number or null | no | polyline: a radius at each point, mm, rounding the corner there with an arc tangent to both sides (0 sharp); left out when every corner is sharp. |
 | `radius` | number or null | no | circle: the radius, mm; polygon: the radius to its corners, mm. |
 | `segments` | list of [PathSegment](#pathsegment) or null | no | path: its lines and arcs, mm. |
-| `sides` | integer or null | no | polygon: how many sides (and corners) it has, 3 to 1000. |
+| `sides` | integer or null | no | polygon: how many sides (and corners) it has, 3 to 1000; a star: how many points. |
 | `text` | integer or null | no | path: the text it is a letter of (its id in `drawing.texts`). |
 | `width` | number or null | no | rectangle: its size along its own Y axis, mm. |
 

@@ -1,0 +1,150 @@
+{
+  "schema_version": 44,
+  "written_by": "chipload 0.41.0",
+  "drawing": {
+    "shapes": [
+      {
+        "id": 1,
+        "layer": "0",
+        "kind": "polygon",
+        "center": [
+          100.0,
+          100.0
+        ],
+        "radius": 60.0,
+        "sides": 5,
+        "inner": 22.917960675006306,
+        "angle": 1.5707963267948966,
+        "radii": [
+          0.0,
+          4.0,
+          0.0,
+          4.0,
+          0.0,
+          4.0,
+          0.0,
+          4.0,
+          0.0,
+          4.0
+        ]
+      }
+    ],
+    "next_shape_id": 2,
+    "dxfs": [],
+    "images": [],
+    "hidden": []
+  },
+  "setups": [
+    {
+      "id": 1,
+      "name": "Setup 1",
+      "enabled": true,
+      "stock": {
+        "x": 300.0,
+        "y": 200.0,
+        "thickness": 10.0,
+        "origin": "drawing",
+        "fit": 10.0,
+        "z_zero": "top",
+        "max_overcut": 0.5,
+        "material": null
+      },
+      "work_zero": {
+        "at": "stock",
+        "corner": "bottom_left"
+      },
+      "back_of": null,
+      "pieces": null,
+      "instances": [
+        {
+          "part": 1,
+          "id": 1,
+          "enabled": true,
+          "mirror": null,
+          "angle": 0.0,
+          "at": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "active_setup": 1,
+  "machine": {
+    "name": null,
+    "library_uid": null,
+    "post": "grbl",
+    "gcode_units": "mm",
+    "safe_z": 5.0,
+    "spindle": "cw",
+    "max_feed": null,
+    "travel": {
+      "x": 800.0,
+      "y": 800.0,
+      "z": 100.0
+    },
+    "path_blend": null,
+    "tool_change": "files",
+    "custom_post": null
+  },
+  "tools": [
+    {
+      "id": 1,
+      "name": null,
+      "library_uid": null,
+      "type": "endmill",
+      "diameter": 6.0,
+      "flutes": null,
+      "center_cutting": true,
+      "rpm": 18000.0,
+      "angle": null,
+      "tip_diameter": null
+    }
+  ],
+  "parts": [
+    {
+      "id": 1,
+      "name": "Part 1",
+      "enabled": true,
+      "order": "by_operation"
+    }
+  ],
+  "active_part": 1,
+  "operations": [
+    {
+      "type": "profile",
+      "name": "Profile 1",
+      "enabled": true,
+      "part": 1,
+      "material": null,
+      "select": {
+        "layer": null,
+        "shapes": [
+          1
+        ]
+      },
+      "side": "outside",
+      "direction": "climb",
+      "tool": 1,
+      "start_depth": 0.0,
+      "end_depth": 6.0,
+      "through": null,
+      "clearance": 0.0,
+      "step_down": 1.0,
+      "feed": 1500.0,
+      "plunge_feed": 500.0,
+      "tabs": {
+        "count": 4,
+        "width": 8.0,
+        "height": 3.0,
+        "flank_angle": 0.5235987755982988
+      },
+      "ramp_angle": 0.05235987755982988,
+      "starts": [],
+      "finish": null,
+      "skin": null,
+      "corners": null
+    }
+  ]
+}

@@ -372,6 +372,7 @@ job-import-differs = Skiljer sig från din: { $name } (filen: { $differences })
 job-import-default = Standard: { $name }
 job-import-becomes-default = Blir standard: { $name }
 job-polygon-sides = en polygon har { $least } till { $most } sidor, fick { $got }
+job-star-inner = en stjärnas innerradie är större än 0 och mindre än dess radie ({ $most }), fick { $got }
 job-ellipse-axis = ellipsens axel måste vara större än { $least }, fick { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.

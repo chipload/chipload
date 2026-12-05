@@ -28,5 +28,6 @@ drawing-deleted-status = Deleted { $count ->
 drawing-imported-kept = Imported shapes in the selection were kept (they change only with their file).
 drawing-kind-slot = slot
 drawing-kind-polygon = polygon
+drawing-kind-star = star
 drawing-kind-spline = spline
 drawing-kind-ellipse = ellipse

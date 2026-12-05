@@ -18,5 +18,6 @@ drawing-deleted-status = { $count ->
 drawing-imported-kept = Импортированная геометрия в выделении сохранена (она меняется только вместе с исходным файлом).
 drawing-kind-slot = паз
 drawing-kind-polygon = многоугольник
+drawing-kind-star = звезда
 drawing-kind-spline = сплайн
 drawing-kind-ellipse = эллипс

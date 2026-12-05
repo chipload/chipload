@@ -38,6 +38,10 @@ pub struct CanvasTools {
     pub round: Tool,
     /// The number of sides new polygons get, as last chosen.
     pub polygon_sides: u32,
+    /// New polygons are stars, their inner radius this share of their radius, as last
+    /// chosen (docs/specs/star.md §5).
+    pub star: bool,
+    pub star_ratio: f64,
     /// The radius new polylines' corners get, mm, as last chosen (0 sharp;
     /// docs/specs/polyline-radii.md §4).
     pub polyline_radius: f64,
@@ -86,6 +90,8 @@ impl Default for CanvasTools {
             variants: std::collections::BTreeMap::new(),
             round: Tool::Circle,
             polygon_sides: crate::draw::POLYGON_SIDES_DEFAULT,
+            star: false,
+            star_ratio: chipload_job::STAR_RATIO,
             polyline_radius: 0.0,
             construction_mode: false,
             offset_corners: chipload_pipeline::drawing_edit::Corners::Round,

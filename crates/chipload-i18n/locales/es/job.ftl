@@ -373,6 +373,7 @@ job-import-differs = Difiere de la tuya: { $name } (archivo: { $differences })
 job-import-default = Predeterminada: { $name }
 job-import-becomes-default = Pasa a ser la predeterminada: { $name }
 job-polygon-sides = un polígono tiene de { $least } a { $most } lados, se recibió { $got }
+job-star-inner = el radio interior de una estrella es mayor que 0 y menor que su radio ({ $most }), recibido { $got }
 job-ellipse-axis = un eje de la elipse debe ser mayor que { $least }, se recibió { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.

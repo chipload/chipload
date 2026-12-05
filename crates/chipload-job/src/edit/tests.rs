@@ -113,6 +113,7 @@ fn a_polygon_has_a_centre_and_a_corner_handle_and_mirrors_and_turns() {
         sides: 6,
         angle: 0.0,
         radii: Vec::new(),
+        inner: None,
     };
     let list = handles(&hexagon, 5.0);
     assert_eq!(
@@ -134,6 +135,7 @@ fn a_polygon_has_a_centre_and_a_corner_handle_and_mirrors_and_turns() {
         sides: 5,
         angle: 0.3,
         radii: Vec::new(),
+        inner: None,
     };
     let Some(Geometry::Polygon { center, angle, .. }) = mirrored(&turned, Mirror::LeftRight, 0.0)
     else {
@@ -160,6 +162,7 @@ fn a_polygon_has_a_centre_and_a_corner_handle_and_mirrors_and_turns() {
         sides: 6,
         angle: FRAC_PI_2,
         radii: Vec::new(),
+        inner: None,
     };
     let moved = followed_point([10.0, 0.0], &hexagon, &bigger).unwrap();
     assert!((moved[0]).abs() < 1e-9 && (moved[1] - 20.0).abs() < 1e-9);
@@ -553,6 +556,7 @@ fn shapes_reflect_about_any_line() {
         sides: 6,
         angle: 0.3,
         radii: Vec::new(),
+        inner: None,
     };
     let Some(Geometry::Polygon { angle, .. }) = mirrored_about(&hex, a, b) else {
         panic!("a polygon");
@@ -639,12 +643,13 @@ fn corner_radii_stay_on_their_corners() {
         sides: 6,
         angle: 0.0,
         radii: vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+        inner: None,
     };
     let Some(Geometry::Polygon { angle, radii, .. }) = mirrored(&hex, Mirror::LeftRight, 0.0)
     else {
         panic!("a polygon")
     };
-    let corners = polygon_corners([0.0, 0.0], 20.0, 6, angle);
+    let corners = polygon_corners([0.0, 0.0], 20.0, 6, angle, None);
     // The first corner was at (20, 0); its image (-20, 0) keeps radius 1.
     let k = corners
         .iter()

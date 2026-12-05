@@ -544,6 +544,10 @@ pub(crate) enum KindArg {
     /// A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a
     /// closed polyline of arcs (docs/specs/drawing-improvements.md §3).
     ArcSlot,
+    /// A polygon with an inner corner between each two of its --sides points, at --inner
+    /// or --ratio of --radius (default 0.382, the classic star); its first point straight
+    /// up unless --angle-deg says otherwise (docs/specs/star.md).
+    Star,
 }
 
 /// Defining values, all in mm; the angle in degrees.
@@ -562,6 +566,17 @@ pub(crate) struct ShapeValues {
     /// place of --radius.
     #[arg(value_parser = crate::lengths::length, long, conflicts_with = "radius")]
     across_flats: Option<f64>,
+    /// A star's inner radius: how far the corners between its points are from the centre
+    /// (a polygon given it becomes a star).
+    #[arg(value_parser = crate::lengths::length, long, conflicts_with = "ratio")]
+    inner: Option<f64>,
+    /// A star's inner radius as a share of its radius, more than 0 and less than 1 (0.382:
+    /// the classic five-pointed star).
+    #[arg(long)]
+    ratio: Option<f64>,
+    /// A star becomes a regular polygon again, its points kept.
+    #[arg(long, conflicts_with_all = ["inner", "ratio"])]
+    no_star: bool,
     /// Along the rectangle's or ellipse's own X axis.
     #[arg(value_parser = crate::lengths::length, long)]
     length: Option<f64>,

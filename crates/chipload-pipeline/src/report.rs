@@ -239,14 +239,16 @@ pub fn shape_values(geometry: &Geometry) -> String {
             sides,
             angle,
             radii,
+            inner,
         } => {
             let rounds = if radii.iter().any(|&r| r != 0.0) {
                 format!(" radii {}", radii_text(radii))
             } else {
                 String::new()
             };
+            let star = inner.map_or(String::new(), |i| format!(" inner {i:.3}"));
             format!(
-                "centre ({:.3}, {:.3}) radius {radius:.3} sides {sides} angle {:.3}°{rounds}",
+                "centre ({:.3}, {:.3}) radius {radius:.3}{star} sides {sides} angle {:.3}°{rounds}",
                 center[0],
                 center[1],
                 angle.to_degrees()

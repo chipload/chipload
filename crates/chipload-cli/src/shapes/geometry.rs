@@ -3,6 +3,7 @@
 
 use super::*;
 use chipload_core::math;
+use chipload_job::STAR_RATIO;
 
 /// "X,Y" in mm, each optionally with a unit (`1in,2in`).
 pub(crate) fn point_arg(text: &str) -> Result<[f64; 2], String> {
@@ -68,10 +69,10 @@ pub(crate) fn new_geometry(kind: KindArg, v: &ShapeValues) -> Result<Geometry, S
     if v.radii.is_some()
         && !matches!(
             kind,
-            KindArg::Polyline | KindArg::Rectangle | KindArg::Polygon
+            KindArg::Polyline | KindArg::Rectangle | KindArg::Polygon | KindArg::Star
         )
     {
-        return Err("--radii is for a polyline, a rectangle or a polygon".into());
+        return Err("--radii is for a polyline, a rectangle, a polygon or a star".into());
     }
     if v.radii.is_some() && v.corner_radius.is_some() {
         return Err("give --corner-radius (every corner) or --radii (each), not both".into());
@@ -85,8 +86,16 @@ pub(crate) fn new_geometry(kind: KindArg, v: &ShapeValues) -> Result<Geometry, S
     if (v.start_deg.is_some() || v.end_deg.is_some()) && !matches!(kind, KindArg::ArcSlot) {
         return Err("--start-deg and --end-deg are for an arc slot".into());
     }
-    if (v.sides.is_some() || v.across_flats.is_some()) && !matches!(kind, KindArg::Polygon) {
-        return Err("--sides and --across-flats are for a polygon".into());
+    if (v.sides.is_some() || v.across_flats.is_some())
+        && !matches!(kind, KindArg::Polygon | KindArg::Star)
+    {
+        return Err("--sides and --across-flats are for a polygon or a star".into());
+    }
+    if (v.inner.is_some() || v.ratio.is_some()) && !matches!(kind, KindArg::Star) {
+        return Err("--inner and --ratio are for a star".into());
+    }
+    if v.no_star {
+        return Err("--no-star is for `shape set` on a star".into());
     }
     Ok(match kind {
         KindArg::Circle => Geometry::Circle {
@@ -169,9 +178,36 @@ pub(crate) fn new_geometry(kind: KindArg, v: &ShapeValues) -> Result<Geometry, S
                 sides,
                 angle: v.angle_deg.unwrap_or(0.0).to_radians(),
                 radii,
+                inner: None,
+            }
+        }
+        KindArg::Star => {
+            if v.across_flats.is_some() {
+                return Err("a star has no flats: give --radius".into());
+            }
+            let radius = need(v.radius, "radius", "star")?;
+            Geometry::Polygon {
+                center: need(center, "center", "star")?,
+                radius,
+                sides: need(v.sides, "sides", "star")?,
+                angle: v.angle_deg.unwrap_or(90.0).to_radians(),
+                radii,
+                inner: Some(star_inner(v, radius)?.unwrap_or(radius * STAR_RATIO)),
             }
         }
     })
+}
+
+/// A star's inner radius from --inner or --ratio of `radius`, if either is given.
+fn star_inner(v: &ShapeValues, radius: f64) -> Result<Option<f64>, String> {
+    match (v.inner, v.ratio) {
+        (Some(inner), _) => Ok(Some(inner)),
+        (None, Some(ratio)) if ratio > 0.0 && ratio < 1.0 => Ok(Some(radius * ratio)),
+        (None, Some(ratio)) => Err(format!(
+            "--ratio is more than 0 and less than 1, got {ratio}"
+        )),
+        (None, None) => Ok(None),
+    }
 }
 
 /// A polygon's radius to its corners from its size across the flats.
@@ -196,6 +232,11 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
             None => Ok(()),
         }
     };
+    if (v.inner.is_some() || v.ratio.is_some() || v.no_star)
+        && !matches!(current, Geometry::Polygon { .. })
+    {
+        return Err("--inner, --ratio and --no-star are for a polygon or a star".into());
+    }
     let mut geometry = current.clone();
     match &mut geometry {
         Geometry::Path { .. } => {}
@@ -225,7 +266,11 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
             sides,
             angle,
             radii,
+            inner,
         } => {
+            if inner.is_some() && v.across_flats.is_some() {
+                return Err("a star has no flats: give --radius".into());
+            }
             not_for(
                 "polygon",
                 &[
@@ -250,12 +295,34 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
             } else if *sides != old_sides {
                 radii.clear();
             }
+            let old_radius = *radius;
             *radius = match v.across_flats {
                 Some(flats) => polygon_radius_across_flats(flats, *sides),
                 None => v.radius.unwrap_or(*radius),
             };
             if let Some(degrees) = v.angle_deg {
                 *angle = degrees.to_radians();
+            }
+            // Between a star and a polygon its corners double or halve.
+            let was_star = inner.is_some();
+            if v.no_star {
+                *inner = None;
+            } else if let Some(given) = star_inner(v, *radius)? {
+                *inner = Some(given);
+            } else if let Some(i) = inner.as_mut()
+                && old_radius > 0.0
+            {
+                // Resized, a star keeps its shape.
+                *i *= *radius / old_radius;
+            }
+            if was_star != inner.is_some() && v.radii.is_none() {
+                if radii.iter().any(|&r| r != 0.0) {
+                    return Err(
+                        "its number of corners changes and some were rounded: give --radii too"
+                            .into(),
+                    );
+                }
+                radii.clear();
             }
         }
         Geometry::Rectangle {

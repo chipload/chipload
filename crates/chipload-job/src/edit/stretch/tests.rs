@@ -218,6 +218,7 @@ fn a_polygon_becomes_a_polyline_keeping_its_radii() {
         sides: 6,
         angle: 0.0,
         radii: vec![1.0; 6],
+        inner: None,
     };
     let after = stretched(&before, [0.0, 0.0], 1.0, 2.0).unwrap();
     assert!(after.changed);

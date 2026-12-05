@@ -34,14 +34,16 @@ fn corner_poly(geometry: &Geometry) -> Option<Poly> {
             radius,
             sides,
             angle,
+            inner,
             ..
-        } => Some(Poly {
-            points: points(chipload_job::polygon_corners(
-                *center, *radius, *sides, *angle,
-            )),
-            bulges: vec![0.0; *sides as usize],
-            closed: true,
-        }),
+        } => {
+            let corners = chipload_job::polygon_corners(*center, *radius, *sides, *angle, *inner);
+            Some(Poly {
+                bulges: vec![0.0; corners.len()],
+                points: points(corners),
+                closed: true,
+            })
+        }
         Geometry::Polyline {
             closed,
             points: p,
@@ -224,8 +226,9 @@ fn fillet_corners(
             radius,
             sides,
             angle,
+            inner,
             ..
-        } => chipload_job::polygon_corners(*center, *radius, *sides, *angle),
+        } => chipload_job::polygon_corners(*center, *radius, *sides, *angle, *inner),
         _ => return Err(refused(Message::new("pipeline-corner-none").arg("id", id))),
     };
     let n = corners.len();
@@ -282,6 +285,7 @@ fn fillet_corners(
             radius,
             sides,
             angle,
+            inner,
             ..
         } => Geometry::Polygon {
             center,
@@ -289,6 +293,7 @@ fn fillet_corners(
             sides,
             angle,
             radii,
+            inner,
         },
         other => other,
     };

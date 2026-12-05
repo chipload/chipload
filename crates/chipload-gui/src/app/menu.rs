@@ -969,6 +969,32 @@ impl ChiploadApp {
                 sketch.sides = sides;
             }
         }
+        // A star: points instead of sides, and its inner radius (docs/specs/star.md §5).
+        let mut changed = ui
+            .checkbox(&mut self.canvas_tools.star, t!(ui, "menu-polygon-star"))
+            .on_hover_text(t!(ui, "menu-polygon-star-hover"))
+            .changed();
+        if self.canvas_tools.star {
+            ui.label(t!(ui, "menu-polygon-inner"));
+            changed |= ui
+                .add(
+                    egui::DragValue::new(&mut self.canvas_tools.star_ratio)
+                        .range(0.05..=0.95)
+                        .speed(0.005)
+                        .fixed_decimals(3),
+                )
+                .on_hover_text(t!(ui, "menu-polygon-inner-hover"))
+                .changed();
+        }
+        if changed {
+            let star = self
+                .canvas_tools
+                .star
+                .then_some(self.canvas_tools.star_ratio);
+            if let Some(sketch) = self.sketch_mut() {
+                sketch.star = star;
+            }
+        }
         ui.separator();
     }
 

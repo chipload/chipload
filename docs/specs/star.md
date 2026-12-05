@@ -1,6 +1,6 @@
 # Spec: stars from the polygon tool
 
-Status: **draft 2026-12-05, for review.** Asked for in issue #20 (Madaa): "Many CAM
+Status: **approved 2026-12-05** (the user: "Go ahead as recommended"; §9 as recommended), **built the same day** (see *As built*). Asked for in issue #20 (Madaa): "Many CAM
 programs let you draw a star from the polygon options. Would be a nice addition."
 
 Builds on drawing-input.md §5 (the regular polygon), polyline-radii.md §4a (a radius per
@@ -131,3 +131,21 @@ five-pointed star with rounded inner corners, profiled outside.
 4. **No schema bump** while schema 44 is unreleased; older programs refuse the field.
 5. **The classic 0.38 to start with** (more exactly 0.382, the ratio at which a
    five-pointed star's edges line up). *Instead:* 0.5.
+
+## As built
+
+- `Geometry::Polygon::inner` (`chipload_job`), `polygon_corners(…, inner)` giving a star's
+  2 × n corners, `STAR_RATIO` (0.381966…). `kind_name` is `star`. The problem
+  `job-star-inner` refuses an inner radius of 0 or less, at the radius or beyond, or
+  not finite.
+- **Command line:** a star's number of points is `--sides` (as a polygon's), not
+  `--points`, which already names a polyline's points: `shape add P star --center
+  --radius --sides [--inner | --ratio] [--angle-deg] [--radii]`; `shape set … --inner,
+  --ratio, --no-star`. Between a star and a polygon the number of corners changes, so
+  rounded corners must be given anew with `--radii`.
+- **The point handle** resizes and turns a star keeping its ratio; resizing in the form
+  (*Radius*) and with `shape set --radius` does the same.
+- **The ribbon:** *Star* is on the polygon tool's status bar only, not a variant on its
+  button's arrow (the arrow's variants are the three ways to draw, which a star uses
+  too). Stars show with the polygon's icon.
+- Golden `v44_star`: five points, the inner corners rounded 4 mm, profiled outside.

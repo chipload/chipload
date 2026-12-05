@@ -258,6 +258,7 @@ job-import-differs = Отличается от ваших: { $name } (файл: 
 job-import-default = По умолчанию: { $name }
 job-import-becomes-default = Станет значением по умолчанию: { $name }
 job-polygon-sides = многоугольник должен иметь от { $least } до { $most } сторон, получено { $got }
+job-star-inner = внутренний радиус звезды больше 0 и меньше её радиуса ({ $most }), получено { $got }
 job-ellipse-axis = ось эллипса должна быть больше { $least }, получено { $got }
 
 job-style-unreadable = стиль «{ $name }» не удаётся прочитать: { $reason }

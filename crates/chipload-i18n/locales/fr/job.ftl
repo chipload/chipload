@@ -372,6 +372,7 @@ job-import-differs = Diffère du vôtre : { $name } (fichier : { $differences })
 job-import-default = Par défaut : { $name }
 job-import-becomes-default = Devient celui par défaut : { $name }
 job-polygon-sides = un polygone a de { $least } à { $most } côtés, reçu { $got }
+job-star-inner = le rayon intérieur d'une étoile est supérieur à 0 et inférieur à son rayon ({ $most }), reçu { $got }
 job-ellipse-axis = un axe de l'ellipse doit dépasser { $least }, reçu { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.
