@@ -209,6 +209,11 @@ impl SimLayer {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PictureLayer {
     pub texture: eframe::egui::TextureId,
+    /// The project's image it shows.
+    pub image: u64,
+    /// Untraced, a background to draw over: picked by its edge only
+    /// (docs/specs/background-pictures.md §2).
+    pub background: bool,
     /// The picture's corners in drawing coordinates, turned as the picture is: its
     /// lower-left, lower-right, upper-right and upper-left (docs/specs/direct-placement.md).
     pub corners: [Point; 4],
@@ -219,6 +224,14 @@ pub struct PictureLayer {
 const PICTURE_FADE: f32 = 0.5;
 
 impl PictureLayer {
+    /// How far a screen point is from the picture's edge, px.
+    pub fn edge_distance(&self, view: &View, at: Pos2) -> f32 {
+        let screen = self.corners.map(|c| view.to_screen(c));
+        (0..4)
+            .map(|i| super::paint::segment_distance(at, screen[i], screen[(i + 1) % 4]))
+            .fold(f32::INFINITY, f32::min)
+    }
+
     /// On the stock top, in top view and 3D.
     pub(super) fn paint(&self, painter: &Painter, view: &View) {
         // Two triangles, so a turned picture is drawn turned. The picture's top row is

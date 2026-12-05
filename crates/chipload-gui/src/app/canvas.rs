@@ -921,6 +921,13 @@ impl ChiploadApp {
                     Focus::Instance(part, id)
                 };
             } else if picked.is_none()
+                && let Some(image) = self.background_edge_at(pos)
+            {
+                // A background picture's edge selects it; its inside is for drawing
+                // (docs/specs/background-pictures.md §2).
+                self.selection = CanvasSelection::whole(Source::Image(image));
+                self.focus = Focus::Image(image);
+            } else if picked.is_none()
                 && !toggle
                 && let Some(setup) = self.sheet_under(pos)
             {

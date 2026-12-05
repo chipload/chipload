@@ -184,3 +184,10 @@ chipload image set part.chipload 3 --reference "12,40 310,44" --length 400
   checks, scales a large picture down by averaging boxes of pixels (`thumbnail`), keeping
   transparency. The canvas places the picture by its own pixel size, not the scaled one.
   The fade went from 35 % to 50 %, for every picture.
+- **Step 4** (the window): *None (background to draw over)* in the image window's *Trace*
+  choice, now its first row; the settings below it are hidden for *None* and the preview
+  shows the picture in its colours. Importing one starts the Scale tool on it, with a
+  note in the report; the status bar shows the Scale tool's own prompt. A click within
+  the pick tolerance of a background picture's edge selects it (only when pictures are
+  shown and in top view); a traced picture is still picked by its shapes. The Browser
+  lists it as it lists every picture.

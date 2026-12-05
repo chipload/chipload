@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 use chipload_core::math;
+use chipload_job::ImageTrace;
 
 #[test]
 fn an_imported_image_is_traced_selected_as_a_whole_and_v_carved() {
@@ -185,4 +186,57 @@ fn a_pictures_turn_handle_turns_it_in_steps() {
     // Turned about its centre: the centre stays.
     let after = app.box_handle_points()[0].1;
     assert!((after.0 - center.0).abs() < 0.06 && (after.1 - center.1).abs() < 0.06);
+}
+
+/// docs/specs/background-pictures.md §2, §9: a picture imported untraced has no shapes, and
+/// the Scale tool starts on it.
+#[test]
+fn a_background_picture_is_imported_and_the_scale_tool_starts_on_it() {
+    let mut app = ChiploadApp::default();
+    assert!(app.import_image(&corpus("images/logo.png")));
+    let dialog = app.image_dialog.as_mut().unwrap();
+    assert!(dialog.colours.is_some(), "its colours, for the preview");
+    dialog.draft.width = 80.0;
+    dialog.draft.trace = ImageTrace::Untraced;
+    assert!(app.apply_image());
+    let job = &app.edit.as_ref().unwrap().job;
+    assert_eq!(job.drawing.images[0].trace, ImageTrace::Untraced);
+    assert!(job.drawing.shapes.is_empty());
+    assert_eq!(
+        app.selection,
+        CanvasSelection::whole(chipload_core::chain::ShapeFrom::Image(1))
+    );
+    assert_eq!(app.modify(), Some(crate::app::modify::ModifyTool::Scale));
+    // Its bottom edge, 0 to 80 mm, made 160 mm long: twice the size, (0, 0) staying.
+    app.scale_click(None, (0.0, 0.0), false, (true, false));
+    app.scale_click(None, (80.0, 0.0), false, (true, false));
+    app.canvas_tools.typed.as_mut().unwrap().text = "160".into();
+    app.apply_typed((0.0, 0.0));
+    let image = &app.edit.as_ref().unwrap().job.drawing.images[0];
+    assert_eq!((image.x, image.y, image.width), (0.0, 0.0, 160.0));
+    assert!(app.edit.as_ref().unwrap().job.drawing.shapes.is_empty());
+}
+
+#[test]
+fn a_background_picture_is_picked_by_its_edge_never_inside() {
+    let mut app = ChiploadApp::default();
+    assert!(app.import_image(&corpus("images/logo.png")));
+    let dialog = app.image_dialog.as_mut().unwrap();
+    dialog.draft.width = 80.0;
+    dialog.draft.trace = ImageTrace::Untraced;
+    assert!(app.apply_image());
+    app.end_tool();
+    app.sync_pictures(&egui::Context::default());
+    // The logo is 80 × 40 mm, its corner at (0, 0).
+    let edge = app.view.to_screen((40.0, 0.0));
+    let inside = app.view.to_screen((40.0, 20.0));
+    assert_eq!(app.background_edge_at(edge), Some(1));
+    assert_eq!(app.background_edge_at(inside), None);
+    assert_eq!(app.scene.pick(&app.view, inside), None, "no shapes to pick");
+    // Traced, it is picked by its shapes as before, not its edge.
+    assert!(app.edit_image(1));
+    app.image_dialog.as_mut().unwrap().draft.trace = ImageTrace::Outline;
+    assert!(app.apply_image());
+    app.sync_pictures(&egui::Context::default());
+    assert_eq!(app.background_edge_at(edge), None);
 }

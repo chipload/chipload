@@ -138,7 +138,17 @@ path…* takes the picture's path instead.
 ## Background pictures
 
 A photo of a part, a scanned sketch or a template can stay a picture, untraced, to draw
-over: **trace none** (`--trace none` on the command line).
+over: **Trace: None (background to draw over)** in the image window (`--trace none` on the
+command line). The window then hides the black-and-white settings and shows the picture
+in its colours.
+
+- **Scaled right after importing:** the Scale tool starts with the picture selected. Click
+  two points on it whose distance you know, then type the distance; the first point stays
+  where it is. Esc keeps the width it was imported with.
+- **Drawing over it:** clicks inside it go to the drawing tools and the shapes, as if it
+  weren't there, and snaps ignore it. Draw splines, polylines and arcs on top.
+- **Selecting it:** click its **edge**, or its row in the Browser. It then has its box with
+  handles, as any picture: move, scale by the corners, turn; Delete removes it.
 
 - **No shapes:** nothing is traced, so no operation can use it. It never reaches the G-code,
   the setup sheet or the simulation.

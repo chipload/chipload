@@ -21,7 +21,7 @@ use sha2::{Digest, Sha256};
 
 use crate::PipelineError;
 
-pub use chipload_image::{BlackWhite, Decoded};
+pub use chipload_image::{BlackWhite, Colours, Decoded};
 
 /// What the image dialog shows for some settings (spec §6): the picture as black and white,
 /// and what it traces into.
@@ -82,6 +82,15 @@ pub fn picture_colours(
         &picture_bytes(image)?,
         longest,
     )?)
+}
+
+/// A picture's bytes in its colours, its longer side at most `longest` pixels: for one not
+/// yet in the project, as the image window shows it.
+pub fn decode_picture_colours(
+    bytes: &[u8],
+    longest: u32,
+) -> Result<chipload_image::Colours, PipelineError> {
+    Ok(chipload_image::decode_colours(bytes, longest)?)
 }
 
 /// `picture` with `image`'s settings and width (its other fields are unused).

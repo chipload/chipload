@@ -53,10 +53,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - drawn ellipse (docs/specs/ellipse.md, approved 2026-12-05): built, steps 1–3 (key E,
      Draw menu, handles, snaps); its RIBBON button waits for the user's choice (a fifth
      column makes the English ribbon miss the 1280 px window by ~6 px);
-   - a picture as an untraced background (docs/specs/background-pictures.md, approved
-     2026-12-05), under schema 44 too: steps 1 (`trace: none`, CLI `--trace none`), 2
-     (`image set --reference --length`) and 3 (colour on the canvas) built; next step 4 (the
-     window);
+   - ~~a picture as an untraced background~~ built 2026-12-05
+     (docs/specs/background-pictures.md, steps 1–4, schema 44 shared with the ellipse);
    - text along any shape (a spline, an ellipse): spec after the ellipse.
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many

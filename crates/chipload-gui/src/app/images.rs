@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use chipload_job::{Image, ImageThreshold, ImageTrace};
 use chipload_pipeline::images::{
-    Decoded, NewImage, Preview, add_image, decode_picture, new_layer, picture_bytes,
-    picture_colours, preview, retrace,
+    Decoded, NewImage, Preview, add_image, decode_picture, decode_picture_colours, new_layer,
+    picture_bytes, picture_colours, preview, retrace,
 };
 use eframe::egui::{self, Color32, ColorImage, Pos2, Rect, Stroke, TextureOptions, Vec2};
 
@@ -18,7 +18,7 @@ use crate::app::report::{Report, Tone};
 use crate::i18n::{Lang, t};
 
 /// What a picture's texture was made from: the image's id, picture, place and width.
-type PictureKey = (u64, String, f64, f64, f64, f64);
+type PictureKey = (u64, String, f64, f64, f64, f64, ImageTrace);
 
 /// The textures of the project's pictures, kept until its images change.
 #[derive(Default)]
@@ -60,6 +60,10 @@ pub struct ImageDialog {
     pending: Option<super::worker::Worker<Result<Preview, String>>>,
     asked: Option<Image>,
     zoom: PreviewZoom,
+    /// The picture in its colours, shown while it is to stay untraced, a background
+    /// (docs/specs/background-pictures.md §2); None if it couldn't be read so.
+    pub(super) colours: Option<ColorImage>,
+    colour_texture: Option<egui::TextureHandle>,
     /// The traced lines drawn over the picture (unticked: the picture alone, to judge the
     /// threshold by its detail).
     show_lines: bool,
@@ -113,10 +117,20 @@ impl PreviewZoom {
 }
 
 impl ImageDialog {
-    fn new(target: ImageTarget, draft: Image, picture: Decoded) -> Self {
+    fn new(
+        target: ImageTarget,
+        draft: Image,
+        picture: Decoded,
+        colours: Option<chipload_pipeline::images::Colours>,
+    ) -> Self {
+        let colours = colours.map(|c| {
+            ColorImage::from_rgba_unmultiplied([c.width as usize, c.height as usize], &c.rgba)
+        });
         ImageDialog {
             target,
             draft,
+            colours,
+            colour_texture: None,
             picture: Arc::new(picture),
             preview: None,
             shown: None,
@@ -278,11 +292,12 @@ impl ChiploadApp {
             trace: defaults.trace,
             arcs: defaults.arcs,
         };
+        let colours = decode_picture_colours(&bytes, CANVAS_TEXTURE_PX).ok();
         let target = ImageTarget::New {
             file,
             bytes: Arc::new(bytes),
         };
-        self.image_dialog = Some(ImageDialog::new(target, draft, picture));
+        self.image_dialog = Some(ImageDialog::new(target, draft, picture, colours));
         true
     }
 
@@ -303,7 +318,13 @@ impl ChiploadApp {
                 return false;
             }
         };
-        self.image_dialog = Some(ImageDialog::new(ImageTarget::Existing(id), image, picture));
+        let colours = picture_colours(&image, CANVAS_TEXTURE_PX).ok();
+        self.image_dialog = Some(ImageDialog::new(
+            ImageTarget::Existing(id),
+            image,
+            picture,
+            colours,
+        ));
         true
     }
 
@@ -317,6 +338,9 @@ impl ChiploadApp {
             return false;
         };
         let draft = dialog.draft.clone();
+        // A new background picture is scaled next (background-pictures.md §2, decision 4).
+        let new_background =
+            matches!(dialog.target, ImageTarget::New { .. }) && draft.trace == ImageTrace::Untraced;
         let result = match &dialog.target {
             ImageTarget::New { file, bytes } => {
                 let mut new = NewImage::new(file, bytes, draft.width);
@@ -364,6 +388,12 @@ impl ChiploadApp {
                 self.focus = super::Focus::Image(report.id);
                 self.commit();
                 let mut lines = Report::of_messages(report.messages.clone());
+                if new_background {
+                    lines.push(Tone::Info, t!(self, "images-background-next"));
+                    self.set_report(lines);
+                    self.start_modify(super::modify::ModifyTool::Scale);
+                    return true;
+                }
                 lines.push(Tone::Info, t!(self, "images-traced-next"));
                 self.set_report(lines);
                 self.set_status(
@@ -487,6 +517,23 @@ impl ChiploadApp {
         })
     }
 
+    /// The background picture whose edge is at a screen point, within the pick tolerance:
+    /// how one is selected on the canvas, its inside staying free for drawing
+    /// (docs/specs/background-pictures.md §2, decision 5).
+    pub(super) fn background_edge_at(&self, pos: egui::Pos2) -> Option<u64> {
+        if !self.view.is_top() {
+            return None;
+        }
+        self.scene
+            .pictures
+            .iter()
+            .filter(|p| p.background)
+            .map(|p| (p.edge_distance(&self.view, pos), p.image))
+            .filter(|&(d, _)| d <= crate::view::PICK_TOLERANCE_PX)
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+            .map(|(_, id)| id)
+    }
+
     /// Keep the canvas's pictures in step with the project's images (View > Show images).
     pub(super) fn sync_pictures(&mut self, ctx: &egui::Context) {
         let images: Vec<Image> = self
@@ -496,7 +543,17 @@ impl ChiploadApp {
             .unwrap_or_default();
         let keys: Vec<PictureKey> = images
             .iter()
-            .map(|i| (i.id, i.sha256.clone(), i.x, i.y, i.width, i.rotation))
+            .map(|i| {
+                (
+                    i.id,
+                    i.sha256.clone(),
+                    i.x,
+                    i.y,
+                    i.width,
+                    i.rotation,
+                    i.trace,
+                )
+            })
             .collect();
         if keys != self.picture_textures.keys {
             let mut layers = Vec::new();
@@ -522,6 +579,8 @@ impl ChiploadApp {
                 });
                 let layer = crate::view::PictureLayer {
                     texture: texture.id(),
+                    image: image.id,
+                    background: image.trace == ImageTrace::Untraced,
                     corners,
                 };
                 layers.push((layer, texture));
@@ -613,11 +672,27 @@ fn picture_view(ui: &mut egui::Ui, dialog: &mut ImageDialog) {
         let uv = dialog.zoom.uv();
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 0.0, Color32::from_gray(128));
-        if let Some(texture) = &dialog.texture {
+        let background = dialog.draft.trace == ImageTrace::Untraced;
+        if background {
+            // Untraced: the picture as it is, in its colours.
+            if dialog.colour_texture.is_none()
+                && let Some(colours) = dialog.colours.clone()
+            {
+                dialog.colour_texture = Some(ui.ctx().load_texture(
+                    "image-colours",
+                    colours,
+                    TextureOptions::LINEAR,
+                ));
+            }
+            if let Some(texture) = &dialog.colour_texture {
+                painter.image(texture.id(), rect, uv, Color32::WHITE);
+            }
+        } else if let Some(texture) = &dialog.texture {
             painter.image(texture.id(), rect, uv, Color32::WHITE);
         }
         if let Some(Ok(preview)) = &dialog.preview
             && dialog.show_lines
+            && !background
         {
             // Lines are in mm from the picture's lower-left corner.
             let width = preview.trace.width;
@@ -641,8 +716,10 @@ fn picture_view(ui: &mut egui::Ui, dialog: &mut ImageDialog) {
                 painter.add(egui::Shape::line(points, stroke));
             }
         }
-        ui.checkbox(&mut dialog.show_lines, t!(ui, "images-show-lines"))
-            .on_hover_text(t!(ui, "images-show-lines-hover"));
+        if !background {
+            ui.checkbox(&mut dialog.show_lines, t!(ui, "images-show-lines"))
+                .on_hover_text(t!(ui, "images-show-lines-hover"));
+        }
         let note = if dialog.zoom.zoom > 1.0 {
             let zoom = format!("{:.0}%", dialog.zoom.zoom * 100.0);
             t!(ui, "images-zoom-note", zoom = zoom)
@@ -690,6 +767,25 @@ fn settings_form(ui: &mut egui::Ui, draft: &mut Image, picked: Option<u8>) {
     egui::Grid::new("image-settings")
         .num_columns(2)
         .show(ui, |ui| {
+            ui.label(t!(ui, "images-trace"))
+                .on_hover_text(t!(ui, "images-trace-hover"));
+            egui::ComboBox::from_id_salt("image-trace")
+                .selected_text(trace_name(ui, draft.trace))
+                .show_ui(ui, |ui| {
+                    for trace in [
+                        ImageTrace::Outline,
+                        ImageTrace::CentreLine,
+                        ImageTrace::Untraced,
+                    ] {
+                        let name = trace_name(ui, trace);
+                        ui.selectable_value(&mut draft.trace, trace, name);
+                    }
+                });
+            ui.end_row();
+            // A background is not traced: nothing to set (background-pictures.md §2).
+            if draft.trace == ImageTrace::Untraced {
+                return;
+            }
             ui.label(t!(ui, "images-threshold"))
                 .on_hover_text(t!(ui, "images-threshold-hover"));
             ui.horizontal(|ui| {
@@ -730,17 +826,6 @@ fn settings_form(ui: &mut egui::Ui, draft: &mut Image, picked: Option<u8>) {
                     .speed(0.005),
             );
             ui.end_row();
-            ui.label(t!(ui, "images-trace"))
-                .on_hover_text(t!(ui, "images-trace-hover"));
-            egui::ComboBox::from_id_salt("image-trace")
-                .selected_text(trace_name(ui, draft.trace))
-                .show_ui(ui, |ui| {
-                    for trace in [ImageTrace::Outline, ImageTrace::CentreLine] {
-                        let name = trace_name(ui, trace);
-                        ui.selectable_value(&mut draft.trace, trace, name);
-                    }
-                });
-            ui.end_row();
             ui.label(t!(ui, "images-arcs"))
                 .on_hover_text(t!(ui, "images-arcs-hover"));
             ui.checkbox(&mut draft.arcs, t!(ui, "images-arcs-check"));
@@ -764,6 +849,9 @@ fn summary(ui: &mut egui::Ui, dialog: &ImageDialog) {
         }
         Some(Err(err)) => {
             ui.colored_label(ui.visuals().error_fg_color, err);
+        }
+        Some(Ok(_)) if dialog.draft.trace == ImageTrace::Untraced => {
+            ui.label(t!(ui, "images-background-summary"));
         }
         Some(Ok(p)) => {
             let t = &p.trace;
