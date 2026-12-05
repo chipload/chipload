@@ -437,9 +437,29 @@ pub(crate) fn fits_size(
     size: (f64, f64),
     fonts: &dyn FontSource,
 ) -> Result<bool, PipelineError> {
-    let slack = chipload_core::tolerances::CHAIN_TOL_MM;
-    let (w, h) = framed_size(request, height, fonts)?;
-    Ok(w <= size.0 + slack && h <= size.1 + slack)
+    // Round words: their ring's frame is a circle, compared with the size.
+    if request.round {
+        let slack = chipload_core::tolerances::CHAIN_TOL_MM;
+        let (w, h) = framed_size(request, height, fonts)?;
+        return Ok(w <= size.0 + slack && h <= size.1 + slack);
+    }
+    // Straight words: their box inside the frame of that size itself. A frame drawn round
+    // the words has their proportions (an oval round a short word is nearly round), so
+    // comparing it with the size would leave a wide frame's room unused.
+    let mut new = NewText::new(&request.words, height);
+    new.font = &request.font;
+    new.anchor = TextAnchor::Center;
+    new.align = TextAlign::Center;
+    let (job, _) = add_text(&crate::empty_project(), new, fonts)?;
+    let ids: Vec<u64> = job.drawing.shapes.iter().map(|s| s.id).collect();
+    let ((x0, y0), (x1, y1)) = crate::shapes::drawn_box(&job, &ids)
+        .ok_or_else(|| refused(Message::new("pipeline-shapes-no-extent")))?;
+    let frame = request.frame(FrameSize::Fixed {
+        width: size.0,
+        height: size.1,
+        center: None,
+    });
+    crate::frames::fixed_frame_holds(&frame, size, (x1 - x0, y1 - y0), request.margin)
 }
 
 /// The outer size of the frame round `request`'s words at letters `height`, mm.

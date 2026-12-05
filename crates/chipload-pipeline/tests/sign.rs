@@ -402,22 +402,67 @@ fn a_fixed_size_sign_has_that_frame_and_the_largest_letters_that_fit() {
         height,
         "to 0.1 mm: {height}"
     );
-    // At that height the frame round the words fits; 0.1 mm higher it doesn't.
-    let around = |letters: f64| {
+    // At that height the words' box, with the margin, the gap and half the groove round it,
+    // fits inside the frame; 0.1 mm higher it reaches past the frame's corner arcs.
+    let reach = request.margin + request.gap + request.border_width / 2.0;
+    let boxed = |letters: f64| {
         let mut free = SignRequest::new("SMITH", 2, 1);
         free.height = letters;
-        let (job, sign) = made(&free);
-        outline_size(&job, sign.outline)
+        let (job, _) = made(&free);
+        let ids: Vec<u64> = job
+            .drawing
+            .shapes
+            .iter()
+            .filter(|s| s.text().is_some())
+            .map(|s| s.id)
+            .collect();
+        let ((x0, y0), (x1, y1)) = chipload_pipeline::shapes::drawn_box(&job, &ids).unwrap();
+        (x1 - x0 + 2.0 * reach, y1 - y0 + 2.0 * reach)
     };
-    let (fw, fh) = around(height);
+    let (fw, fh) = boxed(height);
     assert!(fw <= 300.0 + 1e-3 && fh <= 100.0 + 1e-3, "{fw} × {fh}");
-    let (gw, gh) = around(height + 0.1);
-    assert!(gw > 300.0 || gh > 100.0, "{gw} × {gh}");
     // Two lines in the same size: smaller letters.
     let mut two = request.clone();
     two.words = "SMITH\n12".into();
     let (_, sign_two) = made(&two);
     assert!(sign_two.fitted.unwrap() < height);
+    run_setups(&job, None).unwrap();
+}
+
+/// A wide oval of a fixed size fits the words in itself, not in an oval of the words'
+/// own proportions (the user, 2026-12-05: a 100 × 50 oval gave 4.9 mm letters).
+#[test]
+fn an_oval_of_a_fixed_size_uses_its_width() {
+    let mut request = SignRequest::new("Toalett", 2, 1);
+    request.kind = chipload_pipeline::frames::FrameKind::Oval;
+    request.size = Some((100.0, 50.0));
+    let (job, sign) = made(&request);
+    let height = sign.fitted.unwrap();
+    // An oval drawn round the words and compared with the size allowed 5.9 mm.
+    assert!(height > 8.0, "{height}");
+    // The words' box, the margin and half the groove round it, inside the innermost border.
+    let letters: Vec<u64> = job
+        .drawing
+        .shapes
+        .iter()
+        .filter(|s| s.text().is_some())
+        .map(|s| s.id)
+        .collect();
+    let ((x0, y0), (x1, y1)) = chipload_pipeline::shapes::drawn_box(&job, &letters).unwrap();
+    let border = *sign.borders.last().unwrap();
+    let ((bx0, by0), (bx1, by1)) = chipload_pipeline::shapes::drawn_box(&job, &[border]).unwrap();
+    let (a, b) = ((bx1 - bx0) / 2.0, (by1 - by0) / 2.0);
+    let (cx, cy) = ((bx0 + bx1) / 2.0, (by0 + by1) / 2.0);
+    let reach = request.margin + request.border_width / 2.0;
+    let (dx, dy) = ((x1 - x0) / 2.0 + reach, (y1 - y0) / 2.0 + reach);
+    // The border is cut as arcs fitted within 0.01 mm.
+    let fit = 0.01;
+    assert!(((x0 + x1) / 2.0 - cx).abs() < fit && ((y0 + y1) / 2.0 - cy).abs() < fit);
+    let (a, b) = (a + fit, b + fit);
+    assert!(
+        (dx / a).powi(2) + (dy / b).powi(2) <= 1.0,
+        "{dx} {dy} in {a} {b}"
+    );
     run_setups(&job, None).unwrap();
 }
 

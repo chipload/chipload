@@ -236,6 +236,27 @@ pub fn place_frame(job: &Job, frame: &NewFrame) -> Result<FramePlace, PipelineEr
     Ok(place)
 }
 
+/// Whether a box `inner` (its size, mm), centred in `frame` drawn `width` × `height`, lies
+/// at least `margin` inside its innermost border's groove (or its outline, without
+/// borders): what a sign of a fixed size needs of its words (sign-size-and-start.md §1).
+pub(crate) fn fixed_frame_holds(
+    frame: &NewFrame,
+    (width, height): (f64, f64),
+    inner: (f64, f64),
+    margin: f64,
+) -> Result<bool, PipelineError> {
+    let borders = BorderLines::of_new(frame);
+    if let Some(problem) = borders.problem(frame.kind) {
+        return Err(refused(problem));
+    }
+    let r = frame
+        .r
+        .unwrap_or_else(|| frame.kind.default_r(width, height));
+    let chain = frames::outline(frame.kind, (0.0, 0.0), width, height, r).map_err(why)?;
+    let inner = (inner.0 + 2.0 * margin, inner.1 + 2.0 * margin);
+    Ok(frames::holds(&chain, inner, borders.inset()))
+}
+
 /// A `kind` frame round shapes `ids`, `margin` from their box to a line `inset` inside the
 /// outline, centred on them; `r` None: the default for that size.
 fn place_round(

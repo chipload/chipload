@@ -104,6 +104,12 @@ languages).
   that size round them, the shapes as they are. In *New sign…*: *Size: Fit the words /
   Fixed*, *Outer size* (W, H) or *Diameter* for round words, and *Letters* showing the
   height found by the preview.
+- **Fixed, fitted in the frame itself** (fixed 2026-12-05, after the user's 100 × 50 oval
+  got 4.9 mm letters): each try puts the words' box, with the margin, inside the frame of
+  the given size (`frames::fixed_frame_holds`), instead of drawing a frame round the words
+  and comparing it with the size. A frame round the words has their proportions (an oval
+  round a short word is nearly round, an arch's top rises with its width), so a wide oval
+  or arch was left mostly empty. Round words still compare their circle with the size.
 - **Start page:** *New sign…* below *New project* (`ChiploadApp::new_sign_project`): the
   project starts from the choices last made in the New project dialog
   (`remembered_start`, as a picture dropped on an empty window does), else the library's
