@@ -40,7 +40,10 @@ the empty project stays. (Design: `docs/specs/sign-maker.md`, `sign-size-and-sta
   plaque of 200 mm. *Fixed* asks for the **Outer size** (for round words on the round
   frame, a **Diameter**) instead of the height: that is the outline that is cut out, and
   the letters get the largest height that fits inside the borders, gap and margin, to
-  0.1 mm, shown as **Letters** while you type. The frame keeps that size afterwards:
+  0.1 mm, shown in **Letters** while you type. That height is a suggestion: type another
+  in **Letters** and the sign keeps it, with the fit shown beside it ("fits: 8.6 mm") and
+  **Fit** to go back to it. Letters taller than fit are allowed, with a warning that the
+  words reach past the border. The frame keeps that size afterwards:
   changing the words later doesn't grow it or refit the letters, so change the text's
   height yourself if they no longer fit. Round shapes already drawn, the frame is that
   size round them.
@@ -86,7 +89,8 @@ and the dialog says *Making the sign…* until they are in the project.
 
 - **Every sign the same:** the font, frame, borders, style, edge and tools are the ones
   set. With *Size: Fixed* every sign is that size and **every sign gets the same letter
-  height**, the largest that fits the longest line of the list, so the signs match. With
+  height**, the largest that fits the longest line of the list (or the one you type in
+  *Letters*), so the signs match. With
   *Fit the words*, each frame follows its own words.
 - **One part, cut at once:** the signs go in one part named after the first and the count
   ("ANNA BERG +19"). Its operations cut every sign together: all the letters, then all

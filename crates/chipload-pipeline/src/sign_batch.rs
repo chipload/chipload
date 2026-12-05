@@ -49,7 +49,8 @@ pub struct BatchMade {
     pub frames: Vec<Vec<u64>>,
     /// The operations made, by index, in cutting order.
     pub operations: Vec<usize>,
-    /// The one letters' height every sign got, for a fixed size, mm.
+    /// The one letters' height every sign got, for a fixed size, mm; with `keep_height` the
+    /// most that fits every sign (None when one doesn't fit at all).
     pub fitted: Option<f64>,
     /// The layers the operations select: letters, borders, outline.
     pub layers: [String; 3],
@@ -151,18 +152,34 @@ pub fn draw_sign_batch(
             let mut order: Vec<&String> = words.iter().collect();
             order.sort_by_key(|w| std::cmp::Reverse(w.lines().map(str::len).max()));
             let mut least = f64::INFINITY;
+            let mut found = Ok(());
             for w in order {
                 let request = each(w);
                 if least.is_finite() && fits_size(&request, least, size, fonts).unwrap_or(false) {
                     continue;
                 }
-                least = least.min(fitted_height(&request, size, fonts)?);
+                match fitted_height(&request, size, fonts) {
+                    Ok(h) => least = least.min(h),
+                    Err(err) => {
+                        found = Err(err);
+                        break;
+                    }
+                }
             }
-            Some(least)
+            // The height given (sign-size-and-start.md §8): a sign that doesn't fit at all
+            // is then the caller's choice.
+            match (found, base.keep_height) {
+                (Ok(()), _) => Some(least),
+                (Err(_), true) => None,
+                (Err(err), false) => return Err(err),
+            }
         }
         None => None,
     };
-    let height = fitted.unwrap_or(base.height);
+    let height = match base.keep_height {
+        true => base.height,
+        false => fitted.unwrap_or(base.height),
+    };
     let sized = |w: &String| SignRequest { height, ..each(w) };
     // Each sign's outer size, for the grid.
     let sizes: Vec<(f64, f64)> = match base.size {

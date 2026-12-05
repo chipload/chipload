@@ -557,3 +557,33 @@ fn a_single_line_sign_engraves_its_words_with_a_follow_path() {
     flat.engrave_depth = 0.0;
     assert!(add_sign(&project(), &flat, &BuiltinOnly, None, Language::En).is_err());
 }
+
+/// sign-size-and-start.md §8: a fixed size with the letters' height given, the fit found
+/// beside it; taller than fits is allowed.
+#[test]
+fn a_fixed_size_sign_can_keep_the_height_given() {
+    let mut request = SignRequest::new("SMITH", 2, 1);
+    request.size = Some((300.0, 100.0));
+    let (_, fitted) = made(&request);
+    let fits = fitted.fitted.unwrap();
+    for height in [fits / 2.0, fits + 10.0] {
+        let mut given = request.clone();
+        given.height = height;
+        given.keep_height = true;
+        let (job, sign) = made(&given);
+        assert_eq!(job.drawing.texts[0].height, height);
+        assert_eq!(sign.fitted, Some(fits));
+        let (w, h) = outline_size(&job, sign.outline);
+        assert!((w - 300.0).abs() < 1e-6 && (h - 100.0).abs() < 1e-6);
+    }
+    // Words that fit at no height: still made, at the height given.
+    let mut long = request.clone();
+    long.words = "A VERY LONG NAME INDEED FOR THIS LITTLE SIGN".into();
+    long.size = Some((60.0, 40.0));
+    assert!(add_sign(&project(), &long, &BuiltinOnly, None, Language::En).is_err());
+    long.keep_height = true;
+    long.height = 5.0;
+    let (job, sign) = made(&long);
+    assert_eq!(sign.fitted, None);
+    assert_eq!(job.drawing.texts[0].height, 5.0);
+}

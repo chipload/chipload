@@ -238,6 +238,72 @@ fn a_sign_of_a_fixed_size_shows_its_letters_height_and_is_that_size() {
 }
 
 #[test]
+fn a_fixed_size_signs_letters_can_be_given_and_fitted_again() {
+    // docs/specs/sign-size-and-start.md §8.
+    let mut harness = window();
+    harness.state_mut().start_sign();
+    harness.run_steps(2);
+    let Some(Prompt::Sign(mut settings)) = harness.state().dialogs.prompt.clone() else {
+        panic!("the dialog");
+    };
+    settings.words = "SMITH".into();
+    settings.fixed = true;
+    settings.size = (300.0, 100.0);
+    settings.own_letters = true;
+    settings.height = 95.0;
+    harness.state_mut().dialogs.prompt = Some(Prompt::Sign(settings));
+    // The preview is drawn on a thread: its fit comes a moment later.
+    let warning = "Taller than fit: the words reach past the border";
+    for _ in 0..200 {
+        harness.run_steps(1);
+        if harness.query_all_by_label(warning).count() > 0 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(harness.get_all_by_label(warning).count() > 0, "the warning");
+    assert!(harness.get_all_by_label("Fit").count() > 0);
+    click(&mut harness, "Make sign");
+    let job = &harness.state().edit.as_ref().unwrap().job;
+    assert_eq!(job.drawing.texts[0].height, 95.0, "the height given");
+    // Fit goes back to the most that fit.
+    harness.state_mut().start_sign();
+    harness.run_steps(2);
+    let Some(Prompt::Sign(mut settings)) = harness.state().dialogs.prompt.clone() else {
+        panic!("the dialog");
+    };
+    // The sign just made is selected: new words, not round it.
+    settings.around.clear();
+    settings.words = "SMITH".into();
+    settings.fixed = true;
+    settings.own_letters = true;
+    harness.state_mut().dialogs.prompt = Some(Prompt::Sign(settings));
+    harness.run_steps(3);
+    // The dialog's Fit, on the Letters row (the view has a Fit of its own).
+    let row = harness.get_by_label("Letters").rect().center().y;
+    let fit = harness
+        .get_all_by_label("Fit")
+        .map(|n| n.rect().center())
+        .find(|p| (p.y - row).abs() < 8.0)
+        .expect("Fit on the Letters row");
+    harness.hover_at(fit);
+    harness.run_steps(1);
+    for pressed in [true, false] {
+        harness.event(egui::Event::PointerButton {
+            pos: fit,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        });
+        harness.run_steps(1);
+    }
+    let Some(Prompt::Sign(settings)) = harness.state().dialogs.prompt.clone() else {
+        panic!("the dialog");
+    };
+    assert!(!settings.own_letters);
+}
+
+#[test]
 fn new_sign_on_the_start_page_makes_a_project_and_opens_the_dialog() {
     // docs/specs/sign-size-and-start.md §2.
     let mut harness = Harness::builder()

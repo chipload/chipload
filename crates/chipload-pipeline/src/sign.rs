@@ -103,10 +103,13 @@ pub struct SignRequest {
     /// (docs/specs/text-on-arc.md §6).
     pub round: bool,
     /// The frame's outer size, width and height (mm), instead of following the words: the
-    /// letters are then as high as fit, and `height` is ignored
+    /// letters are then as high as fit, and `height` is ignored unless `keep_height`
     /// (docs/specs/sign-size-and-start.md §1). Round shapes, the frame is that size round
     /// them.
     pub size: Option<(f64, f64)>,
+    /// With `size`: the letters `height` high as given, not the most that fit (which is
+    /// still found, [`SignMade::fitted`], to compare; sign-size-and-start.md §8).
+    pub keep_height: bool,
     /// With a single-line font, how deep the follow path engraves the words, mm
     /// (docs/specs/single-line-text.md §2).
     pub engrave_depth: f64,
@@ -140,6 +143,7 @@ impl SignRequest {
             }),
             round: false,
             size: None,
+            keep_height: false,
             engrave_depth: DEFAULT_ENGRAVE_DEPTH_MM,
         }
     }
@@ -534,7 +538,8 @@ pub struct SignMade {
     pub operations: Vec<usize>,
     /// The inlay's plug setup.
     pub plug_setup: Option<u64>,
-    /// The letters' height found for a sign of a fixed size, mm.
+    /// The letters' height found for a sign of a fixed size, mm: the one they got, or with
+    /// `keep_height` the most that fits (None when nothing fits).
     pub fitted: Option<f64>,
 }
 
@@ -642,7 +647,13 @@ pub fn add_sign(
         return Err(refused(Message::new("pipeline-sign-round-oval")));
     }
     // A fixed size: the letters as high as fit (docs/specs/sign-size-and-start.md §1).
+    // Or the height given, the fit found to compare (§8): words too long to fit at all are
+    // then the caller's choice.
     let fitted = match request.size {
+        Some(size) if request.around.is_empty() && request.keep_height => {
+            check_size(request, size)?;
+            fitted_height(request, size, fonts).ok()
+        }
         Some(size) if request.around.is_empty() => Some(fitted_height(request, size, fonts)?),
         Some(size) => {
             check_size(request, size)?;
@@ -651,7 +662,7 @@ pub fn add_sign(
         None => None,
     };
     let sized;
-    let request = match fitted {
+    let request = match fitted.filter(|_| !request.keep_height) {
         Some(height) => {
             sized = SignRequest {
                 height,

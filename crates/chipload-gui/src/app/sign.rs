@@ -28,6 +28,9 @@ pub(super) struct SignSettings {
     /// is its width), the letters as high as fit (docs/specs/sign-size-and-start.md §1).
     pub fixed: bool,
     pub size: (f64, f64),
+    /// With a fixed size: the letters `height` high as typed, not the most that fit
+    /// (sign-size-and-start.md §8).
+    pub own_letters: bool,
     pub kind: FrameKind,
     pub corner_set: bool,
     pub corner: f64,
@@ -85,6 +88,7 @@ impl SignSettings {
             height: 30.0,
             fixed: false,
             size: (300.0, 100.0),
+            own_letters: false,
             kind: FrameKind::Rounded,
             corner_set: false,
             corner: 8.0,
@@ -143,6 +147,7 @@ impl SignSettings {
             false => self.size,
         };
         request.size = self.fixed.then_some(size);
+        request.keep_height = self.fixed && self.own_letters;
         request.border_width = self.border_width;
         request.style = self.style;
         request.relief = self.relief;
@@ -712,13 +717,47 @@ fn word_fields(
                 });
             }
             ui.end_row();
-            ui.label(t!(ui, "sign-letters"));
-            match fitted {
-                Some(h) => ui.weak(crate::units::text(ui.ctx(), h)),
-                None => ui.weak("–"),
-            };
-            ui.end_row();
+            letters_row(ui, s, fitted);
         });
+}
+
+/// A fixed size's letters (sign-size-and-start.md §8): the most that fit, shown in a field
+/// that takes a height of one's own; then the fit beside it, *Fit* to go back to it, and a
+/// warning when the letters are taller than fit.
+fn letters_row(ui: &mut egui::Ui, s: &mut SignSettings, fitted: Option<f64>) {
+    ui.label(t!(ui, "sign-letters"))
+        .on_hover_text(t!(ui, "sign-letters-hover"));
+    ui.horizontal(|ui| {
+        if s.own_letters {
+            ui.add(crate::units::length(&mut s.height).range(1.0..=1000.0));
+            if let Some(f) = fitted {
+                let fits = crate::units::text(ui.ctx(), f);
+                ui.weak(t!(ui, "sign-letters-fits", height = fits.as_str()));
+            }
+            if ui
+                .small_button(t!(ui, "sign-letters-fit"))
+                .on_hover_text(t!(ui, "sign-letters-fit-hover"))
+                .clicked()
+            {
+                s.own_letters = false;
+            }
+        } else {
+            let mut height = fitted.unwrap_or(s.height);
+            let field = ui.add(crate::units::length(&mut height).range(1.0..=1000.0));
+            if field.changed() {
+                s.height = height;
+                s.own_letters = true;
+            }
+            ui.weak(t!(ui, "sign-letters-most"));
+        }
+    });
+    ui.end_row();
+    let tall = fitted.is_some_and(|f| s.height > f + chipload_core::tolerances::CHAIN_TOL_MM);
+    if s.own_letters && tall {
+        ui.label("");
+        ui.colored_label(ui.visuals().warn_fg_color, t!(ui, "sign-letters-too-tall"));
+        ui.end_row();
+    }
 }
 
 /// The frame, the style, the edge, the tools and the board.

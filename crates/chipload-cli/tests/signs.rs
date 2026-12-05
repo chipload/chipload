@@ -65,7 +65,7 @@ fn a_sign_of_a_fixed_size_fits_its_letters() {
             .contains("the most that fit 300 × 100 mm"),
         "{made}"
     );
-    // Round words need a round size; --size and --height don't go together.
+    // Round words need a round size.
     let mut round = vec![
         "sign",
         "add",
@@ -79,6 +79,7 @@ fn a_sign_of_a_fixed_size_fits_its_letters() {
     ];
     round.extend(tools);
     assert_eq!(run(&dir, &round).status.code(), Some(1));
+    // --height with --size (sign-size-and-start.md §8): those letters, the fit beside them.
     let mut both = vec![
         "sign",
         "add",
@@ -90,7 +91,20 @@ fn a_sign_of_a_fixed_size_fits_its_letters() {
         "20",
     ];
     both.extend(tools);
-    assert_eq!(run(&dir, &both).status.code(), Some(2));
+    let made = ok(&dir, &both);
+    assert_eq!(made["height"].as_f64(), Some(20.0), "{made}");
+    let fits = made["fits"].as_f64().unwrap();
+    assert!(fits > 20.0, "{made}");
+    assert!(made["notes"].to_string().contains("as given"), "{made}");
+    // Taller than fits: allowed, and said.
+    let mut tall = both.clone();
+    tall[7] = "90";
+    let made = ok(&dir, &tall);
+    assert_eq!(made["height"].as_f64(), Some(90.0), "{made}");
+    assert!(
+        made["notes"].to_string().contains("past the border"),
+        "{made}"
+    );
 }
 
 #[test]

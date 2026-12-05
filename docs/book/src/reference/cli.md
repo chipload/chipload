@@ -1727,8 +1727,8 @@ chipload sign add <PROJECT> <WORDS> [OPTIONS]
 | `--around-text <AROUND_TEXT>` | Round these texts' letters. Repeatable. |
 | `--around-image <AROUND_IMAGE>` | Round these traced pictures (ids as `image list` shows them): carved as the picture, the frame following it when it is traced again. Repeatable. |
 | `--font <FONT>` | The font (`chipload text fonts`) |
-| `--height <HEIGHT>` | The capital height, mm. Default: `30`. |
-| `--size <SIZE>` | The sign's outer size "W×H", such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, instead of --height (docs/specs/sign-size-and-start.md §1) |
+| `--height <HEIGHT>` | The capital height, mm (default 30). With --size: the letters this high instead of the most that fit, which is still printed to compare. |
+| `--size <SIZE>` | The sign's outer size "W×H", such as 300x100 (any length unit; plain numbers are mm): the frame is that size and the letters as high as fit, or --height (docs/specs/sign-size-and-start.md §1, §8) |
 | `--engrave-depth <ENGRAVE_DEPTH>` | With a single-line font (`text fonts`): how deep the follow path engraves the words, mm (default 1) |
 | `--frame <FRAME>` | The frame (`frame kinds`) One of: `rectangle`, `rounded`, `notched`, `chamfered`, `stepped`, `oval`, `arched`, `double-arch`, `gable`, `shield`, `plaque`, `banner`, `octagon`. Default: `rounded`. |
 | `--corners <CORNERS>` | A rectangular frame's corners: sharp, round, notch, chamfer or step. One of: `sharp`, `round`, `notch`, `chamfer`, `step`. |

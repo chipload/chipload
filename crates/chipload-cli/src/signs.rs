@@ -58,12 +58,13 @@ pub struct AddSign {
     /// The font (`chipload text fonts`).
     #[arg(long)]
     font: Option<String>,
-    /// The capital height, mm.
-    #[arg(value_parser = crate::lengths::length, long, default_value = "30", conflicts_with = "size")]
-    height: f64,
+    /// The capital height, mm (default 30). With --size: the letters this high instead of
+    /// the most that fit, which is still printed to compare.
+    #[arg(value_parser = crate::lengths::length, long)]
+    height: Option<f64>,
     /// The sign's outer size "W×H", such as 300x100 (any length unit; plain numbers are
-    /// mm): the frame is that size and the letters as high as fit, instead of --height
-    /// (docs/specs/sign-size-and-start.md §1).
+    /// mm): the frame is that size and the letters as high as fit, or --height
+    /// (docs/specs/sign-size-and-start.md §1, §8).
     #[arg(long, value_parser = crate::commands::board_size)]
     size: Option<(f64, f64)>,
     /// With a single-line font (`text fonts`): how deep the follow path engraves the words,
@@ -228,8 +229,11 @@ fn add_one(out: &mut Out, add: AddSign) -> ExitCode {
     if let Some(font) = add.font.clone() {
         request.font = font;
     }
-    request.height = add.height;
+    if let Some(height) = add.height {
+        request.height = height;
+    }
     request.size = add.size;
+    request.keep_height = add.size.is_some() && add.height.is_some();
     if let Some(depth) = add.engrave_depth {
         request.engrave_depth = depth;
     }
@@ -292,14 +296,16 @@ fn add_one(out: &mut Out, add: AddSign) -> ExitCode {
             "The inlay's plug is in setup {setup}, a board of its own."
         ));
     }
-    if let (Some(height), Some((w, h))) = (made.fitted, request.size) {
-        let mm = chipload_pipeline::placement::factor_text;
-        out.line(format!(
+    let mm = chipload_pipeline::placement::factor_text;
+    match (made.fitted, request.size, request.keep_height) {
+        (Some(height), Some((w, h)), false) => out.line(format!(
             "The letters are {} mm high, the most that fit {} × {} mm.",
             mm(height),
             mm(w),
             mm(h)
-        ));
+        )),
+        (fits, Some((w, h)), true) => out.line(given_height(request.height, fits, (w, h))),
+        _ => {}
     }
     out.wrote(target, "");
     out.set("part", json!(made.part));
@@ -312,7 +318,8 @@ fn add_one(out: &mut Out, add: AddSign) -> ExitCode {
         json!(made.operations.iter().map(|i| i + 1).collect::<Vec<_>>()),
     );
     out.set("plug_setup", json!(made.plug_setup));
-    out.set("height", json!(made.fitted));
+    out.set("height", json!(letters_height(&request, made.fitted)));
+    out.set("fits", json!(made.fitted));
     ExitCode::SUCCESS
 }
 
@@ -361,11 +368,14 @@ fn add_list(
             job.operations[i].name()
         ));
     }
-    if let Some(height) = made.fitted {
-        out.line(format!(
+    let keep = batch.sign.keep_height;
+    match (made.fitted, batch.sign.size) {
+        (Some(height), Some(_)) if !keep => out.line(format!(
             "The letters are {} mm high on every sign, the most that fit the longest.",
             chipload_pipeline::placement::factor_text(height)
-        ));
+        )),
+        (fits, Some(size)) if keep => out.line(given_height(batch.sign.height, fits, size)),
+        _ => {}
     }
     out.wrote(target, "");
     out.set("part", json!(made.part));
@@ -375,6 +385,39 @@ fn add_list(
         "operations",
         json!(made.operations.iter().map(|i| i + 1).collect::<Vec<_>>()),
     );
-    out.set("height", json!(made.fitted));
+    out.set("height", json!(letters_height(&batch.sign, made.fitted)));
+    out.set("fits", json!(made.fitted));
     ExitCode::SUCCESS
+}
+
+/// The letters' height a sign of a fixed size got: the one given, or the most that fit.
+fn letters_height(request: &SignRequest, fitted: Option<f64>) -> Option<f64> {
+    match request.keep_height {
+        true => Some(request.height),
+        false => fitted,
+    }
+}
+
+/// The line for letters of a height given with --size: what fits beside it, and whether
+/// they reach past the border (sign-size-and-start.md §8).
+fn given_height(height: f64, fits: Option<f64>, (w, h): (f64, f64)) -> String {
+    let mm = chipload_pipeline::placement::factor_text;
+    let size = format!("{} × {} mm", mm(w), mm(h));
+    match fits {
+        Some(f) if height > f + chipload_core::tolerances::CHAIN_TOL_MM => format!(
+            "The letters are {} mm high as given, more than the {} mm that fit {size}: \
+             they reach past the border.",
+            mm(height),
+            mm(f)
+        ),
+        Some(f) => format!(
+            "The letters are {} mm high as given; {} mm would fit {size}.",
+            mm(height),
+            mm(f)
+        ),
+        None => format!(
+            "The letters are {} mm high as given; they don't fit {size} at any height.",
+            mm(height)
+        ),
+    }
 }

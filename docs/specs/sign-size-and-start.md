@@ -1,6 +1,6 @@
 # Spec: a sign of a fixed size, and New sign… on the start page
 
-Status: **approved 2026-11-22** (the user: "go ahead"; §6 as recommended; see *As
+Status: **approved 2026-11-22** (the user: "go ahead"; §6 as recommended; §8 added and built 2026-12-05; see *As
 built*, §7). Two leftovers of the sign wizard (TODO, *Next* 8,
 signs), done before 0.40.0 at the user's request.
 
@@ -115,3 +115,13 @@ languages).
   (`remembered_start`, as a picture dropped on an empty window does), else the library's
   defaults, then *New sign…* opens on it. The French texts call the sign *enseigne*, as
   the dialog does ("panneau" is the stock board there).
+
+## 8. A height of one's own (the user, 2026-12-05: "go ahead as recommended")
+
+The height found is a suggestion: with *Fixed*, *Letters* is a field showing it. Typing a
+height keeps that one (`SignRequest::keep_height`), the fit shown beside it ("fits: 8.6
+mm") with **Fit** to go back to it. Taller than fit is allowed, with a warning that the
+words reach past the border; words that fit at no height are then made too. On the
+command line `--size` and `--height` go together, the height winning, and the fit is
+printed beside it (`height` and `fits` in `--json`). A list's signs all get the height
+typed. The frame stays the size given either way.
