@@ -65,6 +65,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      post's 0.01 by default (`path_blend` in the post's settings), rounded down in inch G-code;
    - ~~the menu bar follows the pointer once a menu is open~~;
    - ~~a project tool's number can be changed~~ (its operations follow), `tool renumber`;
+   - ~~the Browser lists library tools by number, each with it~~ (instead of a list
+     view: the Browser and Properties are that list and side panel);
    - the tool library as a list with a side panel: parked; Tom: "leave the tool library as
      it is for now", he'll say when many tools make it a problem.
 0. **From the capability review** (2026-11-22, the user: "Do 1, 2 and 4"), specs approved:

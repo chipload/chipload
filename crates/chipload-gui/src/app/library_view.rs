@@ -189,7 +189,10 @@ impl ChiploadApp {
     }
 
     fn library_tool_rows(&mut self, ui: &mut egui::Ui, act: &mut Option<Act>) {
-        let tools = self.user.library.tools.tools.clone();
+        // By number, so tools numbered by kind (drills 1xxx, end mills 2xxx…) stand together
+        // (issue #17); the file keeps its own order.
+        let mut tools = self.user.library.tools.tools.clone();
+        tools.sort_by(|a, b| a.id.cmp(&b.id).then_with(|| a.name.cmp(&b.name)));
         if !self.library_folder(ui, LibraryKind::Tools, tools.len(), act) {
             return;
         }
@@ -198,7 +201,8 @@ impl ChiploadApp {
         for tool in &tools {
             let is_default = default.as_deref().is_some_and(|d| same_name(d, &tool.name));
             let draft = self.user.library_state.tool_drafts.contains_key(&tool.uid);
-            let row = Row::new(Id::new(("browser-library-tool", &tool.uid)), 2, &tool.name)
+            let label = format!("T{} {}", tool.id, tool.name);
+            let row = Row::new(Id::new(("browser-library-tool", &tool.uid)), 2, &label)
                 .icon(tool_icon(tool.kind))
                 .trailing(leaf_note(
                     ui,

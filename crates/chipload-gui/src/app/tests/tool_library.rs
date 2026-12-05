@@ -752,6 +752,38 @@ mod library {
         assert!(harness.state().edit.as_ref().unwrap().job.tool(9).is_none());
     }
 
+    /// The Browser lists library tools by number, each with it (issue #17): tools numbered
+    /// by kind stand together, whatever their names.
+    #[test]
+    fn library_tools_are_listed_by_number() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        let mut harness = Harness::builder()
+            .with_size(egui::vec2(1400.0, 900.0))
+            .build_eframe(move |_| {
+                let (mut app, _) = app_with_library("by-number");
+                let drill = LibraryTool {
+                    name: "zz 5 mm drill".into(),
+                    uid: uid_for_name("zz 5 mm drill"),
+                    id: 1,
+                    kind: ToolType::Drill,
+                    ..upcut()
+                };
+                app.user.library.tools.tools.push(drill);
+                app
+            });
+        harness.run_steps(4);
+        // The Browser's Library folder, below the menu bar's Library.
+        harness
+            .get_all_by_label("Library")
+            .max_by(|a, b| a.rect().top().total_cmp(&b.rect().top()))
+            .unwrap()
+            .click();
+        harness.run_steps(3);
+        let top = |label: &str| harness.get_by_label(label).rect().top();
+        assert!(top("T1 zz 5 mm drill") < top("T2 3 mm upcut"));
+    }
+
     #[test]
     fn the_delete_key_in_the_window_removes_a_library_tool() {
         use egui_kittest::Harness;
