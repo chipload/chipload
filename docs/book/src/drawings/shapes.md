@@ -394,6 +394,9 @@ selection's own handles hide while it shows. **Q** again or **Esc** hides it.
   selection's own points count too), or drag an arrow to turn its axes, which lie along a
   line under the cursor. Tap Space again to lock it: the next drag is measured from
   there. Holding Space while dragging still moves the view.
+  - *To turn shapes about one of their corners:* select them, press **Q**, tap **Space**,
+    drag the centre onto the corner, tap **Space** again, then drag the ring (or
+    double-click it and type the angle).
 - **Right-drag** an arrow, the ring or the centre, and choose when you let go:
   *Move here* (or *Turn here*), *Copy here* (the copy is then selected, so you can place
   the next one), **Linear array…** (from an arrow or the centre: count and step, the step
