@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Setup sheet - Chipload 0.40.0 user guide</title>
+        <title>Setup sheet - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -179,7 +179,10 @@
                     <main>
                         <h1 id="setup-sheet"><a class="header" href="#setup-sheet">Setup sheet</a></h1>
 <p>With the G-code, Chipload writes a <strong>setup sheet</strong> for the operator: an HTML page next to
-it, <code>part-sheet.html</code>. Open it in a browser, or print it. It holds:</p>
+it with the program’s name, <code>part.html</code> beside <code>part.nc</code>. With a file per tool, each file
+gets its copy (<code>part-1-T1.html</code>, <code>part-2-T2.html</code>, the same sheet), so LinuxCNC’s <em>Setup</em>
+tab (QtDragon and others) shows it beside whichever program is loaded. Open it in a
+browser, or print it. It holds:</p>
 <ul>
 <li><strong>Time:</strong> the estimated cycle time.</li>
 <li><strong>Stock and zero:</strong> the stock’s size and thickness, where X0 Y0 and Z0 are, and the

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chipload 0.40.0 user guide</title>
+        <title>Chipload 0.41.0 user guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -470,7 +470,7 @@ back to editing.</p>
 without asking, as Ctrl+S saves, so a changed depth is one key away from the machine.
 The project remembers its file for next time. <em>File &gt; Export G-code as…</em>
 (Ctrl+Shift+E) always asks.</li>
-<li>Next to the G-code comes a setup sheet (<code>plate-sheet.html</code>) for the operator: stock,
+<li>Next to the G-code comes a setup sheet (<code>plate.html</code>) for the operator: stock,
 zero, tools in order, operations and times.</li>
 </ul>
 </li>
@@ -487,7 +487,7 @@ for at in -65,-35 65,-35 65,35 -65,35; do
 done
 chipload op add plate.chipload profile --shapes 1 2 3 4 5 --through
 chipload plan plate.chipload                       # warnings, cycle time, chip load
-chipload run plate.chipload -o plate.nc            # checked G-code and plate-sheet.html
+chipload run plate.chipload -o plate.nc            # checked G-code and plate.html
 </code></pre>
 <ul>
 <li><code>new</code> takes the rest from your library’s defaults, as the dialog does; <code>--fit 10</code> in
@@ -547,7 +547,8 @@ place.</li>
 <p>At the top, a slim <strong>top bar</strong>:</p>
 <ul>
 <li><strong>Left:</strong> Open, Save, Undo and Redo, then the <strong>menus</strong>: <em>File</em>, <em>Edit</em>, <em>View</em>, <em>Draw</em>,
-<em>Modify</em>, <em>Operation</em>, <em>Wizards</em>, <em>Library</em> and <em>Help</em>.</li>
+<em>Modify</em>, <em>Operation</em>, <em>Wizards</em>, <em>Library</em> and <em>Help</em>. A click opens a menu; while one
+is open, moving the pointer over another title opens that one.</li>
 <li><strong>Middle:</strong> the project’s name on a tab. A dot on it means unsaved changes.
 Closing, opening or starting a project with unsaved changes asks first, in the middle of
 the window: <strong>Save</strong> (then go on), <strong>Don’t save</strong> or <strong>Cancel</strong>.</li>
@@ -1053,7 +1054,7 @@ around its own.</p>
 <h2 id="running"><a class="header" href="#running">Running</a></h2>
 <p>With one setup the files are named as always (<code>part.nc</code>, <code>part-1-T1.nc</code>, …). With more, each
 file names its setup first: <code>part-S1.nc</code>, <code>part-S2-1-T1.nc</code>, and each setup’s sheet beside
-them (<code>part-S2-sheet.html</code>). <code>run</code> writes every setup that is on; <code>--setup N</code> only one.
+them, named as they are (<code>part-S2.html</code>). <code>run</code> writes every setup that is on; <code>--setup N</code> only one.
 <code>plan</code>, <code>sheet</code> and <code>simulate</code> work on the active setup, or the one <code>--setup N</code> names.</p>
 <h2 id="in-the-window"><a class="header" href="#in-the-window">In the window</a></h2>
 <p>The Browser shows <strong>Parts</strong>, each part with its operations, and <strong>Setups</strong>, each with its
@@ -1415,7 +1416,7 @@ canvas show the direction.</p>
 <h1 id="tools-and-tool-changes"><a class="header" href="#tools-and-tool-changes">Tools and tool changes</a></h1>
 <h2 id="the-projects-tools"><a class="header" href="#the-projects-tools">The project’s tools</a></h2>
 <p><strong>Tools</strong> in the <a href="#the-browser">Browser</a> lists the tools the project cuts with;
-click it to see them all in Properties, or click one tool. Each has an id (T1, T2, …),
+click it to see them all in Properties, or click one tool. Each has a <strong>Number</strong> (T1, T2, …),
 which is the tool number in the G-code, and:</p>
 <div class="table-wrapper">
 <table>
@@ -1432,6 +1433,9 @@ which is the tool number in the G-code, and:</p>
 </tbody>
 </table>
 </div>
+<p><strong>To match your tool table</strong>, change a tool’s <strong>Number</strong> in its properties: the operations
+that cut with it follow, and so do a rest pocket’s larger tool and the passes that name it.
+A number another tool has is marked and not taken. Command line: <code>chipload tool renumber part.chipload 1 7</code> (tool 1 becomes tool 7).</p>
 <p>Each operation names its tool: pick it in the operation’s form, or on the command line
 <code>chipload op tool part.chipload --op 2 --tool 3</code> (the tool must be in the project). Changing
 the tool keeps the feeds, unless the operation has a <a href="#materials">material</a>
@@ -5263,6 +5267,8 @@ the same on another computer, or after you change the library.</p>
 <h2 id="in-the-app-2"><a class="header" href="#in-the-app-2">In the app</a></h2>
 <p>Your tools are under <strong>Library &gt; Tools</strong> at the top of the <a href="#the-browser">Browser</a>. <strong>Library</strong> on the ribbon opens it, as does <em>Library &gt; Tool library</em>.</p>
 <ul>
+<li><strong>The tools are listed by number</strong> (“T2001 6 mm 2F”), so tools you number by kind
+(drills 1xxx, end mills 2xxx, …) stand together.</li>
 <li><strong>Click a tool</strong> to edit it in Properties. Changes are a draft, marked <em>unsaved</em> in the
 Browser, until you press <strong>Save</strong>; <strong>Revert</strong> drops them.</li>
 <li><strong>Drag a tool</strong> onto the project’s <em>Tools</em> (or right-click it &gt; <em>Add to project</em>) to copy it
@@ -5367,6 +5373,7 @@ chipload tool use "V 60" part.chipload                 # copy into a project; pr
 chipload tool save part.chipload --tool 2 --name "3 mm downcut"   # links tool 2 to it
 chipload tool compare part.chipload                # each project tool: same, differs, not in the library, or not from it
 chipload tool update part.chipload [--tool 3]      # tools that differ take the library's values
+chipload tool renumber part.chipload 1 7          # project tool 1 becomes T7, its operations follow
 chipload tool remove "5 mm drill"
 </code></pre>
 <p>A new row needs every value but <code>--rpm</code> (without it, the tool’s own speed); a row that is
@@ -5392,6 +5399,7 @@ supplier’s catalogue.</p>
 <li>safe Z, the travel, the max feed;</li>
 <li>the spindle direction;</li>
 <li>how tool changes are written;</li>
+<li>the path blending, for a post that writes it (LinuxCNC’s <code>G64 P</code>);</li>
 <li>the work zero.</li>
 </ul>
 <p>Profiles are kept in <code>machines.json</code> in your <a href="#your-settings">settings folder</a>.
@@ -5408,7 +5416,7 @@ As with tools, a project copies the values; the profile is only where new projec
 <li><strong>Profile</strong> names the project’s profile in a dropdown; pick another to give the project
 its machine values. Its safe Z, work zero and max depth below the stock stay as they are.</li>
 <li><strong>While the project’s machine is the same as its profile</strong>, the machine’s values (post,
-spindle, max feed, tool changes, travel) are shown greyed under <strong>From the profile</strong>.
+spindle, max feed, path blending, tool changes, travel) are shown greyed under <strong>From the profile</strong>.
 <strong>Edit here</strong> makes them editable for this project; it stays linked.</li>
 <li><strong>When they differ,</strong> each value that differs has a ↶ button: hover it for the profile’s
 value, click it to take it. <em>Update from library</em> takes them all.</li>
@@ -5421,6 +5429,14 @@ library</em> when they differ. <strong>⋯</strong> beside the dropdown has <em>
 library</em>.</li>
 </ul>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/machine.png" alt="The project’s machine from the profile “Shapeoko”: the same as in the library, its machine values greyed under From the profile"><span class="img-wrapper"><img src="images/machine.png" alt="The project’s machine from the profile “Shapeoko”: the same as in the library, its machine values greyed under From the profile"></span></label></p>
+<p><strong>Path blending</strong> shows only for a post that writes <code>G64 P</code> (LinuxCNC): how far the
+controller may round a corner to keep moving rather than stop at it. Without its tick the
+post’s value is used (0.01 mm); tick it to set the machine’s own, from 0 (stop at every
+corner) to 0.05 mm, the most the <a href="#the-checker">checker</a> accepts. A larger
+value runs smoother and faster through short moves, and leaves the drawn path by up to that
+much. In inch G-code the value is rounded down to the program’s decimals, so it never
+blends farther than set. Command line: <code>--path-blend 0.02</code> on <code>machine add</code> and
+<code>machine set</code>, or <code>chipload set part.chipload machine.path_blend=0.02</code>.</p>
 <p>A profile whose post is one of your own <a href="#your-own-post">post-processors</a> copies
 that post into the project.</p>
 <h2 id="on-the-command-line-9"><a class="header" href="#on-the-command-line-9">On the command line</a></h2>
@@ -5643,7 +5659,7 @@ Five are built in:</p>
 </thead>
 <tbody>
 <tr><td><code>grbl</code></td><td>GRBL 1.1, grblHAL, FluidNC and Carbide Motion routers (and senders such as UGS, CNCjs, gSender)</td><td><code>.nc</code></td><td>one file per tool, or one file with <code>T… M6</code> for a sender that handles the change</td></tr>
-<tr><td><code>linuxcnc</code></td><td>LinuxCNC</td><td><code>.ngc</code></td><td>one file per tool</td></tr>
+<tr><td><code>linuxcnc</code></td><td>LinuxCNC</td><td><code>.ngc</code></td><td>one file per tool, or one file with <code>T… M6</code> for a machine whose M6 sets the tool’s length (a tool setter’s remap)</td></tr>
 <tr><td><code>mach3</code></td><td>Mach3 and Mach4</td><td><code>.tap</code></td><td>one file per tool</td></tr>
 <tr><td><code>masso</code></td><td>MASSO G2 and G3</td><td><code>.nc</code></td><td>one file per tool</td></tr>
 <tr><td><code>acorn</code></td><td>Centroid Acorn and other CNC12 controls</td><td><code>.cnc</code></td><td>one file per tool</td></tr>
@@ -5652,9 +5668,13 @@ Five are built in:</p>
 </div>
 <p><code>chipload post list</code> names the controllers each post is for, and so does the <em>Post</em> list
 in the app.</p>
-<p><strong>Only the GRBL post has been run on a real controller so far.</strong> The others’ programs say
-so in a header comment: check the program and air-cut before you cut. If you run one of
-them successfully, please report it.</p>
+<p><strong>The GRBL and LinuxCNC posts have been run on real controllers</strong> (LinuxCNC 2.9 by a
+tester, air-cut). The others’ programs say they haven’t in a header comment: check the
+program and air-cut before you cut. If you run one of them successfully, please report it.</p>
+<p>No post writes G49 or G54: the program runs in the work offset you chose and keeps the
+tool length your controller has, as measured with a tool setter. With one file and
+<code>T… M6</code>, LinuxCNC’s M6 must set the new tool’s length itself (a remap that measures it, or
+a tool changer with its tool table); the program writes no G43.</p>
 <p>Every post writes arcs as G2/G3, mm and absolute coordinates, and waits 3 s after starting
 the spindle. Each writes its controller’s own dialect, from the controller’s own manual:
 MASSO’s wait is written in milliseconds (<code>G4 P3000</code>), as MASSO reads it; the Centroid post
@@ -5693,7 +5713,7 @@ an error if it loops without end.</li>
 <li><strong>The checker still decides.</strong> Whatever your template writes, the <a href="#the-checker">checker</a>
 reads it back as a controller would. It accepts only the codes it knows: G0–G3, G4, G17,
 G20, G21, G90, G91.1, G94, the setup codes G40, G49, G80, G54, G61 and G64 P (at most
-0.05 mm; P is in the program’s units, so at most 0.002 under G20), M3–M6, M7–M9 and M30, and <code>%</code> lines. Anything else, such as G41/G42 cutter
+0.05 mm; P is in the program’s units, so at most 0.0019 under G20), M3–M6, M7–M9 and M30, and <code>%</code> lines. Anything else, such as G41/G42 cutter
 compensation, G43 tool lengths, G28 or G53 machine moves, or G91 relative moves, makes the
 check fail, and nothing is exported.</li>
 </ul>
@@ -5717,6 +5737,7 @@ cut).</p>
 <tr><td><code>dwell</code></td><td>the wait after starting the spindle, in seconds (or milliseconds with <code>dwell_unit = "ms"</code>), or none</td></tr>
 <tr><td><code>work_zero</code></td><td>where the work zero is, as text for a comment, or none</td></tr>
 <tr><td><code>file</code></td><td>with one file per tool: <code>number</code>, <code>count</code>, <code>tool</code> (text) and <code>operations</code> (text); otherwise none</td></tr>
+<tr><td><code>path_blend</code></td><td>with <code>path_blend = 0.01</code> in the settings: how far the controller may round corners (<code>G64 P</code>), in the program’s units, rounded down; the machine’s <em>Path blending</em> replaces the settings’ value. Otherwise none</td></tr>
 <tr><td><code>tools</code></td><td>with one file and tool changes: a list of the tools as text; otherwise none</td></tr>
 <tr><td><code>segments</code></td><td>the program in parts: one, or one per tool with tool changes</td></tr>
 <tr><td><code>segment.change</code></td><td>before every part but the first: <code>comment</code>, <code>tool_id</code>, <code>rpm</code>; otherwise none</td></tr>
@@ -5946,7 +5967,10 @@ the Browser) or in the tool library. Until then the row says which is missing.</
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="setup-sheet"><a class="header" href="#setup-sheet">Setup sheet</a></h1>
 <p>With the G-code, Chipload writes a <strong>setup sheet</strong> for the operator: an HTML page next to
-it, <code>part-sheet.html</code>. Open it in a browser, or print it. It holds:</p>
+it with the program’s name, <code>part.html</code> beside <code>part.nc</code>. With a file per tool, each file
+gets its copy (<code>part-1-T1.html</code>, <code>part-2-T2.html</code>, the same sheet), so LinuxCNC’s <em>Setup</em>
+tab (QtDragon and others) shows it beside whichever program is loaded. Open it in a
+browser, or print it. It holds:</p>
 <ul>
 <li><strong>Time:</strong> the estimated cycle time.</li>
 <li><strong>Stock and zero:</strong> the stock’s size and thickness, where X0 Y0 and Z0 are, and the
@@ -6339,7 +6363,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the G-code. With several tools and one file per tool: part.nc gives part-1-T1.nc, part-2-T2.nc, … Required.</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>For this run only: one file per tool, or one file with M6 tool changes (default: the project’s machine setting) One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
-<tr><td><code>--no-sheet</code></td><td>Don’t write the setup sheet (by default <code>part-sheet.html</code> next to <code>part.nc</code>)</td></tr>
+<tr><td><code>--no-sheet</code></td><td>Don’t write the setup sheet (by default <code>part.html</code> next to <code>part.nc</code>, one beside each file)</td></tr>
 <tr><td><code>--sheet-units &lt;UNITS&gt;</code></td><td>The setup sheet’s lengths and feeds: mm (default) or inch. The G-code’s units are the machine’s (machine.gcode_units) One of: <code>mm</code>, <code>inch</code>.</td></tr>
 <tr><td><code>--sheet-lang &lt;LANG&gt;</code></td><td>The setup sheet’s language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>.</td></tr>
 <tr><td><code>--setup &lt;ID&gt;</code></td><td>Only this setup (as <code>setup list</code> numbers it); default: every setup for <code>run</code>, the active one otherwise (docs/specs/setups.md §8)</td></tr>
@@ -8425,6 +8449,23 @@ reaches the assistant only once you save.</li>
 </tbody>
 </table>
 </div>
+<h3 id="chipload-tool-renumber"><a class="header" href="#chipload-tool-renumber"><code>chipload tool renumber</code></a></h3>
+<p>Give a project tool another number (its T number in the G-code); every operation that cuts with it or names it follows. A number another tool has is refused</p>
+<pre><code class="language-text">chipload tool renumber &lt;PROJECT&gt; &lt;FROM&gt; &lt;TO&gt; [OPTIONS]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
+<tr><td><code>&lt;FROM&gt;</code></td><td>The tool’s number now.</td></tr>
+<tr><td><code>&lt;TO&gt;</code></td><td>Its new number, 1 to 9999.</td></tr>
+<tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
+</tbody>
+</table>
+</div>
 <h3 id="chipload-tool-save"><a class="header" href="#chipload-tool-save"><code>chipload tool save</code></a></h3>
 <p>Save a project’s tool into the library; the project’s tool is linked to it</p>
 <pre><code class="language-text">chipload tool save &lt;PROJECT&gt; [OPTIONS]
@@ -8804,6 +8845,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--spindle &lt;SPINDLE&gt;</code></td><td>One of: <code>cw</code>, <code>ccw</code>.</td></tr>
 <tr><td><code>--max-feed &lt;MAX_FEED&gt;</code></td><td></td></tr>
 <tr><td><code>--travel &lt;TRAVEL&gt;</code></td><td>Travel “X,Y,Z”.</td></tr>
+<tr><td><code>--path-blend &lt;PATH_BLEND&gt;</code></td><td>How far the controller may round the path to keep its speed (LinuxCNC’s G64 P), 0 to 0.05 mm, for a post that writes it.</td></tr>
 <tr><td><code>--work-zero &lt;WORK_ZERO&gt;</code></td><td>drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point “X,Y”.</td></tr>
 <tr><td><code>--max-overcut &lt;MAX_OVERCUT&gt;</code></td><td>How far below the stock a cut may go (into the spoilboard)</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
@@ -8827,6 +8869,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--spindle &lt;SPINDLE&gt;</code></td><td>One of: <code>cw</code>, <code>ccw</code>.</td></tr>
 <tr><td><code>--max-feed &lt;MAX_FEED&gt;</code></td><td></td></tr>
 <tr><td><code>--travel &lt;TRAVEL&gt;</code></td><td>Travel “X,Y,Z”.</td></tr>
+<tr><td><code>--path-blend &lt;PATH_BLEND&gt;</code></td><td>How far the controller may round the path to keep its speed (LinuxCNC’s G64 P), 0 to 0.05 mm, for a post that writes it.</td></tr>
 <tr><td><code>--work-zero &lt;WORK_ZERO&gt;</code></td><td>drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point “X,Y”.</td></tr>
 <tr><td><code>--max-overcut &lt;MAX_OVERCUT&gt;</code></td><td>How far below the stock a cut may go (into the spoilboard)</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
@@ -9966,6 +10009,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>library_uid</code></td><td>string or null</td><td>no</td><td>The <code>uid</code> of the machine profile these values came from, for reference; nothing that cuts reads it. Null: not from a profile.</td></tr>
 <tr><td><code>max_feed</code></td><td>number or null</td><td>no</td><td>The machine’s fastest feed, mm/min: higher feeds are refused, and the cycle time uses it for rapids. Null: unknown.</td></tr>
 <tr><td><code>name</code></td><td>string or null</td><td>no</td><td>The machine profile these values came from, for reference; nothing reads it.</td></tr>
+<tr><td><code>path_blend</code></td><td>number or null</td><td>no</td><td>How far the controller may round the path to keep its speed, mm, 0 to [<code>MAX_PATH_BLEND_MM</code>]: LinuxCNC’s <code>G64 P</code>, for a post that writes it. Null: the post’s own (LinuxCNC’s 0.01).</td></tr>
 <tr><td><code>post</code></td><td>string</td><td>yes</td><td>The post-processor: <code>grbl</code>, <code>linuxcnc</code>, <code>mach3</code>, or the name of your own.</td></tr>
 <tr><td><code>safe_z</code></td><td>number</td><td>yes</td><td>The height for rapid moves sideways, mm above Z0. Above the stock top.</td></tr>
 <tr><td><code>spindle</code></td><td><a href="#spindle">Spindle</a></td><td>yes</td><td>The spindle’s direction: <code>cw</code> (M3) or <code>ccw</code> (M4).</td></tr>
@@ -11116,6 +11160,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>max_feed</code></td><td>number or null</td><td>no</td><td>The machine’s fastest feed, mm/min: higher feeds are refused, and the cycle time uses it for rapids. Null: unknown.</td></tr>
 <tr><td><code>max_overcut</code></td><td>number</td><td>yes</td><td>How far a new project’s cuts may go below the stock bottom, mm (<code>stock.max_overcut</code>).</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The profile’s name, unique in the file.</td></tr>
+<tr><td><code>path_blend</code></td><td>number or null</td><td>no</td><td>How far the controller may round the path, mm (the machine’s <code>path_blend</code>). Null: the post’s own.</td></tr>
 <tr><td><code>post</code></td><td>string</td><td>yes</td><td>The post-processor: <code>grbl</code>, <code>linuxcnc</code>, <code>mach3</code>, or the name of your own.</td></tr>
 <tr><td><code>safe_z</code></td><td>number</td><td>yes</td><td>The height for rapid moves sideways, mm above Z0. Above the stock top.</td></tr>
 <tr><td><code>spindle</code></td><td><a href="#spindle-1">Spindle</a></td><td>yes</td><td>The spindle’s direction: <code>cw</code> (M3) or <code>ccw</code> (M4).</td></tr>
@@ -11228,6 +11273,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>inch_decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in inches. Missing: 4.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The post’s display name, e.g. “GRBL”.</td></tr>
 <tr><td><code>note</code></td><td>string or null</td><td>no</td><td>A word for the operator, shown on the setup sheet, e.g. that the post isn’t tested on a real controller yet. Missing: none.</td></tr>
+<tr><td><code>path_blend</code></td><td>number or null</td><td>no</td><td>How far the controller may round the path to keep its speed, mm, for a template that writes it (LinuxCNC’s <code>G64 P</code>; issue #17); the machine’s <em>Path blending</em> replaces it. Missing: the template writes none.</td></tr>
 <tr><td><code>schema_version</code></td><td>integer</td><td>yes</td><td>The version of the settings format: 1.</td></tr>
 <tr><td><code>spindle_dwell_s</code></td><td>number</td><td>yes</td><td>Seconds to wait after starting the spindle, for it to reach speed; 0 for none. Required: a silent default could start cutting at low speed.</td></tr>
 <tr><td><code>template</code></td><td>string</td><td>yes</td><td>The template’s file name, next to this file, e.g. <code>myrouter.nc.j2</code>.</td></tr>
@@ -11267,7 +11313,7 @@ reaches the assistant only once you save.</li>
 </thead>
 <tbody>
 <tr><td><code>grbl</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files, program</td><td></td></tr>
-<tr><td><code>linuxcnc</code></td><td><code>.ngc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real LinuxCNC machine: check the program and air-cut first.</td></tr>
+<tr><td><code>linuxcnc</code></td><td><code>.ngc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files, program</td><td></td></tr>
 <tr><td><code>mach3</code></td><td><code>.tap</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first.</td></tr>
 <tr><td><code>masso</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real MASSO machine: check the program and air-cut first.</td></tr>
 <tr><td><code>acorn</code></td><td><code>.cnc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Centroid machine: check the program and air-cut first.</td></tr>

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Command line - Chipload 0.40.0 user guide</title>
+        <title>Command line - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -293,7 +293,7 @@
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the G-code. With several tools and one file per tool: part.nc gives part-1-T1.nc, part-2-T2.nc, … Required.</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>For this run only: one file per tool, or one file with M6 tool changes (default: the project’s machine setting) One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
-<tr><td><code>--no-sheet</code></td><td>Don’t write the setup sheet (by default <code>part-sheet.html</code> next to <code>part.nc</code>)</td></tr>
+<tr><td><code>--no-sheet</code></td><td>Don’t write the setup sheet (by default <code>part.html</code> next to <code>part.nc</code>, one beside each file)</td></tr>
 <tr><td><code>--sheet-units &lt;UNITS&gt;</code></td><td>The setup sheet’s lengths and feeds: mm (default) or inch. The G-code’s units are the machine’s (machine.gcode_units) One of: <code>mm</code>, <code>inch</code>.</td></tr>
 <tr><td><code>--sheet-lang &lt;LANG&gt;</code></td><td>The setup sheet’s language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>.</td></tr>
 <tr><td><code>--setup &lt;ID&gt;</code></td><td>Only this setup (as <code>setup list</code> numbers it); default: every setup for <code>run</code>, the active one otherwise (docs/specs/setups.md §8)</td></tr>
@@ -2379,6 +2379,23 @@
 </tbody>
 </table>
 </div>
+<h3 id="chipload-tool-renumber"><a class="header" href="#chipload-tool-renumber"><code>chipload tool renumber</code></a></h3>
+<p>Give a project tool another number (its T number in the G-code); every operation that cuts with it or names it follows. A number another tool has is refused</p>
+<pre><code class="language-text">chipload tool renumber &lt;PROJECT&gt; &lt;FROM&gt; &lt;TO&gt; [OPTIONS]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
+<tr><td><code>&lt;FROM&gt;</code></td><td>The tool’s number now.</td></tr>
+<tr><td><code>&lt;TO&gt;</code></td><td>Its new number, 1 to 9999.</td></tr>
+<tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
+</tbody>
+</table>
+</div>
 <h3 id="chipload-tool-save"><a class="header" href="#chipload-tool-save"><code>chipload tool save</code></a></h3>
 <p>Save a project’s tool into the library; the project’s tool is linked to it</p>
 <pre><code class="language-text">chipload tool save &lt;PROJECT&gt; [OPTIONS]
@@ -2758,6 +2775,7 @@
 <tr><td><code>--spindle &lt;SPINDLE&gt;</code></td><td>One of: <code>cw</code>, <code>ccw</code>.</td></tr>
 <tr><td><code>--max-feed &lt;MAX_FEED&gt;</code></td><td></td></tr>
 <tr><td><code>--travel &lt;TRAVEL&gt;</code></td><td>Travel “X,Y,Z”.</td></tr>
+<tr><td><code>--path-blend &lt;PATH_BLEND&gt;</code></td><td>How far the controller may round the path to keep its speed (LinuxCNC’s G64 P), 0 to 0.05 mm, for a post that writes it.</td></tr>
 <tr><td><code>--work-zero &lt;WORK_ZERO&gt;</code></td><td>drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point “X,Y”.</td></tr>
 <tr><td><code>--max-overcut &lt;MAX_OVERCUT&gt;</code></td><td>How far below the stock a cut may go (into the spoilboard)</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
@@ -2781,6 +2799,7 @@
 <tr><td><code>--spindle &lt;SPINDLE&gt;</code></td><td>One of: <code>cw</code>, <code>ccw</code>.</td></tr>
 <tr><td><code>--max-feed &lt;MAX_FEED&gt;</code></td><td></td></tr>
 <tr><td><code>--travel &lt;TRAVEL&gt;</code></td><td>Travel “X,Y,Z”.</td></tr>
+<tr><td><code>--path-blend &lt;PATH_BLEND&gt;</code></td><td>How far the controller may round the path to keep its speed (LinuxCNC’s G64 P), 0 to 0.05 mm, for a post that writes it.</td></tr>
 <tr><td><code>--work-zero &lt;WORK_ZERO&gt;</code></td><td>drawing-origin, stock-center, stock-bottom-left, stock-bottom-right, stock-top-left, stock-top-right, or a point “X,Y”.</td></tr>
 <tr><td><code>--max-overcut &lt;MAX_OVERCUT&gt;</code></td><td>How far below the stock a cut may go (into the spoilboard)</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>With several tools: one G-code file per tool, or one file with M6 tool changes that your sender handles. One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>

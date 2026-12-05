@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Tool library - Chipload 0.40.0 user guide</title>
+        <title>Tool library - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -184,6 +184,8 @@ the same on another computer, or after you change the library.</p>
 <h2 id="in-the-app"><a class="header" href="#in-the-app">In the app</a></h2>
 <p>Your tools are under <strong>Library &gt; Tools</strong> at the top of the <a href="../window.html#the-browser">Browser</a>. <strong>Library</strong> on the ribbon opens it, as does <em>Library &gt; Tool library</em>.</p>
 <ul>
+<li><strong>The tools are listed by number</strong> (“T2001 6 mm 2F”), so tools you number by kind
+(drills 1xxx, end mills 2xxx, …) stand together.</li>
 <li><strong>Click a tool</strong> to edit it in Properties. Changes are a draft, marked <em>unsaved</em> in the
 Browser, until you press <strong>Save</strong>; <strong>Revert</strong> drops them.</li>
 <li><strong>Drag a tool</strong> onto the project’s <em>Tools</em> (or right-click it &gt; <em>Add to project</em>) to copy it
@@ -288,6 +290,7 @@ chipload tool use "V 60" part.chipload                 # copy into a project; pr
 chipload tool save part.chipload --tool 2 --name "3 mm downcut"   # links tool 2 to it
 chipload tool compare part.chipload                # each project tool: same, differs, not in the library, or not from it
 chipload tool update part.chipload [--tool 3]      # tools that differ take the library's values
+chipload tool renumber part.chipload 1 7          # project tool 1 becomes T7, its operations follow
 chipload tool remove "5 mm drill"
 </code></pre>
 <p>A new row needs every value but <code>--rpm</code> (without it, the tool’s own speed); a row that is

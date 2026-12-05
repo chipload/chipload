@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Tools and tool changes - Chipload 0.40.0 user guide</title>
+        <title>Tools and tool changes - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -180,7 +180,7 @@
                         <h1 id="tools-and-tool-changes"><a class="header" href="#tools-and-tool-changes">Tools and tool changes</a></h1>
 <h2 id="the-projects-tools"><a class="header" href="#the-projects-tools">The project’s tools</a></h2>
 <p><strong>Tools</strong> in the <a href="../window.html#the-browser">Browser</a> lists the tools the project cuts with;
-click it to see them all in Properties, or click one tool. Each has an id (T1, T2, …),
+click it to see them all in Properties, or click one tool. Each has a <strong>Number</strong> (T1, T2, …),
 which is the tool number in the G-code, and:</p>
 <div class="table-wrapper">
 <table>
@@ -197,6 +197,9 @@ which is the tool number in the G-code, and:</p>
 </tbody>
 </table>
 </div>
+<p><strong>To match your tool table</strong>, change a tool’s <strong>Number</strong> in its properties: the operations
+that cut with it follow, and so do a rest pocket’s larger tool and the passes that name it.
+A number another tool has is marked and not taken. Command line: <code>chipload tool renumber part.chipload 1 7</code> (tool 1 becomes tool 7).</p>
 <p>Each operation names its tool: pick it in the operation’s form, or on the command line
 <code>chipload op tool part.chipload --op 2 --tool 3</code> (the tool must be in the project). Changing
 the tool keeps the feeds, unless the operation has a <a href="../library/materials.html">material</a>

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Machine profiles - Chipload 0.40.0 user guide</title>
+        <title>Machine profiles - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -184,6 +184,7 @@
 <li>safe Z, the travel, the max feed;</li>
 <li>the spindle direction;</li>
 <li>how tool changes are written;</li>
+<li>the path blending, for a post that writes it (LinuxCNC’s <code>G64 P</code>);</li>
 <li>the work zero.</li>
 </ul>
 <p>Profiles are kept in <code>machines.json</code> in your <a href="../install.html#your-settings">settings folder</a>.
@@ -200,7 +201,7 @@ As with tools, a project copies the values; the profile is only where new projec
 <li><strong>Profile</strong> names the project’s profile in a dropdown; pick another to give the project
 its machine values. Its safe Z, work zero and max depth below the stock stay as they are.</li>
 <li><strong>While the project’s machine is the same as its profile</strong>, the machine’s values (post,
-spindle, max feed, tool changes, travel) are shown greyed under <strong>From the profile</strong>.
+spindle, max feed, path blending, tool changes, travel) are shown greyed under <strong>From the profile</strong>.
 <strong>Edit here</strong> makes them editable for this project; it stays linked.</li>
 <li><strong>When they differ,</strong> each value that differs has a ↶ button: hover it for the profile’s
 value, click it to take it. <em>Update from library</em> takes them all.</li>
@@ -213,6 +214,14 @@ library</em> when they differ. <strong>⋯</strong> beside the dropdown has <em>
 library</em>.</li>
 </ul>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/machine.png" alt="The project’s machine from the profile “Shapeoko”: the same as in the library, its machine values greyed under From the profile"><span class="img-wrapper"><img src="../images/machine.png" alt="The project’s machine from the profile “Shapeoko”: the same as in the library, its machine values greyed under From the profile"></span></label></p>
+<p><strong>Path blending</strong> shows only for a post that writes <code>G64 P</code> (LinuxCNC): how far the
+controller may round a corner to keep moving rather than stop at it. Without its tick the
+post’s value is used (0.01 mm); tick it to set the machine’s own, from 0 (stop at every
+corner) to 0.05 mm, the most the <a href="../first-part.html#the-checker">checker</a> accepts. A larger
+value runs smoother and faster through short moves, and leaves the drawn path by up to that
+much. In inch G-code the value is rounded down to the program’s decimals, so it never
+blends farther than set. Command line: <code>--path-blend 0.02</code> on <code>machine add</code> and
+<code>machine set</code>, or <code>chipload set part.chipload machine.path_blend=0.02</code>.</p>
 <p>A profile whose post is one of your own <a href="../posts.html#your-own-post">post-processors</a> copies
 that post into the project.</p>
 <h2 id="on-the-command-line"><a class="header" href="#on-the-command-line">On the command line</a></h2>

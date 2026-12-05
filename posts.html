@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Post-processors - Chipload 0.40.0 user guide</title>
+        <title>Post-processors - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -187,7 +187,7 @@ Five are built in:</p>
 </thead>
 <tbody>
 <tr><td><code>grbl</code></td><td>GRBL 1.1, grblHAL, FluidNC and Carbide Motion routers (and senders such as UGS, CNCjs, gSender)</td><td><code>.nc</code></td><td>one file per tool, or one file with <code>T… M6</code> for a sender that handles the change</td></tr>
-<tr><td><code>linuxcnc</code></td><td>LinuxCNC</td><td><code>.ngc</code></td><td>one file per tool</td></tr>
+<tr><td><code>linuxcnc</code></td><td>LinuxCNC</td><td><code>.ngc</code></td><td>one file per tool, or one file with <code>T… M6</code> for a machine whose M6 sets the tool’s length (a tool setter’s remap)</td></tr>
 <tr><td><code>mach3</code></td><td>Mach3 and Mach4</td><td><code>.tap</code></td><td>one file per tool</td></tr>
 <tr><td><code>masso</code></td><td>MASSO G2 and G3</td><td><code>.nc</code></td><td>one file per tool</td></tr>
 <tr><td><code>acorn</code></td><td>Centroid Acorn and other CNC12 controls</td><td><code>.cnc</code></td><td>one file per tool</td></tr>
@@ -196,9 +196,13 @@ Five are built in:</p>
 </div>
 <p><code>chipload post list</code> names the controllers each post is for, and so does the <em>Post</em> list
 in the app.</p>
-<p><strong>Only the GRBL post has been run on a real controller so far.</strong> The others’ programs say
-so in a header comment: check the program and air-cut before you cut. If you run one of
-them successfully, please report it.</p>
+<p><strong>The GRBL and LinuxCNC posts have been run on real controllers</strong> (LinuxCNC 2.9 by a
+tester, air-cut). The others’ programs say they haven’t in a header comment: check the
+program and air-cut before you cut. If you run one of them successfully, please report it.</p>
+<p>No post writes G49 or G54: the program runs in the work offset you chose and keeps the
+tool length your controller has, as measured with a tool setter. With one file and
+<code>T… M6</code>, LinuxCNC’s M6 must set the new tool’s length itself (a remap that measures it, or
+a tool changer with its tool table); the program writes no G43.</p>
 <p>Every post writes arcs as G2/G3, mm and absolute coordinates, and waits 3 s after starting
 the spindle. Each writes its controller’s own dialect, from the controller’s own manual:
 MASSO’s wait is written in milliseconds (<code>G4 P3000</code>), as MASSO reads it; the Centroid post
@@ -237,7 +241,7 @@ an error if it loops without end.</li>
 <li><strong>The checker still decides.</strong> Whatever your template writes, the <a href="first-part.html#the-checker">checker</a>
 reads it back as a controller would. It accepts only the codes it knows: G0–G3, G4, G17,
 G20, G21, G90, G91.1, G94, the setup codes G40, G49, G80, G54, G61 and G64 P (at most
-0.05 mm; P is in the program’s units, so at most 0.002 under G20), M3–M6, M7–M9 and M30, and <code>%</code> lines. Anything else, such as G41/G42 cutter
+0.05 mm; P is in the program’s units, so at most 0.0019 under G20), M3–M6, M7–M9 and M30, and <code>%</code> lines. Anything else, such as G41/G42 cutter
 compensation, G43 tool lengths, G28 or G53 machine moves, or G91 relative moves, makes the
 check fail, and nothing is exported.</li>
 </ul>
@@ -261,6 +265,7 @@ cut).</p>
 <tr><td><code>dwell</code></td><td>the wait after starting the spindle, in seconds (or milliseconds with <code>dwell_unit = "ms"</code>), or none</td></tr>
 <tr><td><code>work_zero</code></td><td>where the work zero is, as text for a comment, or none</td></tr>
 <tr><td><code>file</code></td><td>with one file per tool: <code>number</code>, <code>count</code>, <code>tool</code> (text) and <code>operations</code> (text); otherwise none</td></tr>
+<tr><td><code>path_blend</code></td><td>with <code>path_blend = 0.01</code> in the settings: how far the controller may round corners (<code>G64 P</code>), in the program’s units, rounded down; the machine’s <em>Path blending</em> replaces the settings’ value. Otherwise none</td></tr>
 <tr><td><code>tools</code></td><td>with one file and tool changes: a list of the tools as text; otherwise none</td></tr>
 <tr><td><code>segments</code></td><td>the program in parts: one, or one per tool with tool changes</td></tr>
 <tr><td><code>segment.change</code></td><td>before every part but the first: <code>comment</code>, <code>tool_id</code>, <code>rpm</code>; otherwise none</td></tr>

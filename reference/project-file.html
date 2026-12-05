@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Project file - Chipload 0.40.0 user guide</title>
+        <title>Project file - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -647,6 +647,7 @@
 <tr><td><code>library_uid</code></td><td>string or null</td><td>no</td><td>The <code>uid</code> of the machine profile these values came from, for reference; nothing that cuts reads it. Null: not from a profile.</td></tr>
 <tr><td><code>max_feed</code></td><td>number or null</td><td>no</td><td>The machine’s fastest feed, mm/min: higher feeds are refused, and the cycle time uses it for rapids. Null: unknown.</td></tr>
 <tr><td><code>name</code></td><td>string or null</td><td>no</td><td>The machine profile these values came from, for reference; nothing reads it.</td></tr>
+<tr><td><code>path_blend</code></td><td>number or null</td><td>no</td><td>How far the controller may round the path to keep its speed, mm, 0 to [<code>MAX_PATH_BLEND_MM</code>]: LinuxCNC’s <code>G64 P</code>, for a post that writes it. Null: the post’s own (LinuxCNC’s 0.01).</td></tr>
 <tr><td><code>post</code></td><td>string</td><td>yes</td><td>The post-processor: <code>grbl</code>, <code>linuxcnc</code>, <code>mach3</code>, or the name of your own.</td></tr>
 <tr><td><code>safe_z</code></td><td>number</td><td>yes</td><td>The height for rapid moves sideways, mm above Z0. Above the stock top.</td></tr>
 <tr><td><code>spindle</code></td><td><a href="#spindle">Spindle</a></td><td>yes</td><td>The spindle’s direction: <code>cw</code> (M3) or <code>ccw</code> (M4).</td></tr>

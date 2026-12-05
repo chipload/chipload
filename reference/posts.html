@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Post-processors - Chipload 0.40.0 user guide</title>
+        <title>Post-processors - Chipload 0.41.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-fa2f3dbc.js";
+            window.path_to_searchindex_js = "../searchindex-fb0d8f51.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.40.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.41.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -195,6 +195,7 @@
 <tr><td><code>inch_decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in inches. Missing: 4.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The post’s display name, e.g. “GRBL”.</td></tr>
 <tr><td><code>note</code></td><td>string or null</td><td>no</td><td>A word for the operator, shown on the setup sheet, e.g. that the post isn’t tested on a real controller yet. Missing: none.</td></tr>
+<tr><td><code>path_blend</code></td><td>number or null</td><td>no</td><td>How far the controller may round the path to keep its speed, mm, for a template that writes it (LinuxCNC’s <code>G64 P</code>; issue #17); the machine’s <em>Path blending</em> replaces it. Missing: the template writes none.</td></tr>
 <tr><td><code>schema_version</code></td><td>integer</td><td>yes</td><td>The version of the settings format: 1.</td></tr>
 <tr><td><code>spindle_dwell_s</code></td><td>number</td><td>yes</td><td>Seconds to wait after starting the spindle, for it to reach speed; 0 for none. Required: a silent default could start cutting at low speed.</td></tr>
 <tr><td><code>template</code></td><td>string</td><td>yes</td><td>The template’s file name, next to this file, e.g. <code>myrouter.nc.j2</code>.</td></tr>
@@ -234,7 +235,7 @@
 </thead>
 <tbody>
 <tr><td><code>grbl</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files, program</td><td></td></tr>
-<tr><td><code>linuxcnc</code></td><td><code>.ngc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real LinuxCNC machine: check the program and air-cut first.</td></tr>
+<tr><td><code>linuxcnc</code></td><td><code>.ngc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files, program</td><td></td></tr>
 <tr><td><code>mach3</code></td><td><code>.tap</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first.</td></tr>
 <tr><td><code>masso</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real MASSO machine: check the program and air-cut first.</td></tr>
 <tr><td><code>acorn</code></td><td><code>.cnc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Centroid machine: check the program and air-cut first.</td></tr>
