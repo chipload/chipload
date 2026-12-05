@@ -28,7 +28,7 @@ around its own.
 
 With one setup the files are named as always (`part.nc`, `part-1-T1.nc`, …). With more, each
 file names its setup first: `part-S1.nc`, `part-S2-1-T1.nc`, and each setup's sheet beside
-them (`part-S2-sheet.html`). `run` writes every setup that is on; `--setup N` only one.
+them, named as they are (`part-S2.html`). `run` writes every setup that is on; `--setup N` only one.
 `plan`, `sheet` and `simulate` work on the active setup, or the one `--setup N` names.
 
 ## In the window

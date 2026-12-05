@@ -99,7 +99,7 @@ pub(crate) enum Command {
         /// (default: the project's machine setting).
         #[arg(long)]
         tool_change: Option<library::ToolChangeArg>,
-        /// Don't write the setup sheet (by default `part-sheet.html` next to `part.nc`).
+        /// Don't write the setup sheet (by default `part.html` next to `part.nc`, one beside each file).
         #[arg(long)]
         no_sheet: bool,
         /// The setup sheet's lengths and feeds: mm (default) or inch. The G-code's units are

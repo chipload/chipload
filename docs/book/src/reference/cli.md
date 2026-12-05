@@ -107,7 +107,7 @@ chipload run <PROJECT> [OPTIONS]
 | `<PROJECT>` | The project (.chipload) |
 | `-o, --output <OUTPUT>` | Where to write the G-code. With several tools and one file per tool: part.nc gives part-1-T1.nc, part-2-T2.nc, ... Required. |
 | `--tool-change <TOOL_CHANGE>` | For this run only: one file per tool, or one file with M6 tool changes (default: the project's machine setting) One of: `files` (One G-code file per tool group), `program` (One file with `T<n> M6` at each tool change). |
-| `--no-sheet` | Don't write the setup sheet (by default `part-sheet.html` next to `part.nc`) |
+| `--no-sheet` | Don't write the setup sheet (by default `part.html` next to `part.nc`, one beside each file) |
 | `--sheet-units <UNITS>` | The setup sheet's lengths and feeds: mm (default) or inch. The G-code's units are the machine's (machine.gcode_units) One of: `mm`, `inch`. |
 | `--sheet-lang <LANG>` | The setup sheet's language (default: English). The command line itself stays English. One of: `en`, `de`, `fr`, `es`, `it`, `sv`, `ru`. |
 | `--setup <ID>` | Only this setup (as `setup list` numbers it); default: every setup for `run`, the active one otherwise (docs/specs/setups.md §8) |

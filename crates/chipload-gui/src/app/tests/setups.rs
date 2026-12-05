@@ -400,9 +400,15 @@ fn every_setup_is_exported_at_once() {
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
+    // A sheet beside each program, named as it is (issue #17).
+    let programs: Vec<&String> = names.iter().filter(|n| n.ends_with(".nc")).collect();
+    for program in &programs {
+        let sheet = program.replace(".nc", ".html");
+        assert!(names.contains(&sheet), "{sheet} in {names:?}");
+    }
     assert_eq!(
         names.iter().filter(|n| n.ends_with(".html")).count(),
-        2,
+        programs.len(),
         "{names:?}"
     );
     assert!(

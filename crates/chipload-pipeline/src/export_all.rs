@@ -7,8 +7,10 @@ use std::path::{Path, PathBuf};
 
 use chipload_job::Job;
 
-use crate::sheet::{PieceSheet, SheetInfo, pieces_sheet, setup_sheet_path, write_setup_sheet};
-use crate::{PipelineError, SetupRun, run_setups_pieces, write_atomically, write_gcode_files};
+use crate::sheet::{
+    PieceSheet, SheetInfo, pieces_sheet, sheet_paths, write_copies, write_setup_sheet,
+};
+use crate::{PipelineError, SetupRun, run_setups_pieces, write_gcode_files};
 
 /// What was written.
 #[derive(Debug, Clone, PartialEq)]
@@ -67,29 +69,31 @@ pub fn export_all(
         let Some(info) = sheet else {
             continue;
         };
-        let path = setup_sheet_path(&one, output);
+        let mine: Vec<&SetupRun> = runs.iter().filter(|r| r.setup == run.setup).collect();
+        let files: Vec<crate::GcodeFile> =
+            mine.iter().flat_map(|r| r.result.files.clone()).collect();
+        let path = sheet_paths(&files, output).swap_remove(0);
         let wrote = if run.piece.is_some() {
-            let mine: Vec<&SetupRun> = runs.iter().filter(|r| r.setup == run.setup).collect();
             write_pieces_sheet(&one, &mine, output, info)
         } else {
             write_setup_sheet(&one, &run.result, output, info).map_err(|e| e.to_string())
         };
         match wrote {
-            Ok(path) => exported.sheets.push(path),
+            Ok(paths) => exported.sheets.extend(paths),
             Err(error) => return Err(ExportError::Write { path, error }),
         }
     }
     Ok(exported)
 }
 
-/// The sheet of a setup in pieces, from its pieces' runs, next to the G-code: written where
-/// a setup's sheet goes (docs/specs/pieces.md §8). Returns its path.
+/// The sheet of a setup in pieces, from its pieces' runs, beside each of their programs
+/// (docs/specs/pieces.md §8). Returns the paths.
 pub fn write_pieces_sheet(
     one: &Job,
     runs: &[&SetupRun],
     output: &Path,
     info: &SheetInfo,
-) -> Result<PathBuf, String> {
+) -> Result<Vec<PathBuf>, String> {
     let map = crate::pieces::piece_map(one)
         .map_err(|e| e.to_string())?
         .ok_or("the setup is not in pieces")?;
@@ -104,7 +108,6 @@ pub fn write_pieces_sheet(
         })
         .collect();
     let html = pieces_sheet(one, &map, &pieces, output, info);
-    let path = setup_sheet_path(one, output);
-    write_atomically(&path, &html).map_err(|e| e.to_string())?;
-    Ok(path)
+    let files: Vec<crate::GcodeFile> = runs.iter().flat_map(|r| r.result.files.clone()).collect();
+    write_copies(sheet_paths(&files, output), &html).map_err(|e| e.to_string())
 }

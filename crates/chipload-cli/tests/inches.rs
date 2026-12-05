@@ -136,7 +136,7 @@ fn an_inch_machine_writes_g20_and_the_sheet_can_be_in_inches() {
     );
     let gcode = std::fs::read_to_string(dir.join("out.nc")).unwrap();
     assert!(gcode.contains("\nG20 G90"), "{gcode}");
-    let sheet = std::fs::read_to_string(dir.join("out-sheet.html")).unwrap();
+    let sheet = std::fs::read_to_string(dir.join("out.html")).unwrap();
     assert!(sheet.contains("lengths in in, feeds in in/min"));
     assert!(sheet.contains("G-code in inches (G20)"));
     // `sheet` alone, in mm by default.

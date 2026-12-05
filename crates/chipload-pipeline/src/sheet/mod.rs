@@ -47,24 +47,41 @@ pub struct SheetInfo {
     pub parts: Vec<String>,
 }
 
-/// `part-sheet.html` next to `part.nc` (§4, decision 7).
-pub fn sheet_path(output: &Path) -> PathBuf {
-    let stem = output
-        .file_stem()
-        .map_or(String::new(), |s| s.to_string_lossy().into_owned());
-    output.with_file_name(format!("{stem}-sheet.html"))
+/// `part.html` next to `part.nc`: the program's name, so LinuxCNC's Setup tab shows it
+/// beside the program (§4; issue #17, was `part-sheet.html`).
+pub fn sheet_path(program: &Path) -> PathBuf {
+    program.with_extension("html")
 }
 
-/// Write the sheet of a run whose G-code went to `output`, next to it. Returns its path.
+/// Where the sheet of a run to `output` goes: beside each program file, named as it is
+/// (`part-1-T1.html` beside `part-1-T1.nc`); `part.html` for a run without files.
+pub fn sheet_paths(files: &[crate::GcodeFile], output: &Path) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = files.iter().map(|f| sheet_path(&f.path(output))).collect();
+    paths.dedup();
+    if paths.is_empty() {
+        paths.push(sheet_path(output));
+    }
+    paths
+}
+
+/// Write `html` to each of `paths`; returns them.
+pub(crate) fn write_copies(paths: Vec<PathBuf>, html: &str) -> std::io::Result<Vec<PathBuf>> {
+    for path in &paths {
+        write_atomically(path, html)?;
+    }
+    Ok(paths)
+}
+
+/// Write the sheet of a run whose G-code went to `output`, beside each program file (one
+/// copy each). Returns their paths.
 pub fn write_setup_sheet(
     job: &Job,
     result: &RunResult,
     output: &Path,
     info: &SheetInfo,
-) -> std::io::Result<PathBuf> {
-    let path = setup_sheet_path(job, output);
-    write_atomically(&path, &setup_sheet(job, result, output, info))?;
-    Ok(path)
+) -> std::io::Result<Vec<PathBuf>> {
+    let html = setup_sheet(job, result, output, info);
+    write_copies(sheet_paths(&result.files, output), &html)
 }
 
 /// [`write_setup_sheet`], or for a setup in pieces its one sheet for all its pieces
@@ -75,7 +92,7 @@ pub fn write_sheet_for(
     result: &RunResult,
     output: &Path,
     info: &SheetInfo,
-) -> std::io::Result<PathBuf> {
+) -> std::io::Result<Vec<PathBuf>> {
     if result.pieces.is_empty() {
         return write_setup_sheet(job, result, output, info);
     }
@@ -105,23 +122,9 @@ pub fn write_sheet_for(
             result: &r.result,
         })
         .collect();
-    let path = setup_sheet_path(&one, output);
-    write_atomically(&path, &pieces_sheet(&one, &map, &pieces, output, info))?;
-    Ok(path)
-}
-
-/// Where the sheet of `job`'s run to `output` goes: `part-sheet.html`, or with several
-/// setups the active one's, `part-S2-sheet.html` (docs/specs/setups.md §4).
-pub fn setup_sheet_path(job: &Job, output: &Path) -> PathBuf {
-    match job.active_setup_id().filter(|_| job.setups.len() > 1) {
-        Some(id) => {
-            let stem = output
-                .file_stem()
-                .map_or(String::new(), |s| s.to_string_lossy().into_owned());
-            output.with_file_name(format!("{stem}-S{id}-sheet.html"))
-        }
-        None => sheet_path(output),
-    }
+    let files: Vec<crate::GcodeFile> = runs.iter().flat_map(|r| r.result.files.clone()).collect();
+    let html = pieces_sheet(&one, &map, &pieces, output, info);
+    write_copies(sheet_paths(&files, output), &html)
 }
 
 /// The sheet's language and units, which its texts are written in.

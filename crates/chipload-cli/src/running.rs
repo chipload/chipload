@@ -338,10 +338,12 @@ pub(crate) fn run(
                     runs.iter().filter(|r| r.setup == run.setup).collect();
                 match chipload_pipeline::export_all::write_pieces_sheet(&one, &mine, output, &info)
                 {
-                    Ok(path) => {
-                        out.wrote(&path, " (setup sheet)");
-                        let shown = std::path::absolute(&path).unwrap_or(path);
-                        sheets.push(json!(shown.display().to_string()));
+                    Ok(paths) => {
+                        for path in paths {
+                            out.wrote(&path, " (setup sheet)");
+                            let shown = std::path::absolute(&path).unwrap_or(path);
+                            sheets.push(json!(shown.display().to_string()));
+                        }
                     }
                     Err(err) => {
                         out.err(format!("error: cannot write the setup sheet: {err}"));
@@ -350,18 +352,20 @@ pub(crate) fn run(
                 }
             }
         } else if let Some(words) = sheet {
-            // Each setup's sheet beside its files: out-S2-sheet.html.
+            // The sheet beside each of the setup's files, named as it is: out-S2.html.
             let info = sheet_info(project, words, names.clone());
             match write_setup_sheet(&one, result, output, &info) {
-                Ok(path) => {
-                    out.wrote(&path, " (setup sheet)");
-                    let shown = std::path::absolute(&path).unwrap_or(path);
-                    sheets.push(json!(shown.display().to_string()));
+                Ok(paths) => {
+                    for path in paths {
+                        out.wrote(&path, " (setup sheet)");
+                        let shown = std::path::absolute(&path).unwrap_or(path);
+                        sheets.push(json!(shown.display().to_string()));
+                    }
                 }
                 Err(err) => {
                     out.err(format!(
                         "error: cannot write the setup sheet {}: {err}",
-                        chipload_pipeline::sheet::setup_sheet_path(&one, output).display()
+                        chipload_pipeline::sheet::sheet_paths(&result.files, output)[0].display()
                     ));
                     return ExitCode::from(EXIT_FAILED);
                 }

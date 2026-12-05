@@ -159,7 +159,10 @@ fn linuxcnc_writes_one_program_with_m6_and_no_offsets_of_its_own() {
         },
     ];
     let text = render_with_tool_changes(&parts, &post, None, chipload_job::Units::Mm).unwrap();
-    assert!(text.contains("T1 M6\n") && text.contains("T2 M6\n"), "{text}");
+    assert!(
+        text.contains("T1 M6\n") && text.contains("T2 M6\n"),
+        "{text}"
+    );
     for code in ["G43", "G49", "G54"] {
         assert!(!text.contains(code), "{code} in\n{text}");
     }

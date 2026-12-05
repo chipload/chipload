@@ -36,7 +36,7 @@ fn a_part_exports_alone_and_the_project_is_unchanged() {
     let expected = only(&app, 2);
     assert_eq!(expected.len(), 1);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), expected[0]);
-    let sheet = std::fs::read_to_string(dir.join("b-sheet.html")).unwrap();
+    let sheet = std::fs::read_to_string(dir.join("b.html")).unwrap();
     assert!(sheet.contains("two_parts.chipload, part part B"), "{sheet}");
     // The part's toolpath is shown now: written at once.
     std::fs::remove_file(&path).unwrap();

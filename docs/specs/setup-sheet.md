@@ -96,7 +96,9 @@ dependency. Numbers are formatted explicitly (as in the G-code: fixed decimals, 
    the G-code; the file names and the `written by` version tie it to its programs.
    *Recommended.* Alternative: a date line, kept out of the golden tests by a parameter.
 7. **Sheet file name `<stem>-sheet.html`**, next to `<stem>.nc` or `<stem>-1-T1.nc` and so
-   on. *Recommended.*
+   on. *Recommended.* **Changed 2026-12-05 (issue #17):** the sheet takes each program
+   file's name with `.html` (`out.html`, `out-1-T1.html`, one copy per file), so LinuxCNC's
+   Setup tab finds it beside the program.
 
 ## 6. Tests
 

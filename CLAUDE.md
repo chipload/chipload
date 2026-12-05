@@ -130,7 +130,7 @@ cargo run -p chipload-cli -- place part.chipload --align bottom-left --margin 10
 cargo run -p chipload-cli -- place part.chipload --rotate 30  # turn it in place, any angle (also --at X,Y: the box's corner)
 cargo run -p chipload-cli -- place part.chipload --width 100   # scale it about its centre (also --scale 2, --height)
 cargo run -p chipload-cli -- inspect part.chipload        # (or part.dxf) units, contours, issues
-cargo run -p chipload-cli -- run part.chipload -o out.nc  # headless end to end (several tools: out-1-T1.nc, … or --tool-change program); also out-sheet.html (--no-sheet)
+cargo run -p chipload-cli -- run part.chipload -o out.nc  # headless end to end (several tools: out-1-T1.nc, … or --tool-change program); also out.html, the sheet beside each file (--no-sheet)
 cargo run -p chipload-cli -- sheet part.chipload -o sheet.html   # the operator's setup sheet alone (HTML)
 cargo run -p chipload-cli -- op tool part.chipload --op 2 --tool 3   # operation 2 cuts with project tool 3
 cargo run -p chipload-cli -- op rest part.chipload --op 3 --after-tool 1   # pocket 3 clears only what tool 1 leaves (--none: whole pocket)

@@ -159,16 +159,17 @@ impl ChiploadApp {
                 // step 3).
                 let info = self.sheet_info(parts);
                 match write_sheet_for(job, result, path, &info) {
-                    Ok(sheet) => Some(sheet),
+                    Ok(sheets) => Some(sheets),
                     Err(err) => {
                         // The file system's own words.
                         self.error(vec![
                             t!(
                                 self,
                                 "app-sheet-failed",
-                                path = chipload_pipeline::sheet::setup_sheet_path(job, path)
-                                    .display()
-                                    .to_string()
+                                path = chipload_pipeline::sheet::sheet_paths(&result.files, path)
+                                    .first()
+                                    .map(|p| p.display().to_string())
+                                    .unwrap_or_default()
                             ),
                             err.to_string(),
                         ]);
@@ -193,7 +194,8 @@ impl ChiploadApp {
             for file in &result.files {
                 report.push_message(Tone::Info, file.describe_message(path), None);
             }
-            if let Some(sheet) = &sheet {
+            // A sheet beside each file, named as it is (LinuxCNC's Setup tab finds it).
+            for sheet in sheet.iter().flatten() {
                 report.push(
                     Tone::Info,
                     t!(
@@ -205,7 +207,7 @@ impl ChiploadApp {
             }
             self.set_report(report);
             let count = written.len();
-            let text = match &sheet {
+            let text = match sheet.as_ref().and_then(|s| s.first()) {
                 Some(sheet) => t!(
                     self,
                     "app-exported-files-sheet",
@@ -217,7 +219,7 @@ impl ChiploadApp {
             };
             self.set_status(text, STATUS_SECONDS);
         } else {
-            let text = match &sheet {
+            let text = match sheet.as_ref().and_then(|s| s.first()) {
                 Some(sheet) => t!(
                     self,
                     "app-exported-sheet",

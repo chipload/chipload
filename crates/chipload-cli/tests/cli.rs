@@ -1542,8 +1542,14 @@ fn run_writes_a_setup_sheet_next_to_the_gcode() {
     let project = corpus("jobs/v11/two_tools.chipload");
     let out = chipload(&["run", path(&project), "-o", path(&dir.join("part.nc"))]);
     assert!(out.status.success(), "{}", text(&out.stderr));
-    assert!(text(&out.stdout).contains("part-sheet.html (setup sheet)"));
-    let sheet = std::fs::read_to_string(dir.join("part-sheet.html")).unwrap();
+    // Beside each program, named as it is (issue #17: LinuxCNC's Setup tab finds it).
+    assert!(text(&out.stdout).contains("part-1-T2.html (setup sheet)"));
+    assert!(text(&out.stdout).contains("part-2-T1.html (setup sheet)"));
+    let sheet = std::fs::read_to_string(dir.join("part-1-T2.html")).unwrap();
+    assert_eq!(
+        sheet,
+        std::fs::read_to_string(dir.join("part-2-T1.html")).unwrap()
+    );
     assert!(sheet.contains("1. part-1-T2.nc") && sheet.contains("2. part-2-T1.nc"));
     assert!(sheet.contains("Setup sheet: two_tools.chipload"));
     assert!(sheet.contains(concat!("written by chipload ", env!("CARGO_PKG_VERSION"))));
@@ -3110,7 +3116,7 @@ fn run_part_writes_that_part_as_if_the_others_were_off() {
         std::fs::read_to_string(&off).unwrap()
     );
     // The sheet names the part.
-    let sheet = std::fs::read_to_string(dir.join("only-sheet.html")).unwrap();
+    let sheet = std::fs::read_to_string(dir.join("only.html")).unwrap();
     assert!(sheet.contains("two_parts.chipload, part part B"), "{sheet}");
     // Both parts: the whole project.
     let (both, whole) = (dir.join("both.nc"), dir.join("whole.nc"));

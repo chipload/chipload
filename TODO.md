@@ -59,7 +59,7 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - ~~LinuxCNC: one program with `T n M6`~~ (his M6 remap measures the tool; no G43); no
      G49 or G54 in any post's header (they undo his tool length and work offset); the
      LinuxCNC "not yet tested" note gone (he air-cut it);
-   - the setup sheet named after the program (`out.ngc` → `out.html`) for LinuxCNC's
+   - ~~the setup sheet named after the program~~ (`out.ngc` → `out.html`) for LinuxCNC's
      Setup tab, one copy per file;
    - *Path blending (G64 P)* on the machine, 0 to 0.05 mm (the checker's limit), 0.01
      by default;

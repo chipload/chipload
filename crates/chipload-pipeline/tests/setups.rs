@@ -218,12 +218,18 @@ fn every_setup_is_exported_at_once_or_nothing_is() {
         done.setups.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
         [1, 2]
     );
-    assert_eq!(done.sheets.len(), 2);
     let runs = run_setups(&job, None).unwrap();
     let want: Vec<_> = runs
         .iter()
         .flat_map(|(_, r)| r.files.iter().map(|f| (f.path(&output), f.gcode.clone())))
         .collect();
+    // A sheet beside each program, named as it is (issue #17).
+    assert_eq!(
+        done.sheets,
+        want.iter()
+            .map(|(p, _)| p.with_extension("html"))
+            .collect::<Vec<_>>()
+    );
     assert_eq!(
         done.files,
         want.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>()

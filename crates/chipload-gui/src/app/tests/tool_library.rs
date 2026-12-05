@@ -106,7 +106,7 @@ mod library {
         let project = out.join("lower.chipload");
         assert!(app.save_project(&project));
         assert!(app.export_gcode(&out.join("lower.nc")));
-        let sheet = std::fs::read_to_string(out.join("lower-sheet.html")).unwrap();
+        let sheet = std::fs::read_to_string(out.join("lower.html")).unwrap();
         assert!(sheet.contains("Setup sheet: lower.chipload"));
         assert!(sheet.contains("1. lower.nc"));
         assert!(
@@ -114,14 +114,14 @@ mod library {
                 .as_ref()
                 .unwrap()
                 .0
-                .contains("setup sheet lower-sheet.html")
+                .contains("setup sheet lower.html")
         );
 
         // Turned off, and kept so for next time.
         app.set_setup_sheet(false);
         assert!(app.export_gcode(&out.join("again.nc")));
         assert!(out.join("again.nc").exists());
-        assert!(!out.join("again-sheet.html").exists());
+        assert!(!out.join("again.html").exists());
         let mut again = ChiploadApp::default();
         again.set_settings_dir(Some(dir));
         assert!(!again.prefs.setup_sheet);

@@ -1,7 +1,10 @@
 # Setup sheet
 
 With the G-code, Chipload writes a **setup sheet** for the operator: an HTML page next to
-it, `part-sheet.html`. Open it in a browser, or print it. It holds:
+it with the program's name, `part.html` beside `part.nc`. With a file per tool, each file
+gets its copy (`part-1-T1.html`, `part-2-T2.html`, the same sheet), so LinuxCNC's *Setup*
+tab (QtDragon and others) shows it beside whichever program is loaded. Open it in a
+browser, or print it. It holds:
 
 - **Time:** the estimated cycle time.
 - **Stock and zero:** the stock's size and thickness, where X0 Y0 and Z0 are, and the

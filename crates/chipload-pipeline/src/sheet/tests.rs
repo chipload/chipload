@@ -33,6 +33,6 @@ fn text_is_escaped_to_ascii() {
 fn the_sheet_sits_next_to_the_gcode() {
     assert_eq!(
         sheet_path(Path::new("out/part.nc")),
-        Path::new("out/part-sheet.html")
+        Path::new("out/part.html")
     );
 }

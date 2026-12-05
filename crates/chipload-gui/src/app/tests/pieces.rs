@@ -22,10 +22,16 @@ fn a_setup_in_pieces_is_drawn_previewed_and_exported_piece_by_piece() {
     assert_eq!(suffixes, ["-A1-1-T1", "-A1-2-T2", "-A2-1-T1", "-A2-2-T2"]);
     let dir = temp_dir("pieces-export");
     assert!(app.export_gcode(&dir.join("table.nc")));
-    for name in ["table-A1-1-T1.nc", "table-A2-2-T2.nc", "table-sheet.html"] {
+    // The pieces' one sheet beside each program, named as it is (issue #17).
+    for name in [
+        "table-A1-1-T1.nc",
+        "table-A2-2-T2.nc",
+        "table-A1-1-T1.html",
+        "table-A2-2-T2.html",
+    ] {
         assert!(dir.join(name).exists(), "{name}");
     }
-    let sheet = std::fs::read_to_string(dir.join("table-sheet.html")).unwrap();
+    let sheet = std::fs::read_to_string(dir.join("table-A1-1-T1.html")).unwrap();
     assert!(sheet.contains("Piece A2"), "the sheet's pieces");
     draw_properties(&mut app);
 }

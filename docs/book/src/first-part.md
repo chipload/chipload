@@ -75,7 +75,7 @@ the first steps ([below](#starting-from-a-drawing-file)).
      without asking, as Ctrl+S saves, so a changed depth is one key away from the machine.
      The project remembers its file for next time. *File > Export G-code as…*
      (Ctrl+Shift+E) always asks.
-   - Next to the G-code comes a setup sheet (`plate-sheet.html`) for the operator: stock,
+   - Next to the G-code comes a setup sheet (`plate.html`) for the operator: stock,
      zero, tools in order, operations and times.
 10. **Save the project:** Ctrl+S, as `plate.chipload`.
 
@@ -90,7 +90,7 @@ for at in -65,-35 65,-35 65,35 -65,35; do
 done
 chipload op add plate.chipload profile --shapes 1 2 3 4 5 --through
 chipload plan plate.chipload                       # warnings, cycle time, chip load
-chipload run plate.chipload -o plate.nc            # checked G-code and plate-sheet.html
+chipload run plate.chipload -o plate.nc            # checked G-code and plate.html
 ```
 
 - `new` takes the rest from your library's defaults, as the dialog does; `--fit 10` in

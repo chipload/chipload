@@ -278,8 +278,13 @@ fn the_sheet_is_written_next_to_the_gcode() {
     let result = run_job(&job).unwrap();
     let dir = std::env::temp_dir().join(format!("chipload-sheet-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = write_setup_sheet(&job, &result, &dir.join("part.nc"), &info("two_tools")).unwrap();
-    assert_eq!(path, dir.join("part-sheet.html"));
+    let paths = write_setup_sheet(&job, &result, &dir.join("part.nc"), &info("two_tools")).unwrap();
+    // One copy beside each program, named as it is (issue #17).
+    assert_eq!(
+        paths,
+        [dir.join("part-1-T2.html"), dir.join("part-2-T1.html")]
+    );
+    let path = paths[0].clone();
     assert!(
         std::fs::read_to_string(&path)
             .unwrap()
