@@ -2,7 +2,7 @@
 (Not yet tested on a real MASSO machine: check the program and air-cut first.)
 (Tool 1: 6.000 mm)
 (Work zero: stock bottom left corner = drawing X-77.000 Y-55.755, Z0 = stock top)
-G21 G90 G17 G94 G40 G80 G54
+G21 G90 G17 G94 G40 G80
 M3 S18000
 G4 P3000
 G0 Z5.000

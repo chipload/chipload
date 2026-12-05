@@ -14,7 +14,7 @@
 (G4 P below is in seconds. If Mach is set to read it in milliseconds, the wait is too short:)
 (set the spindle spin-up delay in Mach instead.)
 {% endif %}
-{{ units_word }} G90 G17 G94 G40 G49 G80 G54 G91.1
+{{ units_word }} G90 G17 G94 G40 G80 G91.1
 {{ "M3" if spindle == "cw" else "M4" }} S{{ rpm }}
 {% if dwell is not none %}
 G4 P{{ dwell }}

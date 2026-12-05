@@ -9,7 +9,7 @@
 {% if work_zero is not none %}
 ; Work zero: {{ work_zero }}
 {% endif %}
-{{ units_word }} G90 G17 G94 G40 G49 G80 G54
+{{ units_word }} G90 G17 G94 G40 G80
 {{ "M3" if spindle == "cw" else "M4" }} S{{ rpm }}
 {% if dwell is not none %}
 G4 P{{ dwell }}

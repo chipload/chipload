@@ -6,7 +6,7 @@ Five are built in:
 | Post | For | Files | Tool changes |
 |---|---|---|---|
 | `grbl` | GRBL 1.1, grblHAL, FluidNC and Carbide Motion routers (and senders such as UGS, CNCjs, gSender) | `.nc` | one file per tool, or one file with `T… M6` for a sender that handles the change |
-| `linuxcnc` | LinuxCNC | `.ngc` | one file per tool |
+| `linuxcnc` | LinuxCNC | `.ngc` | one file per tool, or one file with `T… M6` for a machine whose M6 sets the tool's length (a tool setter's remap) |
 | `mach3` | Mach3 and Mach4 | `.tap` | one file per tool |
 | `masso` | MASSO G2 and G3 | `.nc` | one file per tool |
 | `acorn` | Centroid Acorn and other CNC12 controls | `.cnc` | one file per tool |
@@ -14,9 +14,14 @@ Five are built in:
 `chipload post list` names the controllers each post is for, and so does the *Post* list
 in the app.
 
-**Only the GRBL post has been run on a real controller so far.** The others' programs say
-so in a header comment: check the program and air-cut before you cut. If you run one of
-them successfully, please report it.
+**The GRBL and LinuxCNC posts have been run on real controllers** (LinuxCNC 2.9 by a
+tester, air-cut). The others' programs say they haven't in a header comment: check the
+program and air-cut before you cut. If you run one of them successfully, please report it.
+
+No post writes G49 or G54: the program runs in the work offset you chose and keeps the
+tool length your controller has, as measured with a tool setter. With one file and
+`T… M6`, LinuxCNC's M6 must set the new tool's length itself (a remap that measures it, or
+a tool changer with its tool table); the program writes no G43.
 
 Every post writes arcs as G2/G3, mm and absolute coordinates, and waits 3 s after starting
 the spindle. Each writes its controller's own dialect, from the controller's own manual:

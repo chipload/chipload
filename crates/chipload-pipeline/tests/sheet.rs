@@ -132,12 +132,17 @@ fn the_sheet_says_what_the_operator_needs() {
 
 #[test]
 fn the_sheet_warns_of_the_spoilboard_and_untested_posts() {
+    // LinuxCNC was air-cut by a tester (issue #17): its sheet no longer warns.
     let job = load_job(&corpus("jobs/v15/linuxcnc_helix.chipload")).unwrap();
     let result = run_job(&job).unwrap();
     let sheet = setup_sheet(&job, &result, Path::new("part.ngc"), &info("helix"));
-    assert!(sheet.contains("Post LinuxCNC: Not yet tested on a real LinuxCNC machine"));
+    assert!(!sheet.contains("Not yet tested"));
     assert!(sheet.contains("0.3 mm into the spoilboard"));
     assert!(sheet.contains("tabs</span>"));
+    let job = load_job(&corpus("jobs/v15/mach3_helix.chipload")).unwrap();
+    let result = run_job(&job).unwrap();
+    let sheet = setup_sheet(&job, &result, Path::new("part.tap"), &info("helix"));
+    assert!(sheet.contains("Not yet tested on a real Mach3 or Mach4 machine"));
 }
 
 #[test]

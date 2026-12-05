@@ -5,7 +5,7 @@
 (Work zero: drawing origin = drawing X0.000 Y0.000, Z0 = stock top)
 (G4 P below is in seconds. If Mach is set to read it in milliseconds, the wait is too short:)
 (set the spindle spin-up delay in Mach instead.)
-G21 G90 G17 G94 G40 G49 G80 G54 G91.1
+G21 G90 G17 G94 G40 G80 G91.1
 M3 S18000
 G4 P3.000
 G0 Z5.000

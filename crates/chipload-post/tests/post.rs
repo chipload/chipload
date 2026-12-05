@@ -126,6 +126,49 @@ fn a_post_without_tool_changes_refuses_one_file_with_m6() {
     assert_eq!(text.matches(" M6\n").count(), 2, "{text}");
 }
 
+#[test]
+fn linuxcnc_writes_one_program_with_m6_and_no_offsets_of_its_own() {
+    // Issue #17: a tester's M6 remap measures each tool, so one program with T... M6 does;
+    // G43 would apply a table's length over the measured one, and G49 or G54 cancel the
+    // operator's tool length and work offset.
+    let post = load_builtin_post("linuxcnc").unwrap();
+    assert_eq!(post.tool_changes, [ToolChange::Files, ToolChange::Program]);
+    let tool = |id: i64, diameter: f64| Tool {
+        id,
+        name: None,
+        library_uid: None,
+        kind: ToolType::Endmill,
+        diameter,
+        flutes: None,
+        center_cutting: None,
+        rpm: Some(18000.0),
+        angle: None,
+        tip_diameter: None,
+        corner_radius: None,
+    };
+    let parts = [
+        ToolPart {
+            program: program(Spindle::Cw),
+            tool: tool(1, 6.0),
+            operations: vec![chipload_job::OpRef::op(0)],
+        },
+        ToolPart {
+            program: program(Spindle::Cw),
+            tool: tool(2, 3.0),
+            operations: vec![chipload_job::OpRef::op(1)],
+        },
+    ];
+    let text = render_with_tool_changes(&parts, &post, None, chipload_job::Units::Mm).unwrap();
+    assert!(text.contains("T1 M6\n") && text.contains("T2 M6\n"), "{text}");
+    for code in ["G43", "G49", "G54"] {
+        assert!(!text.contains(code), "{code} in\n{text}");
+    }
+    assert!(!text.contains("Not yet tested"), "{text}");
+    // Each tool's spindle starts after its change, and stops before the next.
+    let change = text.find("T2 M6").unwrap();
+    assert!(text[..change].trim_end().ends_with("M5"), "{text}");
+}
+
 // -- user posts and the LinuxCNC and Mach posts (docs/specs/user-posts.md)
 
 fn posts_dir(name: &str) -> std::path::PathBuf {
@@ -177,7 +220,8 @@ fn every_builtin_post_renders_a_program_the_checker_passes() {
         "{linuxcnc}"
     );
     assert!(linuxcnc.contains("G64 P0.01") && linuxcnc.contains("G91.1"));
-    assert!(linuxcnc.contains("Not yet tested"));
+    // Air-cut by a tester (issue #17).
+    assert!(!linuxcnc.contains("Not yet tested"));
     let mach = render_program(&program(Spindle::Cw), &load_builtin_post("mach3").unwrap()).unwrap();
     assert!(mach.contains("G91.1") && !mach.contains("G64"), "{mach}");
     assert!(mach.contains("G4 P3.000"));

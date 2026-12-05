@@ -48,7 +48,7 @@ One of: `"mm"`, `"inch"`.
 | Name | File extension | Decimals | Arcs | Spindle wait (s) | Tool changes | Note |
 |---|---|---|---|---|---|---|
 | `grbl` | `.nc` | 3 | G2/G3 | 3 | files, program |  |
-| `linuxcnc` | `.ngc` | 3 | G2/G3 | 3 | files | Not yet tested on a real LinuxCNC machine: check the program and air-cut first. |
+| `linuxcnc` | `.ngc` | 3 | G2/G3 | 3 | files, program |  |
 | `mach3` | `.tap` | 3 | G2/G3 | 3 | files | Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first. |
 | `masso` | `.nc` | 3 | G2/G3 | 3 | files | Not yet tested on a real MASSO machine: check the program and air-cut first. |
 | `acorn` | `.cnc` | 3 | G2/G3 | 3 | files | Not yet tested on a real Centroid machine: check the program and air-cut first. |

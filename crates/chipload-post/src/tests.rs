@@ -54,8 +54,11 @@ fn grbl_config_loads() {
 #[test]
 fn posts_not_tested_on_a_machine_say_so_in_their_note() {
     // Shown on the setup sheet (docs/specs/setup-sheet.md §2).
-    assert_eq!(load_builtin_post("grbl").unwrap().note, None);
-    for name in ["linuxcnc", "mach3"] {
+    // LinuxCNC was air-cut by a tester (issue #17).
+    for name in ["grbl", "linuxcnc"] {
+        assert_eq!(load_builtin_post(name).unwrap().note, None, "{name}");
+    }
+    for name in ["mach3", "masso", "acorn"] {
         let note = load_builtin_post(name).unwrap().note.unwrap();
         assert!(note.starts_with("Not yet tested on a real"), "{note}");
     }

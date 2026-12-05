@@ -56,9 +56,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      profiles and closed follow paths merge segments under 0.02 mm when the result still
      passes its check (pockets not: a font's pocket failed its wall check). Perhaps later:
      the oval as tangent arcs (biarcs), so there is nothing to merge;
-   - LinuxCNC: one program with `T n M6` (his M6 remap measures the tool); no G49 or G54
-     in the header (they undo his tool length and work offset), the other posts checked
-     too; the "not yet tested" note goes (he air-cut it);
+   - ~~LinuxCNC: one program with `T n M6`~~ (his M6 remap measures the tool; no G43); no
+     G49 or G54 in any post's header (they undo his tool length and work offset); the
+     LinuxCNC "not yet tested" note gone (he air-cut it);
    - the setup sheet named after the program (`out.ngc` → `out.html`) for LinuxCNC's
      Setup tab, one copy per file;
    - *Path blending (G64 P)* on the machine, 0 to 0.05 mm (the checker's limit), 0.01

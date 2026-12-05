@@ -1,9 +1,8 @@
 %
 (Chipload - LinuxCNC)
-(Not yet tested on a real LinuxCNC machine: check the program and air-cut first.)
 (Tool 1: 6.000 mm)
 (Work zero: drawing origin = drawing X0.000 Y0.000, Z0 = stock top)
-G21 G90 G17 G94 G40 G49 G80 G54 G91.1
+G21 G90 G17 G94 G40 G80 G91.1
 G64 P0.01
 M3 S18000
 G4 P3.000
