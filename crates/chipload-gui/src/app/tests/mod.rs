@@ -66,6 +66,7 @@ mod statistics;
 mod stock;
 mod styles;
 mod tab_markers;
+mod text_along;
 mod texts;
 mod three_d_view;
 mod tool_library;

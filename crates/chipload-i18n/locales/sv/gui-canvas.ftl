@@ -11,6 +11,10 @@ canvas-select-similar = Markera liknande
 canvas-select-similar-hover = Cirklar med samma diameter på alla lager, eller former av samma storlek på detta lager. Ctrl: lägg till i markeringen
 canvas-select-inside = Markera inuti
 canvas-select-inside-hover = De slutna formerna inuti denna: en dels fickor och hål. Ctrl: lägg till i markeringen
+canvas-text-along = Text längs den här formen
+canvas-text-along-hover = Lägg de markerade texterna längs den markerade formen, var och en där den är; bokstäverna följer formen när den ändras
+canvas-text-along-new = Ny text längs den här formen
+canvas-text-along-new-hover = En ny text halvvägs längs den markerade formen; bokstäverna följer formen när den ändras (även T med en form markerad)
 canvas-right-click-hint = Högerklicka på en kontur för att markera dess lager.
 
 # Hovering a ring's start marker.

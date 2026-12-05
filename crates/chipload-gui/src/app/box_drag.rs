@@ -113,6 +113,12 @@ impl ChiploadApp {
             }
             ShapeFrom::Text(id) => {
                 let text = drawing.texts.iter().find(|t| t.id == id)?.clone();
+                // Along a shape: the box round its letters (text-along-shape.md §5).
+                if text.along.is_some() {
+                    let job = self.edit.as_ref().map(|e| &e.job)?;
+                    let placed = chipload_pipeline::box_handles::along_text_box(job, id)?;
+                    return Some((BoxOf::Whole(from.into()), placed));
+                }
                 let key = SizeKey::Text(Box::new(text.clone()));
                 let fonts = self.font_source();
                 let job = self.edit.as_ref().map(|e| &e.job)?;
@@ -212,10 +218,23 @@ impl ChiploadApp {
     /// them one way (docs/specs/scale-and-stretch.md §3).
     pub(super) fn box_handle_points(&mut self) -> Vec<(BoxHandle, Point)> {
         let reach = TURN_HANDLE_PX / self.view.scale;
+        // A text along a shape has no turn of its own: the shape turns it.
+        let along: Vec<u64> = self.edit.as_ref().map_or_else(Vec::new, |e| {
+            e.job
+                .drawing
+                .texts
+                .iter()
+                .filter(|t| t.along.is_some())
+                .map(|t| t.id)
+                .collect()
+        });
         let with_sides = |of: &BoxOf, b: &PlacedBox| {
             let mut handles = box_handles(b, reach);
             if matches!(of, BoxOf::Shapes(_)) {
                 handles.extend(side_handles(b));
+            }
+            if matches!(of, BoxOf::Whole(Source::Text(id)) if along.contains(id)) {
+                handles.retain(|(h, _)| *h != BoxHandle::Turn);
             }
             handles
         };
@@ -238,7 +257,9 @@ impl ChiploadApp {
         };
         let c = b.corners();
         let edge = ((c[1].0 + c[2].0) / 2.0, (c[1].1 + c[2].1) / 2.0);
-        let turn = box_handles(&b, TURN_HANDLE_PX / self.view.scale)
+        // The handles shown, so a box without a turn handle has no line out to one.
+        let turn = self
+            .box_handle_points()
             .into_iter()
             .find(|(h, _)| *h == BoxHandle::Turn)
             .map_or(edge, |(_, p)| p);
@@ -481,7 +502,16 @@ impl ChiploadApp {
                 let Some(text) = drawing.texts.iter().find(|t| t.id == id).cloned() else {
                     return;
                 };
-                let moved = text_in_box(&text, drag.start.size, &drag.now, drag.free);
+                let moved = if text.along.is_some() {
+                    chipload_pipeline::box_handles::along_text_in_box(
+                        &text,
+                        &drag.start,
+                        &drag.now,
+                        drag.free,
+                    )
+                } else {
+                    text_in_box(&text, drag.start.size, &drag.now, drag.free)
+                };
                 self.set_text(id, &moved);
             }
             Source::Model(id) => {

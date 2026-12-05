@@ -11,6 +11,10 @@ canvas-select-similar = Ähnliche auswählen
 canvas-select-similar-hover = Kreise gleichen Durchmessers auf jedem Layer oder gleich große Formen auf diesem Layer. Strg: zur Auswahl hinzufügen
 canvas-select-inside = Innenliegende auswählen
 canvas-select-inside-hover = Die geschlossenen Formen innerhalb dieser: Taschen und Bohrungen eines Teils. Strg: zur Auswahl hinzufügen
+canvas-text-along = Text entlang dieser Form
+canvas-text-along-hover = Die ausgewählten Texte entlang der ausgewählten Form setzen, jeden dort, wo er ist; ihre Buchstaben folgen ihr, wenn sie sich ändert
+canvas-text-along-new = Neuer Text entlang dieser Form
+canvas-text-along-new-hover = Ein neuer Text auf halber Länge der ausgewählten Form; seine Buchstaben folgen ihr, wenn sie sich ändert (auch T bei ausgewählter Form)
 canvas-right-click-hint = Rechtsklick auf eine Kontur wählt ihren Layer.
 
 # Hovering a ring's start marker.

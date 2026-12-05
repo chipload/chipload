@@ -322,19 +322,64 @@ pub(in crate::app) fn text_form(
                 finished |= response.drag_stopped() || response.lost_focus();
                 ui.end_row();
                 let (w, h) = size.unwrap_or((0.0, 0.0));
-                // On an arc (docs/specs/text-on-arc.md §5): the circle's radius, side and
-                // angle; the position is its centre, and anchor and turn don't apply.
-                ui.label(t!(ui, "forms-text-arc"))
-                    .on_hover_text(t!(ui, "forms-text-arc-hover"));
-                let mut on_arc = draft.arc.is_some();
-                if ui
-                    .add_enabled(letters_editable, egui::Checkbox::without_text(&mut on_arc))
-                    .changed()
-                {
-                    draft = if on_arc {
-                        onto_arc(&draft, (w, h))
-                    } else {
-                        off_arc(&draft)
+                // Its line: straight, on an arc (docs/specs/text-on-arc.md §5) or along a
+                // drawn shape (text-along-shape.md §5). A change goes through straight.
+                #[derive(Clone, Copy, PartialEq)]
+                enum Line {
+                    Straight,
+                    Arc,
+                    Along,
+                }
+                let line = if draft.along.is_some() {
+                    Line::Along
+                } else if draft.arc.is_some() {
+                    Line::Arc
+                } else {
+                    Line::Straight
+                };
+                let line_name = |ui: &egui::Ui, line: Line| match line {
+                    Line::Straight => t!(ui, "forms-text-straight"),
+                    Line::Arc => t!(ui, "forms-text-arc"),
+                    Line::Along => t!(ui, "forms-text-along"),
+                };
+                let can_follow = edit.job.drawing.shapes.iter().any(|s| s.is_drawn());
+                let mut chosen = line;
+                ui.label(t!(ui, "forms-text-line"))
+                    .on_hover_text(t!(ui, "forms-text-line-hover"));
+                ui.add_enabled_ui(letters_editable, |ui| {
+                    egui::ComboBox::from_id_salt(("text-line", id))
+                        .selected_text(line_name(ui, line))
+                        .show_ui(ui, |ui| {
+                            let name = line_name(ui, Line::Straight);
+                            ui.selectable_value(&mut chosen, Line::Straight, name);
+                            let name = line_name(ui, Line::Arc);
+                            ui.selectable_value(&mut chosen, Line::Arc, name)
+                                .on_hover_text(t!(ui, "forms-text-arc-hover"));
+                            let name = line_name(ui, Line::Along);
+                            let hover = if can_follow {
+                                t!(ui, "forms-text-along-hover")
+                            } else {
+                                t!(ui, "forms-text-along-none")
+                            };
+                            ui.add_enabled_ui(can_follow, |ui| {
+                                ui.selectable_value(&mut chosen, Line::Along, name)
+                                    .on_hover_text(&hover)
+                                    .on_disabled_hover_text(&hover);
+                            });
+                        });
+                });
+                if chosen != line {
+                    let straight = match line {
+                        Line::Straight => draft.clone(),
+                        Line::Arc => off_arc(&draft),
+                        Line::Along => {
+                            chipload_pipeline::texts::straight_where_it_is(&edit.job, &draft, id)
+                        }
+                    };
+                    draft = match chosen {
+                        Line::Straight => straight,
+                        Line::Arc => onto_arc(&straight, (w, h)),
+                        Line::Along => onto_along(&edit.job, &straight, (w, h)),
                     };
                     finished = true;
                 }
@@ -378,6 +423,78 @@ pub(in crate::app) fn text_form(
                     ui.label(t!(ui, "forms-position")).on_hover_text(t!(
                         ui,
                         "forms-text-arc-centre-hover",
+                        unit = crate::units::unit(ui.ctx())
+                    ));
+                    let hover = t!(ui, "forms-text-reset-position");
+                    let shown = (draft.x, draft.y);
+                    finished |= position_cells(ui, shown, (&mut draft.x, &mut draft.y), &hover);
+                    ui.end_row();
+                } else if let Some(mut along) = draft.along {
+                    // Along a shape: which, which way, how far to the letters' left; the
+                    // position is the point it sits nearest to.
+                    ui.label(t!(ui, "forms-text-along-shape"))
+                        .on_hover_text(t!(ui, "forms-text-along-shape-hover"));
+                    let lang = crate::i18n::Lang::lang(&*ui);
+                    let label = |shape: &chipload_job::Shape| {
+                        let kind = super::super::drawing::kind_text(&lang, Some(&shape.geometry));
+                        match &shape.name {
+                            Some(name) => format!("{name} (S{}, {kind})", shape.id),
+                            None => format!("S{} ({kind})", shape.id),
+                        }
+                    };
+                    let shown = edit
+                        .job
+                        .drawing
+                        .shapes
+                        .iter()
+                        .find(|s| s.id == along.shape)
+                        .map_or_else(|| format!("S{}", along.shape), label);
+                    let before = along.shape;
+                    ui.add_enabled_ui(letters_editable, |ui| {
+                        egui::ComboBox::from_id_salt(("text-along-shape", id))
+                            .selected_text(shown)
+                            .show_ui(ui, |ui| {
+                                for shape in edit.job.drawing.shapes.iter().filter(|s| s.is_drawn())
+                                {
+                                    ui.selectable_value(&mut along.shape, shape.id, label(shape));
+                                }
+                            });
+                    });
+                    if along.shape != before {
+                        // Read left to right where it lands on the new shape.
+                        if let Some(suggested) = chipload_pipeline::texts_along::suggested(
+                            &edit.job,
+                            along.shape,
+                            (draft.x, draft.y),
+                        ) {
+                            along.reversed = suggested.reversed;
+                        }
+                        finished = true;
+                    }
+                    ui.end_row();
+                    ui.label(t!(ui, "forms-text-along-reversed"))
+                        .on_hover_text(t!(ui, "forms-text-along-reversed-hover"));
+                    finished |= ui
+                        .add_enabled(
+                            letters_editable,
+                            egui::Checkbox::without_text(&mut along.reversed),
+                        )
+                        .changed();
+                    ui.end_row();
+                    ui.label(t!(ui, "forms-text-along-offset"))
+                        .on_hover_text(t!(ui, "forms-text-along-offset-hover"));
+                    let response = ui.add_enabled(
+                        letters_editable,
+                        crate::units::length(&mut along.offset)
+                            .range(-1000.0..=1000.0)
+                            .speed(0.1),
+                    );
+                    finished |= response.drag_stopped() || response.lost_focus();
+                    ui.end_row();
+                    draft.along = Some(along);
+                    ui.label(t!(ui, "forms-position")).on_hover_text(t!(
+                        ui,
+                        "forms-text-along-position-hover",
                         unit = crate::units::unit(ui.ctx())
                     ));
                     let hover = t!(ui, "forms-text-reset-position");
@@ -948,6 +1065,33 @@ fn onto_arc(text: &chipload_job::Text, size: (f64, f64)) -> chipload_job::Text {
             side: chipload_job::ArcSide::Top,
             angle: chipload_job::ArcSide::Top.default_angle(),
         }),
+        ..text.clone()
+    }
+}
+
+/// `text` (straight, its box `size`) put along the drawn shape nearest its middle,
+/// centred at the point of it nearest that middle and reading left to right there
+/// (docs/specs/text-along-shape.md §5). Unchanged without a drawn shape.
+fn onto_along(
+    job: &chipload_job::Job,
+    text: &chipload_job::Text,
+    size: (f64, f64),
+) -> chipload_job::Text {
+    let (x0, y0) = chipload_pipeline::texts::box_corner(text, size);
+    let middle = (x0 + size.0 / 2.0, y0 + size.1 / 2.0);
+    let along = chipload_pipeline::texts_along::nearest_shape(job, middle)
+        .and_then(|shape| chipload_pipeline::texts_along::suggested(job, shape, middle));
+    let Some(along) = along else {
+        return text.clone();
+    };
+    chipload_job::Text {
+        x: middle.0,
+        y: middle.1,
+        anchor: chipload_job::TextAnchor::Center,
+        rotation: 0.0,
+        align: chipload_job::TextAlign::Center,
+        arc: None,
+        along: Some(along),
         ..text.clone()
     }
 }

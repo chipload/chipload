@@ -315,6 +315,43 @@ pub fn text_in_box(text: &Text, size: (f64, f64), b: &PlacedBox, free: bool) -> 
     }
 }
 
+/// A text along a shape's box: round its letters as they are, unturned (it has no turn of
+/// its own; docs/specs/text-along-shape.md §5). None without letters.
+pub fn along_text_box(job: &chipload_job::Job, id: u64) -> Option<PlacedBox> {
+    let mut lo = (f64::INFINITY, f64::INFINITY);
+    let mut hi = (f64::NEG_INFINITY, f64::NEG_INFINITY);
+    for shape in job.drawing.shapes.iter().filter(|s| s.text() == Some(id)) {
+        for segment in shape.segments() {
+            let (a, b) = segment.to_primitive().bounds();
+            lo = (lo.0.min(a.0), lo.1.min(a.1));
+            hi = (hi.0.max(b.0), hi.1.max(b.1));
+        }
+    }
+    lo.0.is_finite().then_some(PlacedBox {
+        corner: lo,
+        size: (hi.0 - lo.0, hi.1 - lo.1),
+        rotation: 0.0,
+    })
+}
+
+/// A text along a shape, its box dragged from `start` to `now`: moved as far as the box's
+/// centre (so it slides to the point of its shape nearest there), its height scaled with
+/// the box (rounded to 0.1 mm unless `free`). A turn is ignored: the shape turns it.
+pub fn along_text_in_box(text: &Text, start: &PlacedBox, now: &PlacedBox, free: bool) -> Text {
+    let (from, to) = (start.center(), now.center());
+    let height = if now.size == start.size || start.size.1 <= 0.0 {
+        text.height
+    } else {
+        stepped(text.height * now.size.1 / start.size.1, SIZE_STEP_MM, free)
+    };
+    Text {
+        x: text.x + to.0 - from.0,
+        y: text.y + to.1 - from.1,
+        height,
+        ..text.clone()
+    }
+}
+
 /// How far out a text on an arc reaches: its radius and a capital height (its letters
 /// stand half a height either side of the circle).
 fn ring_radius(text: &Text, arc: &chipload_job::TextArc) -> f64 {

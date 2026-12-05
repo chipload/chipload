@@ -82,6 +82,20 @@ dialogs-explode-image-body = Seine Formen werden zu gezeichneten Formen, die Sie
 dialogs-explode-text-body = Seine Buchstaben werden zu gezeichneten Formen, die Sie bearbeiten, verschieben und löschen können. Die Bearbeitungen fräsen weiter dieselben Formen. Die Wörter können nicht mehr bearbeitet werden.
 dialogs-explode-join = Enden verbinden, die näher liegen als
 dialogs-explode = Auflösen
+dialogs-followed-title =
+    { $count ->
+        [one] Ein Text folgt dieser Form
+       *[other] { $count } Texte folgen diesen Formen
+    }
+dialogs-followed-body =
+    { $texts } { $count ->
+        [one] läuft entlang einer Form, die Sie löschen. Gerade an seinem Platz behalten oder mitlöschen?
+       *[other] laufen entlang Formen, die Sie löschen. Gerade an ihrem Platz behalten oder mitlöschen?
+    }
+dialogs-followed-straighten = Behalten, gerade
+dialogs-followed-straighten-hover = Jeder Text bleibt, wo er ist, auf einer geraden Linie geschrieben
+dialogs-followed-delete = Mitlöschen
+dialogs-followed-delete-hover = Die Texte gehen mit den Formen
 dialogs-join-title = Enden verbinden
 dialogs-join-body = Offene Polylinien unter { $count ->
     [one] der ausgewählten Form

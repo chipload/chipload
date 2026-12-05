@@ -22,6 +22,14 @@ impl ChiploadApp {
         if self.display.three_d {
             self.view_top(); // placed by a click in top view, as drawing is
         }
+        // With one drawn shape selected, the text goes along it at once
+        // (docs/specs/text-along-shape.md §5).
+        if let CanvasSelection::Shapes(_) = self.selection
+            && let [shape] = self.selected_drawn()[..]
+        {
+            self.place_text_along(shape);
+            return;
+        }
         self.enter_edit_mode();
         self.enter_drawing_space();
         self.set_tool(ActiveTool::PlaceText);
@@ -87,6 +95,68 @@ impl ChiploadApp {
                 self.selection = CanvasSelection::whole(Source::Text(id));
                 self.commit();
                 self.set_report(Report::of_messages(report.messages));
+                true
+            }
+            Err(err) => {
+                self.error_report(Report::failed(
+                    t!(self, "texts-write-failed"),
+                    err.message(),
+                ));
+                false
+            }
+        }
+    }
+
+    /// A new text along drawn shape `shape`, halfway along it, selected and open in
+    /// Properties ready to type into, as one undo step. Returns its id.
+    pub fn place_text_along(&mut self, shape: u64) -> Option<u64> {
+        self.commit();
+        let edit = self.edit.as_ref()?;
+        let new =
+            chipload_pipeline::texts::new_along(&edit.job, NEW_TEXT, NEW_TEXT_HEIGHT_MM, shape)?;
+        match add_text(&edit.job, new, &*self.font_source()) {
+            Ok((job, report)) => {
+                if let Some(edit) = self.edit.as_mut() {
+                    edit.job = job;
+                }
+                self.drawing_changed(&[]);
+                self.selection = CanvasSelection::whole(Source::Text(report.id));
+                self.focus = Focus::Text(report.id);
+                self.focus_text_field = true;
+                self.commit();
+                let mut lines = Report::of_messages(report.messages.clone());
+                lines.push(Tone::Info, t!(self, "texts-added-next"));
+                self.set_report(lines);
+                Some(report.id)
+            }
+            Err(err) => {
+                self.error_report(Report::failed(
+                    t!(self, "texts-write-failed"),
+                    err.message(),
+                ));
+                None
+            }
+        }
+    }
+
+    /// Texts `ids` put along drawn shape `shape`, each where it is, as one undo step
+    /// (right-click > Text along this shape).
+    pub fn put_texts_along(&mut self, ids: &[u64], shape: u64) -> bool {
+        self.commit();
+        let Some(edit) = self.edit.as_ref() else {
+            return false;
+        };
+        match chipload_pipeline::texts::put_along(&edit.job, ids, shape, &*self.font_source()) {
+            Ok(job) => {
+                if let Some(edit) = self.edit.as_mut() {
+                    edit.job = job;
+                }
+                self.drawing_changed(&[]);
+                if let [id] = ids {
+                    self.selection = CanvasSelection::whole(Source::Text(*id));
+                    self.focus = Focus::Text(*id);
+                }
+                self.commit();
                 true
             }
             Err(err) => {

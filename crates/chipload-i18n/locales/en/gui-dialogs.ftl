@@ -82,6 +82,20 @@ dialogs-explode-image-body = Its shapes become drawn shapes you can edit, move a
 dialogs-explode-text-body = Its letters become drawn shapes you can edit, move and delete. Operations keep cutting the same shapes. The words can't be edited again.
 dialogs-explode-join = Join ends closer than
 dialogs-explode = Explode
+dialogs-followed-title =
+    { $count ->
+        [one] A text follows this shape
+       *[other] { $count } texts follow these shapes
+    }
+dialogs-followed-body =
+    { $texts } { $count ->
+        [one] runs along a shape you are deleting. Keep it on a straight line where it is, or delete it too?
+       *[other] run along shapes you are deleting. Keep them on straight lines where they are, or delete them too?
+    }
+dialogs-followed-straighten = Keep, straight
+dialogs-followed-straighten-hover = Each text stays where it is, written on a straight line
+dialogs-followed-delete = Delete too
+dialogs-followed-delete-hover = The texts go with the shapes
 dialogs-join-title = Join ends
 dialogs-join-body = Open polylines among the { $count } selected { $count ->
     [one] shape

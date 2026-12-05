@@ -11,6 +11,10 @@ canvas-select-similar = Select similar
 canvas-select-similar-hover = Circles of the same diameter on any layer, or shapes of the same size on this layer. Ctrl: add to the selection
 canvas-select-inside = Select inside
 canvas-select-inside-hover = The closed shapes inside this one: a part's pockets and holes. Ctrl: add to the selection
+canvas-text-along = Text along this shape
+canvas-text-along-hover = Put the selected texts along the selected shape, each where it is; their letters follow it when it changes
+canvas-text-along-new = New text along this shape
+canvas-text-along-new-hover = A new text halfway along the selected shape; its letters follow it when it changes (also T with a shape selected)
 canvas-right-click-hint = Right-click a contour to select its layer.
 
 # Hovering a ring's start marker.

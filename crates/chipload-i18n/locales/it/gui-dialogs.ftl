@@ -82,6 +82,20 @@ dialogs-explode-image-body = Le sue forme diventano forme disegnate che puoi mod
 dialogs-explode-text-body = Le sue lettere diventano forme disegnate che puoi modificare, spostare ed eliminare. Le lavorazioni continuano a lavorare le stesse forme. Le parole non potranno più essere modificate.
 dialogs-explode-join = Unisci estremi più vicini di
 dialogs-explode = Esplodi
+dialogs-followed-title =
+    { $count ->
+        [one] Un testo segue questa forma
+       *[other] { $count } testi seguono queste forme
+    }
+dialogs-followed-body =
+    { $texts } { $count ->
+        [one] segue una forma che stai eliminando. Tenerlo dritto dove si trova, o eliminarlo anche?
+       *[other] seguono forme che stai eliminando. Tenerli dritti dove si trovano, o eliminarli anche?
+    }
+dialogs-followed-straighten = Tieni, dritto
+dialogs-followed-straighten-hover = Ogni testo resta dove si trova, scritto su una linea dritta
+dialogs-followed-delete = Elimina anche
+dialogs-followed-delete-hover = I testi vanno via con le forme
 dialogs-join-title = Unisci estremi
 dialogs-join-body = Le polilinee aperte tra { $count ->
     [one] la forma selezionata

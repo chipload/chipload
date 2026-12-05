@@ -54,9 +54,10 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      the circle's button, the one drawn last showing);
    - ~~a picture as an untraced background~~ built 2026-12-05
      (docs/specs/background-pictures.md, steps 1–4, schema 44 shared with the ellipse);
-   - text along any shape (docs/specs/text-along-shape.md, approved 2026-12-05): step 1
-     (lettering, format, CLI `--along`, following, golden v44_oval_plaque) built; next
-     step 2, the window.
+   - ~~text along any shape~~ built 2026-12-05 (docs/specs/text-along-shape.md, both
+     steps: lettering, `--along`, following, golden v44_oval_plaque; the form's Line
+     choice, T and right-click with a shape, the delete question). Later: words along the
+     sign wizard's oval frame (decision 7).
 0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
    with a side panel; Tom: "leave the tool library as it is for now", he'll say when many
    tools make it a problem. Perhaps later: the oval frame as tangent arcs (biarcs).

@@ -155,6 +155,11 @@ impl ChiploadApp {
                         ui.close();
                     }
                 }
+                // One drawn shape selected: a text along it; with texts selected too,
+                // they go along it (docs/specs/text-along-shape.md §5).
+                if context_start.is_none() && self.text_along_item(ui) {
+                    ui.close();
+                }
                 // What can be done with the selection: groups, the shape library.
                 if context_start.is_none() && !self.framed_shape_ids().is_empty() {
                     ui.separator();
@@ -168,6 +173,37 @@ impl ChiploadApp {
         if let Some(action) = setup_action {
             self.apply_setup_action(action);
         }
+    }
+
+    /// With one drawn shape selected: *New text along this shape*, or with texts selected
+    /// too, *Text along this shape* (docs/specs/text-along-shape.md §5). True when clicked.
+    pub(super) fn text_along_item(&mut self, ui: &mut egui::Ui) -> bool {
+        let (drawn, texts, _) = self.deletion();
+        let [shape] = drawn[..] else {
+            return false;
+        };
+        ui.separator();
+        let texts: Vec<u64> = texts.into_iter().collect();
+        let (label, hover) = if texts.is_empty() {
+            (
+                t!(ui, "canvas-text-along-new"),
+                t!(ui, "canvas-text-along-new-hover"),
+            )
+        } else {
+            (
+                t!(ui, "canvas-text-along"),
+                t!(ui, "canvas-text-along-hover"),
+            )
+        };
+        if !ui.button(label).on_hover_text(hover).clicked() {
+            return false;
+        }
+        if texts.is_empty() {
+            self.place_text_along(shape);
+        } else {
+            self.put_texts_along(&texts, shape);
+        }
+        true
     }
 
     /// The instance a right-click at `pos` is on: its badge, or its outline where no shape

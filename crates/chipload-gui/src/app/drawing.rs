@@ -328,16 +328,7 @@ impl ChiploadApp {
                 }
                 edit.job = job;
                 self.drawing_changed(&[id]);
-                let kind = match self.shape(id).map(|s| &s.geometry) {
-                    Some(g) if chipload_job::edit::is_slot(g) => t!(self, "drawing-kind-slot"),
-                    Some(Geometry::Circle { .. }) => t!(self, "drawing-kind-circle"),
-                    Some(Geometry::Rectangle { .. }) => t!(self, "drawing-kind-rectangle"),
-                    Some(Geometry::Polyline { .. }) => t!(self, "drawing-kind-polyline"),
-                    Some(Geometry::Polygon { .. }) => t!(self, "drawing-kind-polygon"),
-                    Some(Geometry::Spline { .. }) => t!(self, "drawing-kind-spline"),
-                    Some(Geometry::Ellipse { .. }) => t!(self, "drawing-kind-ellipse"),
-                    Some(Geometry::Path { .. }) | None => t!(self, "drawing-shape"),
-                };
+                let kind = kind_text(&*self, self.shape(id).map(|s| &s.geometry));
                 self.set_status(
                     t!(self, "drawing-added", kind = kind, id = id, layer = layer),
                     STATUS_SECONDS,
@@ -618,10 +609,53 @@ impl ChiploadApp {
             self.remove_texts(&texts, imported);
             return;
         }
+        // Texts along a shape that goes: ask whether they stay, straight, or go too
+        // (docs/specs/text-along-shape.md §4).
+        let followed: Vec<u64> = self
+            .edit
+            .as_ref()
+            .map(|e| chipload_pipeline::texts::texts_following(&e.job, &ids))
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|t| !texts.contains(t))
+            .collect();
+        if !followed.is_empty() {
+            self.dialogs.prompt = Some(super::Prompt::DeleteFollowed(Box::new(
+                super::FollowedDeletion {
+                    shapes: ids,
+                    texts,
+                    imported,
+                    followed,
+                },
+            )));
+            return;
+        }
+        self.delete_drawn(ids, texts, imported, false);
+    }
+
+    /// Delete drawn shapes `ids` and texts `texts` as one undo step; the texts that follow
+    /// a deleted shape go straight where they are first when `straighten`.
+    pub(super) fn delete_drawn(
+        &mut self,
+        ids: Vec<u64>,
+        texts: BTreeSet<u64>,
+        imported: bool,
+        straighten: bool,
+    ) {
+        let fonts = self.font_source();
         let Some(edit) = self.edit.as_mut() else {
             return;
         };
         let mut job: Job = edit.job.clone();
+        if straighten {
+            match chipload_pipeline::texts::straighten_texts(&job, &ids, &*fonts) {
+                Ok(out) => job = out,
+                Err(err) => {
+                    self.error_report(Report::of_error(err.message()));
+                    return;
+                }
+            }
+        }
         let mut flagged = Vec::new();
         for &id in &ids {
             match delete_shape(&job, id) {
@@ -698,5 +732,19 @@ impl ChiploadApp {
             // The new or changed shapes are what Properties shows (one thing at a time).
             self.focus = Focus::Selection;
         }
+    }
+}
+
+/// A drawn shape's kind in words: "circle", "slot", "ellipse"…; "shape" for anything else.
+pub(super) fn kind_text(lang: &impl crate::i18n::Lang, geometry: Option<&Geometry>) -> String {
+    match geometry {
+        Some(g) if chipload_job::edit::is_slot(g) => t!(lang, "drawing-kind-slot"),
+        Some(Geometry::Circle { .. }) => t!(lang, "drawing-kind-circle"),
+        Some(Geometry::Rectangle { .. }) => t!(lang, "drawing-kind-rectangle"),
+        Some(Geometry::Polyline { .. }) => t!(lang, "drawing-kind-polyline"),
+        Some(Geometry::Polygon { .. }) => t!(lang, "drawing-kind-polygon"),
+        Some(Geometry::Spline { .. }) => t!(lang, "drawing-kind-spline"),
+        Some(Geometry::Ellipse { .. }) => t!(lang, "drawing-kind-ellipse"),
+        Some(Geometry::Path { .. }) | None => t!(lang, "drawing-shape"),
     }
 }

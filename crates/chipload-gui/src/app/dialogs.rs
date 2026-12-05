@@ -434,6 +434,91 @@ impl ChiploadApp {
             Prompt::StyleName(i, text) => self.style_name_prompt(ctx, i, text),
             Prompt::Explode { of, join, gap } => self.explode_prompt(ctx, of, join, gap),
             Prompt::Join { ids, gap } => self.join_prompt(ctx, ids, gap),
+            Prompt::DeleteFollowed(deletion) => self.delete_followed_prompt(ctx, deletion),
+        }
+    }
+
+    /// Deleting shapes that texts follow (docs/specs/text-along-shape.md §4): the texts
+    /// stay, on a straight line where they are, or go too.
+    fn delete_followed_prompt(
+        &mut self,
+        ctx: &egui::Context,
+        deletion: Box<super::FollowedDeletion>,
+    ) {
+        let names: Vec<String> = self
+            .edit
+            .as_ref()
+            .map(|e| {
+                deletion
+                    .followed
+                    .iter()
+                    .filter_map(|id| e.job.drawing.texts.iter().find(|t| t.id == *id))
+                    .map(chipload_pipeline::texts::text_label)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let names = names.join(", ");
+        // Some(true): straight; Some(false): delete them; None: no answer yet.
+        let mut answer: Option<Option<bool>> = None;
+        let modal = egui::Modal::new(egui::Id::new("delete-followed")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(crate::style::bold(
+                ui,
+                egui::RichText::new(t!(
+                    ui,
+                    "dialogs-followed-title",
+                    count = deletion.followed.len()
+                ))
+                .heading(),
+            ));
+            ui.add_space(4.0);
+            ui.label(t!(
+                ui,
+                "dialogs-followed-body",
+                count = deletion.followed.len(),
+                texts = names.as_str()
+            ));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if accent_button(ui, &t!(ui, "dialogs-followed-straighten"))
+                    .on_hover_text(t!(ui, "dialogs-followed-straighten-hover"))
+                    .clicked()
+                {
+                    answer = Some(Some(true));
+                }
+                if ui
+                    .button(t!(ui, "dialogs-followed-delete"))
+                    .on_hover_text(t!(ui, "dialogs-followed-delete-hover"))
+                    .clicked()
+                {
+                    answer = Some(Some(false));
+                }
+                if ui.button(t!(ui, "common-cancel")).clicked() {
+                    answer = Some(None);
+                }
+            });
+        });
+        if modal.should_close() && answer.is_none() {
+            answer = Some(None);
+        }
+        let Some(choice) = answer else {
+            self.dialogs.prompt = Some(Prompt::DeleteFollowed(deletion));
+            return;
+        };
+        self.dialogs.prompt = None;
+        let super::FollowedDeletion {
+            shapes,
+            mut texts,
+            imported,
+            followed,
+        } = *deletion;
+        match choice {
+            Some(true) => self.delete_drawn(shapes, texts, imported, true),
+            Some(false) => {
+                texts.extend(followed);
+                self.delete_drawn(shapes, texts, imported, false);
+            }
+            None => {}
         }
     }
 

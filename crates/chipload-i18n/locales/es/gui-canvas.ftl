@@ -11,6 +11,10 @@ canvas-select-similar = Seleccionar similares
 canvas-select-similar-hover = Círculos del mismo diámetro en cualquier capa, o formas del mismo tamaño en esta capa. Ctrl: añadir a la selección
 canvas-select-inside = Seleccionar interior
 canvas-select-inside-hover = Las formas cerradas dentro de esta: cajeados y agujeros de una pieza. Ctrl: añadir a la selección
+canvas-text-along = Texto a lo largo de esta forma
+canvas-text-along-hover = Poner los textos seleccionados a lo largo de la forma seleccionada, cada uno donde está; sus letras la siguen cuando cambia
+canvas-text-along-new = Nuevo texto a lo largo de esta forma
+canvas-text-along-new-hover = Un texto nuevo a mitad de la forma seleccionada; sus letras la siguen cuando cambia (también T con una forma seleccionada)
 canvas-right-click-hint = Haz clic derecho en un contorno para seleccionar su capa.
 
 # Hovering a ring's start marker.

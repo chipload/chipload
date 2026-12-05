@@ -220,6 +220,50 @@ pub fn halfway(job: &Job, shape: u64) -> Option<(f64, f64)> {
     track.at(track.length() / 2.0).map(|(p, _)| p)
 }
 
+/// How a text at `point` would go along drawn shape `shape`, reading left to right where
+/// it lands: reversed when the shape runs leftwards there (docs/specs/text-along-shape.md
+/// §5). None if there is no such drawn shape.
+pub fn suggested(job: &Job, shape: u64, point: (f64, f64)) -> Option<TextAlong> {
+    let along = TextAlong {
+        shape,
+        reversed: false,
+        offset: 0.0,
+    };
+    let (pieces, closed) = shape_pieces(job, &along)?;
+    let track = Track::new(pieces, closed);
+    let (_, direction) = track.at(track.nearest(point))?;
+    let (_, cos) = math::sin_cos(direction);
+    Some(TextAlong {
+        reversed: cos < 0.0,
+        ..along
+    })
+}
+
+/// The drawn shape nearest to `point` that a text could follow, by id (the lowest of
+/// equally near ones).
+pub fn nearest_shape(job: &Job, point: (f64, f64)) -> Option<u64> {
+    let mut best: Option<(f64, u64)> = None;
+    for shape in job.drawing.shapes.iter().filter(|s| s.is_drawn()) {
+        let along = TextAlong {
+            shape: shape.id,
+            reversed: false,
+            offset: 0.0,
+        };
+        let Some((pieces, closed)) = shape_pieces(job, &along) else {
+            continue;
+        };
+        let track = Track::new(pieces, closed);
+        let Some(((x, y), _)) = track.at(track.nearest(point)) else {
+            continue;
+        };
+        let d = math::hypot(x - point.0, y - point.1);
+        if best.is_none_or(|(b, _)| d < b) {
+            best = Some((d, shape.id));
+        }
+    }
+    best.map(|(_, id)| id)
+}
+
 /// The track a row of letters `d` mm to their left of the shape follows.
 fn track(pieces: &[Primitive], closed: bool, d: f64) -> Option<Track> {
     let moved: Option<Vec<Primitive>> = pieces.iter().map(|p| offset(p, d)).collect();

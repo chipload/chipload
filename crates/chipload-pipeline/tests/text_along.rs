@@ -59,7 +59,9 @@ fn same_letters(a: &[Vec<PathSegment>], b: &[Vec<PathSegment>], tol: f64) -> boo
             x.len() == y.len()
                 && x.iter().zip(y).all(|(p, q)| {
                     let (p, q) = (p.to_primitive(), q.to_primitive());
-                    let d = |u: (f64, f64), v: (f64, f64)| chipload_core::math::hypot(u.0 - v.0, u.1 - v.1);
+                    let d = |u: (f64, f64), v: (f64, f64)| {
+                        chipload_core::math::hypot(u.0 - v.0, u.1 - v.1)
+                    };
                     d(p.start(), q.start()) < tol && d(p.end(), q.end()) < tol
                 })
         })

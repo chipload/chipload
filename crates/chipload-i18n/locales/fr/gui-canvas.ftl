@@ -11,6 +11,10 @@ canvas-select-similar = Sélectionner les semblables
 canvas-select-similar-hover = Cercles de même diamètre sur tout calque, ou formes de même taille sur ce calque. Ctrl : ajouter à la sélection
 canvas-select-inside = Sélectionner l’intérieur
 canvas-select-inside-hover = Les formes fermées à l’intérieur de celle-ci : poches et trous d’une pièce. Ctrl : ajouter à la sélection
+canvas-text-along = Texte le long de cette forme
+canvas-text-along-hover = Placer les textes sélectionnés le long de la forme sélectionnée, chacun là où il est ; leurs lettres la suivent quand elle change
+canvas-text-along-new = Nouveau texte le long de cette forme
+canvas-text-along-new-hover = Un nouveau texte à mi-longueur de la forme sélectionnée ; ses lettres la suivent quand elle change (aussi T avec une forme sélectionnée)
 canvas-right-click-hint = Clic droit sur un contour pour sélectionner son calque.
 
 # Hovering a ring's start marker.

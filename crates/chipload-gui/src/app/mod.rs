@@ -305,6 +305,19 @@ enum Prompt {
     NewProject(Box<new_project::NewProjectDialog>),
     /// *New* with a project open: the start screen's choices (the user, 2026-11-23).
     Start,
+    /// Delete shapes that texts follow: the texts go straight or go too
+    /// (docs/specs/text-along-shape.md §4).
+    DeleteFollowed(Box<FollowedDeletion>),
+}
+
+/// A deletion waiting for its answer: the drawn shapes and texts Delete takes, whether
+/// imported shapes were selected too (they stay), and the texts that follow those shapes.
+#[derive(Debug, Clone, PartialEq)]
+struct FollowedDeletion {
+    shapes: Vec<u64>,
+    texts: std::collections::BTreeSet<u64>,
+    imported: bool,
+    followed: Vec<u64>,
 }
 
 /// A handle drag in progress: the shape as it was when the drag began, which every frame

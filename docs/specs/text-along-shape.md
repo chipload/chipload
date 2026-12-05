@@ -209,3 +209,13 @@ right, but it may not read well. The report says which line and how tight the be
   - `text add --along` without `--at` puts the text halfway along the shape.
   - Golden `v44_oval_plaque`: the round plaque's two texts along a construction ellipse;
     its oval frame follows them.
+- **Step 2:** the window. The text's form has *Line* (Straight / On an arc / Along a
+  shape); along a shape the **Shape** is chosen from a list of the drawn shapes (their id
+  and kind), not with a pick button on the canvas, and *Position* sets the point it sits
+  nearest. T with one drawn shape selected writes a new "Text" halfway along it, centred
+  and reading left to right there; right-click offers the same (*New text along this
+  shape*) and, with texts selected as well, *Text along this shape*, which puts each at
+  the point nearest its letters' middle (its position stays that middle). The box of a
+  text along a shape has no Turn handle; dragging its Move handle moves its position, so
+  the letters slide to the nearest point. Delete on a followed shape asks: *Keep,
+  straight* or *Delete too* (or Cancel).

@@ -87,6 +87,14 @@ circle, a rectangle or a polygon. Its line runs along the shape, and its letters
 whenever the shape changes. Tick **Construction** on the shape if it is only there to
 write along; or cut it too, as a border the words follow.
 
+**In the window:** select a drawn shape and press **T** (or right-click it: **New text
+along this shape**): a new text goes halfway along it, ready to type into. To put texts
+you have already written along a shape, select them and the shape, right-click: **Text
+along this shape**; each goes to the point of the shape nearest it. In the text's
+properties, **Line** chooses *Straight*, *On an arc* or *Along a shape*; along a shape
+it shows the **Shape**, **Reversed** and **Offset**. The text's Move handle slides it
+along the shape; it has no turn handle, as the shape turns its letters.
+
 - **Which way it reads:** along the shape as it was drawn, or **reversed**. The letters
   always stand upright for the reader. A drawn ellipse or circle runs counter-clockwise,
   so *reversed* writes along its top (letters outside, read clockwise) and as drawn along
@@ -102,9 +110,11 @@ write along; or cut it too, as a border the words follow.
   shape bends tightly. On a bend tighter than the letters are tall, the report notes that
   they close in and may overlap there. A sharp corner turns the letters in one step: a
   smooth shape reads better.
-- **When its shape goes:** the text is written straight where it was, with a note. On the
-  command line `shape remove` refuses a shape a text follows unless you add
-  `--straighten-texts`.
+- **When its shape goes:** deleting a shape a text follows asks whether the text is
+  kept, written straight where it is, or deleted too. On the command line `shape remove`
+  refuses a shape a text follows unless you add `--straighten-texts`. A shape that goes
+  some other way (joined into another, say) leaves its texts straight where they were,
+  with a note.
 
 Each letter is moved and turned whole, as on an arc, so it keeps the font's exact shape.
 

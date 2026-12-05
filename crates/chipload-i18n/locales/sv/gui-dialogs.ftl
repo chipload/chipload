@@ -82,6 +82,20 @@ dialogs-explode-image-body = Dess former blir ritade former som du kan ändra, f
 dialogs-explode-text-body = Dess bokstäver blir ritade former som du kan ändra, flytta och radera. Operationerna fräser samma former som förut. Orden kan inte redigeras längre.
 dialogs-explode-join = Foga ihop ändar närmare än
 dialogs-explode = Bryt upp
+dialogs-followed-title =
+    { $count ->
+        [one] En text följer den här formen
+       *[other] { $count } texter följer de här formerna
+    }
+dialogs-followed-body =
+    { $texts } { $count ->
+        [one] löper längs en form du tar bort. Behåll den rak där den är, eller ta bort den också?
+       *[other] löper längs former du tar bort. Behåll dem raka där de är, eller ta bort dem också?
+    }
+dialogs-followed-straighten = Behåll, rak
+dialogs-followed-straighten-hover = Varje text stannar där den är, skriven på en rak linje
+dialogs-followed-delete = Ta bort också
+dialogs-followed-delete-hover = Texterna försvinner med formerna
 dialogs-join-title = Foga ihop ändar
 dialogs-join-body = Öppna polylinjer bland { $count } { $count ->
     [one] markerad form

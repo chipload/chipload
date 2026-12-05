@@ -457,6 +457,45 @@ pub fn straight_where_it_is(job: &Job, text: &Text, id: u64) -> Text {
     straight
 }
 
+/// Texts `ids` put along drawn shape `shape`, each where it is: centred at the point of
+/// the shape nearest its letters' middle, reading left to right there
+/// (docs/specs/text-along-shape.md §5). Their letters are written again.
+pub fn put_along(
+    job: &Job,
+    ids: &[u64],
+    shape: u64,
+    fonts: &dyn FontSource,
+) -> Result<Job, PipelineError> {
+    let mut out = job.clone();
+    for &id in ids {
+        let (index, text) = find(&out, id)?;
+        let straight = straight_where_it_is(&out, text, id);
+        let along = crate::texts_along::suggested(&out, shape, (straight.x, straight.y))
+            .ok_or_else(|| {
+                PipelineError::Job(Message::new("job-text-along-no-shape").arg("id", shape))
+            })?;
+        out.drawing.texts[index] = Text {
+            align: TextAlign::Center,
+            along: Some(along),
+            ..straight
+        };
+        out = remake(job, &out, id, fonts)?.0;
+    }
+    Ok(out)
+}
+
+/// A new text along drawn shape `shape`: halfway along it, centred there and reading left
+/// to right. None without such a shape.
+pub fn new_along<'a>(job: &Job, text: &'a str, height: f64, shape: u64) -> Option<NewText<'a>> {
+    let at = crate::texts_along::halfway(job, shape)?;
+    let mut new = NewText::new(text, height);
+    (new.x, new.y) = at;
+    new.anchor = TextAnchor::Center;
+    new.align = TextAlign::Center;
+    new.along = crate::texts_along::suggested(job, shape, at);
+    Some(new)
+}
+
 /// The middle of the box round text `id`'s letters as they are.
 fn stored_centre(job: &Job, id: u64) -> Option<[f64; 2]> {
     let mut lo = [f64::INFINITY; 2];

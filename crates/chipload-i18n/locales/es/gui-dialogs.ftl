@@ -82,6 +82,20 @@ dialogs-explode-image-body = Sus formas pasan a ser formas dibujadas que puedes 
 dialogs-explode-text-body = Sus letras pasan a ser formas dibujadas que puedes editar, mover y borrar. Las operaciones siguen cortando las mismas formas. Las palabras ya no se podrán editar.
 dialogs-explode-join = Unir extremos a menos de
 dialogs-explode = Descomponer
+dialogs-followed-title =
+    { $count ->
+        [one] Un texto sigue esta forma
+       *[other] { $count } textos siguen estas formas
+    }
+dialogs-followed-body =
+    { $texts } { $count ->
+        [one] sigue una forma que está borrando. ¿Mantenerlo recto donde está, o borrarlo también?
+       *[other] siguen formas que está borrando. ¿Mantenerlos rectos donde están, o borrarlos también?
+    }
+dialogs-followed-straighten = Mantener, recto
+dialogs-followed-straighten-hover = Cada texto se queda donde está, escrito en una línea recta
+dialogs-followed-delete = Borrar también
+dialogs-followed-delete-hover = Los textos se van con las formas
 dialogs-join-title = Unir extremos
 dialogs-join-body = Las polilíneas abiertas entre { $count ->
     [one] la forma seleccionada
