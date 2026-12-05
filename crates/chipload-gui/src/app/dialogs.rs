@@ -24,10 +24,7 @@ impl ChiploadApp {
 
     pub(super) fn open_dialog(&mut self) {
         if let Some(path) = rfd::FileDialog::new()
-            .add_filter(
-                t!(self, "dialogs-filter-projects"),
-                &[PROJECT_EXTENSION, "json"],
-            )
+            .add_filter(t!(self, "dialogs-filter-projects"), PROJECT_FILES)
             .add_filter(t!(self, "dialogs-filter-import"), IMPORT_FILES)
             .pick_file()
         {

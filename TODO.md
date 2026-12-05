@@ -48,6 +48,21 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 
 ## Next, in order
 
+0. **From a tester, issues #17 and #18** (Tom, 0.40.0 on Linux Mint, LinuxCNC 2.9.10
+   QtDragon, 2026-12-03; the user: "Go ahead as recommended", 2026-12-05):
+   - ~~#18 `.DXF` in capitals not shown in the file dialog~~: every filter in both cases;
+   - the oval frame's border stutters in LinuxCNC: its offset has 0.001-0.008 mm lines
+     between arcs; offsets merge segments shorter than 0.01 mm;
+   - LinuxCNC: one program with `T n M6` (his M6 remap measures the tool); no G49 or G54
+     in the header (they undo his tool length and work offset), the other posts checked
+     too; the "not yet tested" note goes (he air-cut it);
+   - the setup sheet named after the program (`out.ngc` → `out.html`) for LinuxCNC's
+     Setup tab, one copy per file;
+   - *Path blending (G64 P)* on the machine, 0 to 0.05 mm (the checker's limit), 0.01
+     by default;
+   - the menu bar follows the pointer once a menu is open;
+   - a project tool's number can be changed (its operations follow), `tool renumber`;
+   - the tool library as a list with a side panel: spec first.
 0. **From the capability review** (2026-11-22, the user: "Do 1, 2 and 4"), specs approved:
    - ~~single-line text~~ built 2026-11-22 (docs/specs/single-line-text.md), pushed, for
      the user to try;

@@ -548,7 +548,7 @@ impl ChiploadApp {
         if pick_file
             && let Some(path) = rfd::FileDialog::new()
                 .add_filter(t!(self, "models-model-filter"), crate::app::MODEL_FILES)
-                .add_filter(t!(self, "models-stl-filter"), &["stl", "STL"])
+                .add_filter(t!(self, "models-stl-filter"), crate::app::STL_FILES)
                 .add_filter(t!(self, "models-depth-filter"), crate::app::DEPTH_MAP_FILES)
                 .pick_file()
             && let Some(reading) = self.wizard_read(path)

@@ -222,7 +222,7 @@ impl ChiploadApp {
         if let Some(path) = rfd::FileDialog::new()
             .add_filter(
                 t!(self, "images-pictures-filter"),
-                &["png", "jpg", "jpeg", "bmp"],
+                crate::app::PICTURE_FILES,
             )
             .pick_file()
         {

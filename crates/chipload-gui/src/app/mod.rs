@@ -617,11 +617,24 @@ fn selector_text(selector: &Selector) -> String {
     format!("{{{}}}", fields.join(", "))
 }
 
+// Every extension in both cases: the file dialog on Linux matches them as written, so
+// `PART.DXF` was not shown (issue #18).
+
 /// The extensions of the drawing files the file dialogs offer (docs/specs/svg-import.md §10).
-pub(super) const DRAWING_FILES: &[&str] = &["dxf", "svg", "svgz"];
+pub(super) const DRAWING_FILES: &[&str] = &["dxf", "DXF", "svg", "SVG", "svgz", "SVGZ"];
 
 /// What File > Import… and Open… take besides projects: drawings and STL models.
-pub(super) const IMPORT_FILES: &[&str] = &["dxf", "svg", "svgz", "stl", "STL"];
+pub(super) const IMPORT_FILES: &[&str] =
+    &["dxf", "DXF", "svg", "SVG", "svgz", "SVGZ", "stl", "STL"];
+/// Pictures to trace.
+pub(super) const PICTURE_FILES: &[&str] =
+    &["png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"];
+/// Projects (and the JSON files they once were).
+pub(super) const PROJECT_FILES: &[&str] = &[PROJECT_EXTENSION, "CHIPLOAD", "json", "JSON"];
+/// A library file and its backup.
+pub(super) const LIBRARY_FILES: &[&str] = &["json", "JSON", "bak", "BAK"];
+/// STL models alone.
+pub(super) const STL_FILES: &[&str] = &["stl", "STL"];
 /// What *Add 3D model…* takes: STL files and pictures read as depth maps
 /// (docs/specs/picture-relief.md §5).
 pub(super) const MODEL_FILES: &[&str] = &[

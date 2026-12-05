@@ -138,7 +138,10 @@ impl ChiploadApp {
     /// Import… : read a file the user picks and show what importing it would do.
     pub(super) fn import_library_dialog(&mut self, kind: Transfer) {
         if let Some(file) = rfd::FileDialog::new()
-            .add_filter(t!(self, "library-transfer-library-files"), &["json", "bak"])
+            .add_filter(
+                t!(self, "library-transfer-library-files"),
+                crate::app::LIBRARY_FILES,
+            )
             .pick_file()
         {
             self.preview_library_import(kind, &file);
