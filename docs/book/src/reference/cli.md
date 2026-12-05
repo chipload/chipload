@@ -1329,6 +1329,8 @@ chipload image set <PROJECT> <ID> [OPTIONS]
 | `<ID>` | The image's id (as `image list` shows it) |
 | `--width <WIDTH>` | The picture's width on the stock, mm. |
 | `--rotate <ROTATE>` | Turn it about its centre to this angle, degrees counter-clockwise (any angle; 0: as the picture is). `--at` stays the corner before the turn. |
+| `--reference <REFERENCE>` | Two points "X1,Y1 X2,Y2" on the picture: scale it so their distance becomes --length, the first point staying, its turn kept. |
+| `--length <LENGTH>` | With --reference: the length the two points' distance becomes, mm (or with a unit) |
 | `--layer <LAYER>` | The layer for its shapes. |
 | `--invert <INVERT>` | Carve the light parts instead (true or false) One of: `true`, `false`. |
 | `--at <AT>` | Where the picture's lower-left corner goes: X,Y in mm (default 0,0) |

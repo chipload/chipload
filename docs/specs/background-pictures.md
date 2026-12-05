@@ -175,3 +175,8 @@ chipload image set part.chipload 3 --reference "12,40 310,44" --length 400
   naming a background picture is the problem `job-image-untraced`. *Explode* on one is
   refused with a message (§7). The window shows *none* in a picture's properties; its
   image window gets the choice in step 4.
+- **Step 2** (`image set --reference --length`): as specified. The picture's lower-left
+  corner, centre and size all scale about the first point by the same factor, so the
+  corner alone moves and the turn is kept; no picture needs reading. `--reference`
+  can't go with `--width`. `place --image` still takes only `--at`, `--rotate` and
+  `--width`.

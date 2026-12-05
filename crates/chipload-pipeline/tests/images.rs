@@ -506,3 +506,43 @@ fn a_background_picture_is_not_exploded() {
     let err = chipload_pipeline::explode::explode_image(&job, 1).unwrap_err();
     assert!(err.to_string().contains("is a background"), "{err}");
 }
+
+/// Where a point given as a share of the picture's width and height (`u`, `v`, from its
+/// unturned lower-left corner) lies on the stock. The logo is twice as wide as high.
+fn on_stock(image: &chipload_job::Image, u: f64, v: f64) -> [f64; 2] {
+    let (w, h) = (image.width, image.width / 2.0);
+    let local = chipload_job::rotated([(u - 0.5) * w, (v - 0.5) * h], image.rotation);
+    [image.x + w / 2.0 + local[0], image.y + h / 2.0 + local[1]]
+}
+
+/// Scale by reference (docs/specs/background-pictures.md §5, §7, §9).
+#[test]
+fn a_picture_is_scaled_so_two_of_its_points_are_a_length_apart() {
+    use chipload_pipeline::images::scale_image_by_reference;
+    let bytes = logo();
+    let mut new = NewImage::new("logo.png", &bytes, 160.0);
+    new.trace = ImageTrace::Untraced;
+    new.x = 10.0;
+    new.y = 5.0;
+    let (job, _) = add_image(&empty_project(), new).unwrap();
+    for rotation in [0.0, 30.0, 90.0] {
+        let mut job = job.clone();
+        job.drawing.images[0].rotation = rotation;
+        let before = &job.drawing.images[0];
+        let (a, b) = (on_stock(before, 0.1, 0.2), on_stock(before, 0.8, 0.7));
+        let scaled = scale_image_by_reference(&job, 1, a, b, 300.0).unwrap();
+        let after = &scaled.drawing.images[0];
+        let (a2, b2) = (on_stock(after, 0.1, 0.2), on_stock(after, 0.8, 0.7));
+        let tol = 1e-9;
+        assert!(
+            (a2[0] - a[0]).abs() < tol && (a2[1] - a[1]).abs() < tol,
+            "{rotation}°"
+        );
+        let apart = ((b2[0] - a2[0]).powi(2) + (b2[1] - a2[1]).powi(2)).sqrt();
+        assert!((apart - 300.0).abs() < tol, "{rotation}°: {apart}");
+        assert_eq!(after.rotation, rotation);
+    }
+    let same = scale_image_by_reference(&job, 1, [3.0, 4.0], [3.0, 4.0], 100.0).unwrap_err();
+    assert!(same.to_string().contains("too close together"), "{same}");
+    assert!(scale_image_by_reference(&job, 9, [0.0, 0.0], [1.0, 0.0], 1.0).is_err());
+}

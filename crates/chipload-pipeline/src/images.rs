@@ -380,6 +380,28 @@ pub fn retrace_changed(
     Ok((out, reports))
 }
 
+/// Image `id` scaled so the distance from `a` to `b` becomes `length`, `a` staying, its
+/// turn kept (docs/specs/background-pictures.md §5). Not traced again: the caller does.
+/// The centre, width and height all scale about `a`, so the lower-left corner (from which
+/// the turned picture is placed) does too.
+pub fn scale_image_by_reference(
+    job: &Job,
+    id: u64,
+    a: [f64; 2],
+    b: [f64; 2],
+    length: f64,
+) -> Result<Job, PipelineError> {
+    find(job, id)?;
+    let factor = crate::scaling::reference_factor(a, b, length)?;
+    let mut out = job.clone();
+    if let Some(image) = out.drawing.images.iter_mut().find(|i| i.id == id) {
+        image.x = a[0] + factor * (image.x - a[0]);
+        image.y = a[1] + factor * (image.y - a[1]);
+        image.width *= factor;
+    }
+    Ok(out)
+}
+
 /// Remove image `id` and its shapes. Operations that select its layer stay; they then find
 /// nothing, which the project's problems show.
 pub fn remove_image(job: &Job, id: u64) -> Result<Job, PipelineError> {

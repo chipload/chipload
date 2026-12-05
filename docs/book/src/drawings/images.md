@@ -146,6 +146,9 @@ over: **trace none** (`--trace none` on the command line).
   back to none removes its traced shapes; operations that used its layer then find nothing
   and say so.
 - **Explode** has nothing to turn into drawn shapes, and says so.
+- **To size:** pick two points on the picture whose distance you know and give it:
+  `image set --reference "X1,Y1 X2,Y2" --length L` scales the picture so they are that far
+  apart, the first point staying where it is and the turn kept.
 
 ## On the command line
 
@@ -155,6 +158,7 @@ chipload image add part.chipload signature.png --width 80 --trace centre-line
 chipload image add part.chipload chair.jpg --width 450 --trace none   # a background
 chipload image set part.chipload 1 --threshold 140 --blur 2 --invert true --arcs false
 chipload image set part.chipload 1 --rotate 30         # turned 30° about its centre
+chipload image set part.chipload 1 --reference "12,40 310,44" --length 400   # to size
 chipload place part.chipload --image 1 --at 10,10      # as for a DXF: --at, --rotate, --width
 chipload image list part.chipload
 chipload image preview part.chipload 1 -o bw.png

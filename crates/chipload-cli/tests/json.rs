@@ -482,8 +482,59 @@ fn a_background_picture_is_added_traced_and_untraced() {
     assert_eq!(back["image"]["shapes"], json!([]), "{back}");
     let shapes = ok(&["get", "p.chipload", "drawing.shapes"]);
     assert_eq!(shapes["value"], json!([]), "{shapes}");
+    // Scaled by two points 80 mm apart along its bottom edge to 160 mm: twice the size,
+    // the first point staying.
+    let scaled = ok(&[
+        "image",
+        "set",
+        "p.chipload",
+        "1",
+        "--reference",
+        "0,0 80,0",
+        "--length",
+        "160",
+    ]);
+    assert_eq!(scaled["image"]["width"], json!(160.0), "{scaled}");
+    let listed = ok(&["image", "list", "p.chipload"]);
+    assert_eq!(listed["images"][0]["width"], json!(160.0), "{listed}");
+    let same = chipload(
+        &dir,
+        &[
+            "image",
+            "set",
+            "p.chipload",
+            "1",
+            "--reference",
+            "5,5 5,5",
+            "--length",
+            "10",
+        ],
+    );
+    assert_ne!(same.code, Some(0));
+    assert!(
+        same.stderr.contains("too close together"),
+        "{}",
+        same.stderr
+    );
+    let alone = chipload(
+        &dir,
+        &["image", "set", "p.chipload", "1", "--reference", "0,0 1,0"],
+    );
+    assert_ne!(alone.code, Some(0));
     // Without --json: the report says what it is.
-    let plain = chipload(&dir, &["image", "set", "p.chipload", "1", "--width", "90"]);
+    let plain = chipload(
+        &dir,
+        &[
+            "image",
+            "set",
+            "p.chipload",
+            "1",
+            "--reference",
+            "0,0 160,0",
+            "--length",
+            "90",
+        ],
+    );
     assert_eq!(plain.code, Some(0));
     assert!(
         plain.stdout.contains("background to draw over"),

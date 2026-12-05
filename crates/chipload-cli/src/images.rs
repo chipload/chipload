@@ -52,6 +52,18 @@ pub enum ImageAction {
         /// as the picture is). `--at` stays the corner before the turn.
         #[arg(long, allow_hyphen_values = true)]
         rotate: Option<f64>,
+        /// Two points "X1,Y1 X2,Y2" on the picture: scale it so their distance becomes
+        /// --length, the first point staying, its turn kept.
+        #[arg(
+            long,
+            allow_hyphen_values = true,
+            requires = "length",
+            conflicts_with = "width"
+        )]
+        reference: Option<String>,
+        /// With --reference: the length the two points' distance becomes, mm (or with a unit).
+        #[arg(value_parser = crate::lengths::length, long, requires = "reference")]
+        length: Option<f64>,
         /// The layer for its shapes.
         #[arg(long)]
         layer: Option<String>,
@@ -178,11 +190,21 @@ pub fn image(out: &mut Out, action: ImageAction) -> ExitCode {
             id,
             width,
             rotate,
+            reference,
+            length,
             layer,
             invert,
             settings,
             output,
         } => {
+            let reference = match reference.as_deref().map(crate::shapes::points_arg) {
+                Some(Ok(points)) => match points[..] {
+                    [a, b] => Some((a, b)),
+                    _ => return out.fail("--reference takes two points, \"X,Y X,Y\""),
+                },
+                Some(Err(err)) => return out.fail(format!("--reference: {err}")),
+                None => None,
+            };
             let change = |job: &mut Job| -> Result<(), String> {
                 let image = job
                     .drawing
@@ -207,6 +229,11 @@ pub fn image(out: &mut Out, action: ImageAction) -> ExitCode {
                     image.invert = invert;
                 }
                 apply(&settings, image);
+                if let (Some((a, b)), Some(length)) = (reference, length) {
+                    *job =
+                        chipload_pipeline::images::scale_image_by_reference(job, id, a, b, length)
+                            .map_err(|e| e.to_string())?;
+                }
                 Ok(())
             };
             set(out, &project, id, change, output.as_deref())
