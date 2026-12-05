@@ -14,6 +14,7 @@ use chipload_job::{Direction, Entry, Side, Spindle};
 
 use crate::ToolpathError;
 use crate::arcs::{ArcTable, Circle};
+use crate::cavalier::tidied;
 use crate::lap::{RingCut, ring_moves};
 use crate::model::Move;
 use crate::offset::{contour_pline, flatten_tagged};
@@ -56,7 +57,9 @@ pub fn order_paths(
     let mut remaining: Vec<FollowedPath> = Vec::new();
     for contour in contours {
         let points = if contour.closed {
-            let ring = flatten_tagged(&contour_pline(contour), arcs);
+            // A sliver between two arcs (an oval frame's border offset before 0.41) is
+            // followed as its neighbours' meeting point, within half the arc tolerance.
+            let ring = flatten_tagged(&tidied(contour_pline(contour)), arcs);
             // As a profile on the line, climb milling: the same way round and start.
             orient(&ring, cut_clockwise(Side::On, Direction::Climb, spindle))
         } else {

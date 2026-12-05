@@ -51,8 +51,11 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 0. **From a tester, issues #17 and #18** (Tom, 0.40.0 on Linux Mint, LinuxCNC 2.9.10
    QtDragon, 2026-12-03; the user: "Go ahead as recommended", 2026-12-05):
    - ~~#18 `.DXF` in capitals not shown in the file dialog~~: every filter in both cases;
-   - the oval frame's border stutters in LinuxCNC: its offset has 0.001-0.008 mm lines
-     between arcs; offsets merge segments shorter than 0.01 mm;
+   - ~~the oval frame's border stutters in LinuxCNC~~: its offset had 0.001-0.011 mm
+     lines between arcs (the oval's fitted arcs meet at up to 0.6°); drawing offsets,
+     profiles and closed follow paths merge segments under 0.02 mm when the result still
+     passes its check (pockets not: a font's pocket failed its wall check). Perhaps later:
+     the oval as tangent arcs (biarcs), so there is nothing to merge;
    - LinuxCNC: one program with `T n M6` (his M6 remap measures the tool); no G49 or G54
      in the header (they undo his tool length and work offset), the other posts checked
      too; the "not yet tested" note goes (he air-cut it);

@@ -20,7 +20,7 @@ use chipload_job::Side;
 
 use crate::ToolpathError;
 use crate::arcs::{ArcTable, Circle, arc_midpoint};
-use crate::cavalier::{guarded, step, too_small};
+use crate::cavalier::{guarded, step, tidied, too_small};
 use crate::retry::{Failure, nudged};
 
 /// The contour as a closed polyline with true arcs (bulges). Arcs over half a turn are split,
@@ -300,12 +300,20 @@ fn offset_attempt(
         results.truncate(1);
     }
     let segments = pline_segments(pline);
-    let mut rings: Vec<Vec<Point>> = results
-        .iter()
-        .map(|pline| flatten_tagged(pline, arcs))
-        .collect();
-    for ring in &rings {
-        verify_offset(pline, &segments, ring, side, tool_radius, arcs).map_err(numerical)?;
+    let mut rings = Vec::with_capacity(results.len());
+    for result in results {
+        // Without its slivers (issue #17) when that still passes the check: merging one
+        // moves its neighbours' ends, and the check allows the path no farther out.
+        let mut tried = ArcTable::default();
+        let ring = flatten_tagged(&tidied(result.clone()), &mut tried);
+        if verify_offset(pline, &segments, &ring, side, tool_radius, &tried).is_ok() {
+            arcs.extend(tried);
+            rings.push(ring);
+            continue;
+        }
+        let ring = flatten_tagged(&result, arcs);
+        verify_offset(pline, &segments, &ring, side, tool_radius, arcs).map_err(numerical)?;
+        rings.push(ring);
     }
     rings.sort_by_key(|ring| start_key(ring));
     Ok(rings)

@@ -146,6 +146,14 @@ impl Area {
     }
 }
 
+/// An offset's loop without its slivers: segments far shorter than the arc tolerance, where
+/// arcs met at a slight angle, merged into their neighbours (issue #17: each was a G1 of a
+/// few thousandths, and the controller slowed down at every one).
+pub(crate) fn tidied(mut pline: Polyline<f64>) -> Polyline<f64> {
+    chipload_core::slivers::absorb_slivers(&mut pline);
+    pline
+}
+
 /// Outer loops (counter-clockwise) and holes (clockwise) offset as one shape by `d`
 /// (positive shrinks, negative grows), as areas sorted by (y, x).
 pub(crate) fn offset_loops(

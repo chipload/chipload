@@ -6,6 +6,9 @@
 pub const CHAIN_TOL_MM: f64 = 0.001;
 /// Max deviation when approximating arcs, splines and ellipses.
 pub const ARC_APPROX_TOL_MM: f64 = 0.01;
+/// An offset's segment shorter than this is a sliver, merged into its neighbours (issue
+/// #17): twice the arc tolerance, so nothing moves more than the arc tolerance.
+pub const SLIVER_MM: f64 = 2.0 * ARC_APPROX_TOL_MM;
 pub const ANGLE_TOL_RAD: f64 = 1e-9;
 /// Depth rounding slack when splitting into passes.
 pub const DEPTH_TOL_MM: f64 = 0.001;

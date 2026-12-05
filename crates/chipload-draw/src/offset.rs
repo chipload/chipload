@@ -127,22 +127,34 @@ pub fn offset(
     }
     let raw = catch_unwind(AssertUnwindSafe(|| pline.parallel_offset(signed)))
         .map_err(|_| OffsetError::Library)?;
-    let mut results: Vec<Chain> = raw
-        .iter()
-        .map(from_pline)
-        .filter(|c| c.closed == chain.closed && !c.prims.is_empty())
-        .collect();
+    let finished = |pline: &Polyline<f64>| {
+        let mut result = from_pline(pline);
+        if corners == Corners::Sharp {
+            sharpen(&mut result, &vertices(chain), distance);
+        }
+        result
+    };
+    let mut results = Vec::new();
+    for pline in raw.iter().filter(|p| p.is_closed() == chain.closed) {
+        // Rounds of a few thousandths where arcs meet at a slight angle go (issue #17),
+        // when the offset still passes its check without them.
+        let mut tidy = pline.clone();
+        if chipload_core::slivers::absorb_slivers(&mut tidy) > 0 {
+            let result = finished(&tidy);
+            if !result.prims.is_empty() && verify(chain, &result, distance, side, corners).is_ok() {
+                results.push(result);
+                continue;
+            }
+        }
+        let result = finished(pline);
+        if result.prims.is_empty() {
+            continue;
+        }
+        verify(chain, &result, distance, side, corners)?;
+        results.push(result);
+    }
     if results.is_empty() {
         return Err(OffsetError::Vanishes);
-    }
-    if corners == Corners::Sharp {
-        let corners = vertices(chain);
-        for result in &mut results {
-            sharpen(result, &corners, distance);
-        }
-    }
-    for result in &results {
-        verify(chain, result, distance, side, corners)?;
     }
     Ok(results)
 }
