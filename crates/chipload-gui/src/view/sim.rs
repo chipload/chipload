@@ -204,8 +204,8 @@ impl SimLayer {
     }
 }
 
-/// A picture traced into shapes, drawn faintly under the drawing in top view
-/// (View > Show images; docs/specs/image-trace.md §6).
+/// A picture, traced or a background, drawn in its colours, faded, under the drawing in top
+/// view (View > Show images; docs/specs/image-trace.md §6, background-pictures.md §4).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PictureLayer {
     pub texture: eframe::egui::TextureId,
@@ -214,8 +214,9 @@ pub struct PictureLayer {
     pub corners: [Point; 4],
 }
 
-/// How strongly a picture shows under the drawing.
-const PICTURE_FADE: f32 = 0.35;
+/// How strongly a picture shows under the drawing: half, so lines over it stay easy to see
+/// in the light and the dark look (background-pictures.md decision 3).
+const PICTURE_FADE: f32 = 0.5;
 
 impl PictureLayer {
     /// On the stock top, in top view and 3D.

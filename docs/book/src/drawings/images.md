@@ -126,8 +126,10 @@ path…* takes the picture's path instead.
 - **Edit its shapes by hand:** right-click > **Explode into shapes…** makes them drawn
   shapes and takes the picture out of the project ([Exploding](explode.md)).
 - **See it:** **Images** on the canvas's navigation bar (or *View > Show images*) shows the
-  pictures faintly on the stock top, over the simulated stock and under the drawing, in
-  top view and 3D, for comparing the traced shapes, and the cut, with the picture.
+  pictures in their colours, faded to half, on the stock top, over the simulated stock and
+  under the drawing, in top view and 3D, for comparing the traced shapes, and the cut,
+  with the picture. The image window's preview stays black and white: that is what the
+  trace sees.
 - **Leaving shapes out:** with the picture selected, Ctrl+click a shape to leave it out of
   the operation ([What an operation selects](several.md#what-an-operation-selects)).
 - **Operations:** clicking traced shapes on the canvas and adding an operation selects the

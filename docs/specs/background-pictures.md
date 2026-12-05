@@ -180,3 +180,7 @@ chipload image set part.chipload 3 --reference "12,40 310,44" --length 400
   corner alone moves and the turn is kept; no picture needs reading. `--reference`
   can't go with `--width`. `place --image` still takes only `--at`, `--rotate` and
   `--width`.
+- **Step 3** (colour): `chipload_image::decode_colours`, beside `decode` and sharing its
+  checks, scales a large picture down by averaging boxes of pixels (`thumbnail`), keeping
+  transparency. The canvas places the picture by its own pixel size, not the scaled one.
+  The fade went from 35 % to 50 %, for every picture.

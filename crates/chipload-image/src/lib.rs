@@ -17,7 +17,7 @@ use chipload_core::Point;
 use chipload_core::primitives::Primitive;
 use chipload_i18n::{Digits, Message, Value};
 
-pub use decode::{Decoded, MAX_BYTES, MAX_PIXELS, decode};
+pub use decode::{Colours, Decoded, MAX_BYTES, MAX_PIXELS, decode, decode_colours};
 pub use depth::{
     BACKGROUND_RANGE, DepthGrid, DepthSettings, GAMMA_RANGE, MAX_CELLS, SMOOTHING_RANGE, depth_grid,
 };

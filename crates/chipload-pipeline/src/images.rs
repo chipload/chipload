@@ -72,6 +72,18 @@ pub fn decode_picture(bytes: &[u8]) -> Result<Decoded, PipelineError> {
     Ok(chipload_image::decode(bytes)?)
 }
 
+/// `image`'s picture in its colours, its longer side at most `longest` pixels, for the
+/// canvas (docs/specs/background-pictures.md §4).
+pub fn picture_colours(
+    image: &Image,
+    longest: u32,
+) -> Result<chipload_image::Colours, PipelineError> {
+    Ok(chipload_image::decode_colours(
+        &picture_bytes(image)?,
+        longest,
+    )?)
+}
+
 /// `picture` with `image`'s settings and width (its other fields are unused).
 pub fn preview(picture: &Decoded, image: &Image) -> Result<Preview, PipelineError> {
     let settings = settings(image);

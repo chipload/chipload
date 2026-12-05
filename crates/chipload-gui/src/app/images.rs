@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use chipload_job::{Image, ImageThreshold, ImageTrace};
 use chipload_pipeline::images::{
-    Decoded, NewImage, Preview, add_image, decode_picture, new_layer, picture_bytes, preview,
-    retrace,
+    Decoded, NewImage, Preview, add_image, decode_picture, new_layer, picture_bytes,
+    picture_colours, preview, retrace,
 };
 use eframe::egui::{self, Color32, ColorImage, Pos2, Rect, Stroke, TextureOptions, Vec2};
 
@@ -29,6 +29,8 @@ pub struct PictureTextures {
 
 /// The longest side of the preview's texture, px: larger pictures are shown scaled down.
 const MAX_TEXTURE_PX: usize = 2048;
+/// The same, for the pictures on the canvas.
+const CANVAS_TEXTURE_PX: u32 = 2048;
 /// The preview's largest zoom: a picture pixel then spans many screen pixels.
 const MAX_ZOOM: f32 = 32.0;
 /// The settings column's width.
@@ -195,21 +197,6 @@ fn texture_of(p: &Preview) -> ColorImage {
         }
     }
     ColorImage::from_rgb([tw, th], &rgb)
-}
-
-/// The picture in grey, scaled down to `MAX_TEXTURE_PX`.
-fn grey_texture(picture: &Decoded) -> ColorImage {
-    let (w, h) = (picture.width as usize, picture.height as usize);
-    let step = w.max(h).div_ceil(MAX_TEXTURE_PX).max(1);
-    let (tw, th) = (w.div_ceil(step), h.div_ceil(step));
-    let mut gray = Vec::with_capacity(tw * th);
-    for row in 0..th {
-        for column in 0..tw {
-            let v = picture.grey[(row * step).min(h - 1) * w + (column * step).min(w - 1)];
-            gray.push(v.round().clamp(0.0, 255.0) as u8);
-        }
-    }
-    ColorImage::from_gray([tw, th], &gray)
 }
 
 fn nearest() -> TextureOptions {
@@ -514,13 +501,16 @@ impl ChiploadApp {
         if keys != self.picture_textures.keys {
             let mut layers = Vec::new();
             for image in &images {
-                let Ok(picture) = picture_bytes(image).and_then(|b| decode_picture(&b)) else {
+                // In its colours, traced or not (docs/specs/background-pictures.md §4).
+                let Ok(colours) = picture_colours(image, CANVAS_TEXTURE_PX) else {
                     continue;
                 };
-                let height = image.width * f64::from(picture.height) / f64::from(picture.width);
+                let height = image.width * f64::from(colours.picture_height)
+                    / f64::from(colours.picture_width.max(1));
+                let size = [colours.width as usize, colours.height as usize];
                 let texture = ctx.load_texture(
                     format!("picture-{}", image.id),
-                    grey_texture(&picture),
+                    ColorImage::from_rgba_unmultiplied(size, &colours.rgba),
                     TextureOptions::LINEAR,
                 );
                 // Turned about its centre, as its traced shapes are.
