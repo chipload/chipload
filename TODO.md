@@ -4,38 +4,6 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
-## Release 0.41.0 (draft notes, remove after publishing)
-
-Paste above the generated download text, then `---`.
-
-```markdown
-## Chipload 0.41.0 "LinuxCNC"
-
-Feedback from a tester running Chipload with **LinuxCNC** (#17, #18), all of it in this release. Thank you, Tom!
-
-### LinuxCNC
-- **The LinuxCNC post has been run on a real machine** (LinuxCNC 2.9, air-cut), so its programs no longer say they are untested.
-- **One program with tool changes:** with *Tool changes: one file with M6* on the machine, LinuxCNC gets one program with `T… M6`. It writes no G43: M6 must set the tool's length, as a tool setter's remap does.
-- **Path blending (G64 P)** on the machine, 0 to 0.05 mm: how far LinuxCNC may round corners to keep moving. Left unset it is 0.01 mm as before (*Machine*, or `--path-blend` on `machine add/set`).
-- **The setup sheet is named after its program**, `part.ngc` → `part.html`, with one beside each program, so LinuxCNC's *Setup* tab shows it.
-
-### Smoother arcs
-- **No more tiny moves between arcs:** an offset of a curved shape (an oval frame's border, a rounded profile) could have lines of a few thousandths of a millimetre between its arcs, which made the controller stutter. They are merged, and the result is checked as before. Pockets are unchanged.
-
-### Tools
-- **A project tool's number can be changed** in its properties, or with `chipload tool renumber part.chipload 1 7`. The operations that use it follow; a number another tool has is refused.
-- **The library lists tools by number**, each row with it ("T2001 6 mm 2F"), so tools numbered by kind stand together.
-
-### Window
-- **The menu bar follows the pointer:** once a menu is open, moving over another title opens that one.
-- **File dialogs show files whatever the case of their extension** (`.DXF` as well as `.dxf`) on Linux (#18).
-
-### Changed output
-- **No post writes G49 or G54** any more (Mach3/4, MASSO and Centroid wrote them): the program runs in the work offset you chose and keeps the tool length your controller has.
-- **Inch G-code from LinuxCNC** writes `G64 P0.0003` instead of `P0.0004`: the blend is rounded down, never farther than set.
-- **Setup sheets of a project with several setups** are named after each program (`part-S2.html`), not `part-S2-sheet.html`.
-```
-
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -52,8 +20,8 @@ Feedback from a tester running Chipload with **LinuxCNC** (#17, #18), all of it 
 
 ## State to remember
 
-- **Releases:** the latest published is 0.40.0 "Signs" (2026-11-24, its guide online),
-  then 0.39.0 "Drawing" (2026-11-20). 0.39.0's tag was moved three times before it built: Windows-only
+- **Releases:** the latest published is 0.41.0 "LinuxCNC" (2026-12-05, a tester's issues
+  #17/#18; its guide online), then 0.40.0 "Signs" (2026-11-24). 0.39.0's tag was moved three times before it built: Windows-only
   test failures, fixed in the tests (a temporary folder made again too soon; clicks at
   pixel positions that Windows' fonts move).
   Built by Actions from a `vX.Y.Z` tag: Linux and Windows x86_64 and ARM64, macOS
@@ -80,27 +48,9 @@ Feedback from a tester running Chipload with **LinuxCNC** (#17, #18), all of it 
 
 ## Next, in order
 
-0. **From a tester, issues #17 and #18** (Tom, 0.40.0 on Linux Mint, LinuxCNC 2.9.10
-   QtDragon, 2026-12-03; the user: "Go ahead as recommended", 2026-12-05):
-   - ~~#18 `.DXF` in capitals not shown in the file dialog~~: every filter in both cases;
-   - ~~the oval frame's border stutters in LinuxCNC~~: its offset had 0.001-0.011 mm
-     lines between arcs (the oval's fitted arcs meet at up to 0.6°); drawing offsets,
-     profiles and closed follow paths merge segments under 0.02 mm when the result still
-     passes its check (pockets not: a font's pocket failed its wall check). Perhaps later:
-     the oval as tangent arcs (biarcs), so there is nothing to merge;
-   - ~~LinuxCNC: one program with `T n M6`~~ (his M6 remap measures the tool; no G43); no
-     G49 or G54 in any post's header (they undo his tool length and work offset); the
-     LinuxCNC "not yet tested" note gone (he air-cut it);
-   - ~~the setup sheet named after the program~~ (`out.ngc` → `out.html`) for LinuxCNC's
-     Setup tab, one copy per file;
-   - ~~*Path blending (G64 P)* on the machine~~, 0 to 0.05 mm (the checker's limit), the
-     post's 0.01 by default (`path_blend` in the post's settings), rounded down in inch G-code;
-   - ~~the menu bar follows the pointer once a menu is open~~;
-   - ~~a project tool's number can be changed~~ (its operations follow), `tool renumber`;
-   - ~~the Browser lists library tools by number, each with it~~ (instead of a list
-     view: the Browser and Properties are that list and side panel);
-   - the tool library as a list with a side panel: parked; Tom: "leave the tool library as
-     it is for now", he'll say when many tools make it a problem.
+0. **Parked from issue #17** (all else shipped in 0.41.0): the tool library as a list
+   with a side panel; Tom: "leave the tool library as it is for now", he'll say when many
+   tools make it a problem. Perhaps later: the oval frame as tangent arcs (biarcs).
 0. **From the capability review** (2026-11-22, the user: "Do 1, 2 and 4"), specs approved:
    - ~~single-line text~~ built 2026-11-22 (docs/specs/single-line-text.md), pushed, for
      the user to try;
