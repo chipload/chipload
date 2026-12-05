@@ -125,6 +125,7 @@ header-new-pattern = Nouveau motif
 header-new-prism = Nouveau prisme
 header-new-moulding = Nouvelle moulure
 header-rectangle-centre-hover = Dessiner un rectangle : son centre, puis un coin
+header-ellipse-centre-hover = Dessiner une ellipse : son centre, puis un coin de son cadre
 header-rectangle-aligned-hover = Dessiner un rectangle : les deux extrémités d'un bord, puis sa largeur
 header-variants-hint = La flèche, ou un clic droit : d'autres façons de le dessiner
 header-circle-two-hover = Dessiner un cercle : les deux extrémités d'un diamètre

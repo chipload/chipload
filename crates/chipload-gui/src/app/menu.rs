@@ -598,6 +598,11 @@ impl ChiploadApp {
         for (tool, label, action) in [
             (Tool::Circle, t!(ui, "menu-draw-circle"), Action::DrawCircle),
             (
+                Tool::Ellipse,
+                t!(ui, "menu-draw-ellipse"),
+                Action::DrawEllipse,
+            ),
+            (
                 Tool::Rectangle,
                 t!(ui, "menu-draw-rectangle"),
                 Action::DrawRectangle,

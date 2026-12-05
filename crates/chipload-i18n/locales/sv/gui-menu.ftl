@@ -89,6 +89,7 @@ menu-units-inch = tum
 # Draw menu.
 menu-draw-circle = Cirkel
 menu-draw-rectangle = Rektangel
+menu-draw-ellipse = Ellips
 menu-draw-polyline = Polylinje
 menu-draw-text = Text
 menu-draw-text-hover = Skriv en text och klicka sedan där den börjar

@@ -170,3 +170,12 @@ with. The exporter writes R12, which has no ELLIPSE entity.
     (0.00101 mm). When that happens, the post now looks up to three steps away
     (`WIDE_CENTRE_STEPS`). Every existing golden arc already agreed within a step, so no
     existing program changed; the inch comparison allows the larger centre move.
+- **Step 3** (the window): the tool (E, E again for its centre variant), the Draw menu's
+  *Ellipse* submenu, the readout and status bar, the form, the handles (the axis ends
+  without Shift's steps, since they only move along their axis), no dashed box for one
+  selected ellipse (it has its own handles), snaps at its centre and axis ends (its
+  fitted arcs offer no ends or centres, as a spline's don't).
+  - **Not yet in the ribbon:** the DRAW group's small buttons are four to a row; a ninth
+    needs a fifth column, and then the English ribbon no longer fits the default
+    1280-pixel window with its names (it needs 1300). Where its button goes is for the
+    user to decide.

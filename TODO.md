@@ -50,8 +50,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 
 0. **Issue #19** (Tom, 2026-12-05; the user: "Go ahead as recommended"), in order:
    - ~~orbit about what is in view~~ done 2026-12-05 (3d-view.md);
-   - drawn ellipse (docs/specs/ellipse.md, approved 2026-12-05): steps 1 (curve in core)
-     and 2 (kind, schema 44, CLI, golden v44_ellipse) done; step 3 the window: next;
+   - drawn ellipse (docs/specs/ellipse.md, approved 2026-12-05): built, steps 1–3 (key E,
+     Draw menu, handles, snaps); its RIBBON button waits for the user's choice (a fifth
+     column makes the English ribbon miss the 1280 px window by ~6 px);
    - a picture as an untraced background (docs/specs/background-pictures.md, approved
      2026-12-05): after the ellipse, under schema 44 too;
    - text along any shape (a spline, an ellipse): spec after the ellipse.

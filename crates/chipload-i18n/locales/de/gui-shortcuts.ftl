@@ -81,6 +81,7 @@ shortcuts-shift-drag-middle-what = Das Segment zu einem Bogen biegen
 shortcuts-draw-polyline = Polylinie zeichnen
 shortcuts-draw-circle = Kreis zeichnen
 shortcuts-draw-rectangle = Rechteck zeichnen
+shortcuts-draw-ellipse = Ellipse zeichnen
 shortcuts-type-value = Zahl eintippen
 shortcuts-type-value-what = Ein genauer Punkt: x,y  @dx,dy  Länge  Länge<Winkel
 shortcuts-shift = Umschalt

@@ -5,8 +5,10 @@
 draw-status-circle-start = Drawing a circle: click the centre (grid { $grid }, Esc cancels)
 draw-status-circle = Drawing a circle radius { $radius }: click a point on the circle (grid { $grid }, Esc cancels)
 draw-status-rectangle-start = Drawing a rectangle: click a corner (grid { $grid }, Esc cancels)
+draw-status-ellipse-start = Drawing an ellipse: click a corner of its box (grid { $grid }, Esc cancels)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Drawing a rectangle { $length } x { $width }: click the opposite corner (grid { $grid }, Esc cancels)
+draw-status-ellipse = Drawing an ellipse { $length } x { $width }: click the opposite corner of its box (grid { $grid }, Esc cancels)
 draw-status-polyline-start = Drawing a polyline { $count ->
         [one] { $count } point
        *[other] { $count } points
@@ -19,6 +21,7 @@ draw-status-polyline = Drawing a polyline { $count ->
 # Why a click did nothing.
 draw-no-size-circle = the circle would have no size
 draw-no-size-rectangle = the rectangle would have no size
+draw-no-size-ellipse = the ellipse would have no size
 draw-polyline-too-short = a polyline needs at least 2 points
 draw-arc-behind = no tangent arc reaches a point straight behind: click to the side, or switch to lines (L)
 
@@ -170,12 +173,15 @@ frame-live-fixed = Drawn to a size.
 frame-detach = Detach
 frame-detach-hover = Make the frame plain shapes that follow nothing. Editing one of its shapes by hand does the same.
 draw-status-rectangle-centre-start = Drawing a rectangle by its centre: click the centre (grid { $grid }, Esc cancels)
+draw-status-ellipse-centre-start = Drawing an ellipse by its centre: click the centre (grid { $grid }, Esc cancels)
 draw-status-rectangle-centre = Drawing a rectangle { $length } x { $width }: click a corner (grid { $grid }, Esc cancels)
 draw-status-rectangle-aligned-start = Drawing an aligned rectangle: click one end of an edge (grid { $grid }, Esc cancels)
 draw-status-rectangle-aligned-edge = Drawing an aligned rectangle, edge { $length }: click the edge's other end (grid { $grid }, Esc cancels)
 draw-status-rectangle-aligned = Drawing an aligned rectangle { $length } x { $width }: click to give its width, or type it (grid { $grid }, Esc cancels)
 draw-variant-rectangle-corners = Two corners
+draw-variant-ellipse-corners = Two corners
 draw-variant-rectangle-centre = Centre and corner
+draw-variant-ellipse-centre = Centre and corner
 draw-variant-rectangle-aligned = Aligned (three points)
 draw-circle-on-a-line = the three points lie on a line: no circle goes through them
 draw-status-circle-two-start = Drawing a circle by two points: click one end of a diameter (grid { $grid }, Esc cancels)

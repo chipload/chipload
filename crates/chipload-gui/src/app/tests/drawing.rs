@@ -1065,6 +1065,55 @@ fn the_b_key_draws_a_spline() {
     ));
 }
 
+/// docs/specs/ellipse.md §2: E draws an ellipse by its box, E again by its centre; once
+/// drawn, it is selected and shows its centre, axis and turn handles.
+#[test]
+fn the_e_key_draws_an_ellipse() {
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(1200.0, 800.0))
+        .build_eframe(|_| drawn_part());
+    harness.run();
+    harness.key_press(egui::Key::E);
+    harness.run();
+    assert_eq!(
+        harness.state().sketch().map(|s| s.tool),
+        Some(Tool::Ellipse)
+    );
+    harness.key_press(egui::Key::E);
+    harness.run();
+    assert_eq!(
+        harness.state().sketch().map(|s| s.tool),
+        Some(Tool::EllipseCentre)
+    );
+    let app = harness.state_mut();
+    app.draw_click((300.0, 50.0), false);
+    app.draw_click((340.0, 70.0), false);
+    let id = app.selected_shape().unwrap();
+    assert_eq!(
+        app.shape(id).unwrap().geometry,
+        Geometry::Ellipse {
+            center: [300.0, 50.0],
+            length: 80.0,
+            width: 40.0,
+            angle: 0.0,
+        }
+    );
+    let handles: Vec<_> = chipload_job::edit::handles(&app.shape(id).unwrap().geometry, 5.0)
+        .into_iter()
+        .map(|(h, _)| h)
+        .collect();
+    use chipload_job::edit::Handle;
+    assert_eq!(
+        handles,
+        [
+            Handle::Center,
+            Handle::Axis(0),
+            Handle::Axis(1),
+            Handle::Rotate
+        ]
+    );
+}
+
 #[test]
 fn the_mirror_tool_mirrors_about_two_clicks_or_a_clicked_line() {
     // docs/specs/drawing-improvements.md §1. S2 is a circle r 12.

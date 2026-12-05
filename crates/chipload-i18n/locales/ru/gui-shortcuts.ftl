@@ -72,6 +72,7 @@ shortcuts-shift-drag-middle-what = Изогнуть сегмент в дугу
 shortcuts-draw-polyline = Начертить полилинию
 shortcuts-draw-circle = Начертить окружность
 shortcuts-draw-rectangle = Начертить прямоугольник
+shortcuts-draw-ellipse = Начертить эллипс
 shortcuts-type-value = Ввод числа
 shortcuts-type-value-what = Точная точка: x,y  @dx,dy  длина  длина<угол
 shortcuts-shift = Shift

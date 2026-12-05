@@ -937,3 +937,81 @@ fn a_polyline_closes_with_an_arc_and_shift_holds_the_sweep() {
     // A new polyline starts with lines.
     assert!(!Sketch::new(Tool::Polyline).arcs);
 }
+
+/// docs/specs/ellipse.md §2: an ellipse by the corners of its box, or by its centre and a
+/// corner; the key cycles the two; no size on a line.
+#[test]
+fn an_ellipse_is_drawn_by_its_box_or_its_centre() {
+    let mut sketch = Sketch::new(Tool::Ellipse);
+    assert_eq!(sketch.click((40.0, 30.0), false), Step::Continue);
+    assert_eq!(
+        sketch.readout((0.0, 10.0), Units::Mm).unwrap(),
+        "40.000 × 20.000"
+    );
+    assert!(!sketch.preview((0.0, 10.0)).is_empty());
+    assert_eq!(
+        sketch.click((0.0, 10.0), false),
+        Step::Done(Geometry::Ellipse {
+            center: [20.0, 20.0],
+            length: 40.0,
+            width: 20.0,
+            angle: 0.0,
+        })
+    );
+    let mut centre = Sketch::new(Tool::EllipseCentre);
+    centre.click((0.0, 0.0), false);
+    // A typed `@dx,dy` counts from the centre: half the size.
+    let corner = centre.typed(Entry::By((60.0, 25.0)), (1.0, 1.0)).unwrap();
+    assert_eq!(
+        centre.click(corner, false),
+        Step::Done(Geometry::Ellipse {
+            center: [0.0, 0.0],
+            length: 120.0,
+            width: 50.0,
+            angle: 0.0,
+        })
+    );
+    // On a line through the first click: no size, drawing goes on.
+    let mut flat = Sketch::new(Tool::Ellipse);
+    flat.click((0.0, 0.0), false);
+    assert_eq!(
+        flat.click((30.0, 0.0), false),
+        Step::Ignored(Some(Why::NoSize(Tool::Ellipse)))
+    );
+    assert_eq!(Tool::Ellipse.next_variant(), Tool::EllipseCentre);
+    assert_eq!(Tool::EllipseCentre.next_variant(), Tool::Ellipse);
+    assert_eq!(Tool::EllipseCentre.shape(), Tool::Ellipse);
+}
+
+/// docs/specs/ellipse.md §2: an ellipse snaps at its centre and the ends of its axes, not
+/// where its fitted arcs meet.
+#[test]
+fn an_ellipse_snaps_at_its_centre_and_axis_ends() {
+    let shape = Shape {
+        id: 1,
+        layer: "0".into(),
+        name: None,
+        geometry: Geometry::Ellipse {
+            center: [0.0, 0.0],
+            length: 100.0,
+            width: 40.0,
+            angle: 0.0,
+        },
+        construction: false,
+    };
+    let prims: Vec<Primitive> = shape.segments().iter().map(|s| s.to_primitive()).collect();
+    let mut c = contour(7, prims.clone());
+    for part in &mut c.parts {
+        part.segment.shape = Some(1);
+    }
+    let snapper = snapper(std::slice::from_ref(&c), std::slice::from_ref(&shape));
+    let none = BTreeSet::new();
+    let top = snapper.find((0.5, 20.3), 2.0, None, &none).unwrap();
+    assert_eq!((top.kind, top.at), (SnapKind::Quadrant, (0.0, 20.0)));
+    let middle = snapper.find((0.3, 0.2), 2.0, None, &none).unwrap();
+    assert_eq!((middle.kind, middle.at), (SnapKind::Centre, (0.0, 0.0)));
+    // Where two of its fitted arcs meet, only the nearest point on it.
+    let join = prims[1].start();
+    let at_join = snapper.find(join, 0.01, None, &none).unwrap();
+    assert_eq!(at_join.kind, SnapKind::Nearest);
+}

@@ -89,6 +89,7 @@ menu-units-inch = Zoll
 # Draw menu.
 menu-draw-circle = Kreis
 menu-draw-rectangle = Rechteck
+menu-draw-ellipse = Ellipse
 menu-draw-polyline = Polylinie
 menu-draw-text = Text
 menu-draw-text-hover = Einen Text schreiben, dann klicken, wo er beginnt

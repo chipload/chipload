@@ -5,8 +5,10 @@
 draw-status-circle-start = Dibujando un círculo: haz clic en el centro (cuadrícula { $grid }, Esc cancela)
 draw-status-circle = Dibujando un círculo de radio { $radius }: haz clic en un punto del círculo (cuadrícula { $grid }, Esc cancela)
 draw-status-rectangle-start = Dibujando un rectángulo: haz clic en una esquina (cuadrícula { $grid }, Esc cancela)
+draw-status-ellipse-start = Dibujando una elipse: haz clic en una esquina de su caja (cuadrícula { $grid }, Esc cancela)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Dibujando un rectángulo de { $length } x { $width }: haz clic en la esquina opuesta (cuadrícula { $grid }, Esc cancela)
+draw-status-ellipse = Dibujando una elipse de { $length } x { $width }: haz clic en la esquina opuesta de su caja (cuadrícula { $grid }, Esc cancela)
 draw-status-polyline-start = Dibujando una polilínea de { $count ->
         [one] { $count } punto
        *[other] { $count } puntos
@@ -19,6 +21,7 @@ draw-status-polyline = Dibujando una polilínea de { $count ->
 # Why a click did nothing.
 draw-no-size-circle = el círculo no tendría tamaño
 draw-no-size-rectangle = el rectángulo no tendría tamaño
+draw-no-size-ellipse = la elipse no tendría tamaño
 draw-polyline-too-short = una polilínea necesita al menos 2 puntos
 draw-arc-behind = ningún arco tangente llega a un punto justo detrás: haga clic a un lado, o cambie a líneas (L)
 
@@ -166,12 +169,15 @@ frame-live-fixed = Dibujado a un tamaño.
 frame-detach = Separar
 frame-detach-hover = Convierte el marco en formas simples que no siguen nada. Cambiar a mano una de sus formas hace lo mismo.
 draw-status-rectangle-centre-start = Dibujando un rectángulo por su centro: haz clic en el centro (cuadrícula { $grid }, Esc cancela)
+draw-status-ellipse-centre-start = Dibujando una elipse por su centro: haz clic en el centro (cuadrícula { $grid }, Esc cancela)
 draw-status-rectangle-centre = Dibujando un rectángulo de { $length } x { $width }: haz clic en una esquina (cuadrícula { $grid }, Esc cancela)
 draw-status-rectangle-aligned-start = Dibujando un rectángulo alineado: haz clic en un extremo de un borde (cuadrícula { $grid }, Esc cancela)
 draw-status-rectangle-aligned-edge = Dibujando un rectángulo alineado, borde de { $length }: haz clic en el otro extremo del borde (cuadrícula { $grid }, Esc cancela)
 draw-status-rectangle-aligned = Dibujando un rectángulo alineado de { $length } x { $width }: haz clic para dar su ancho, o escríbelo (cuadrícula { $grid }, Esc cancela)
 draw-variant-rectangle-corners = Dos esquinas
+draw-variant-ellipse-corners = Dos esquinas
 draw-variant-rectangle-centre = Centro y esquina
+draw-variant-ellipse-centre = Centro y esquina
 draw-variant-rectangle-aligned = Alineado (tres puntos)
 draw-circle-on-a-line = los tres puntos están en una línea: ningún círculo pasa por ellos
 draw-status-circle-two-start = Dibujando un círculo por dos puntos: haz clic en un extremo de un diámetro (cuadrícula { $grid }, Esc cancela)

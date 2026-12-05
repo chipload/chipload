@@ -1,7 +1,9 @@
 draw-status-circle-start = Окружность: укажите центр (сетка { $grid }, Esc — отмена)
 draw-status-circle = Окружность радиусом { $radius }: укажите точку на окружности (сетка { $grid }, Esc — отмена)
 draw-status-rectangle-start = Прямоугольник: укажите угол (сетка { $grid }, Esc — отмена)
+draw-status-ellipse-start = Эллипс: укажите угол его рамки (сетка { $grid }, Esc — отмена)
 draw-status-rectangle = Прямоугольник { $length } x { $width }: укажите противоположный угол (сетка { $grid }, Esc — отмена)
+draw-status-ellipse = Эллипс { $length } x { $width }: укажите противоположный угол его рамки (сетка { $grid }, Esc — отмена)
 draw-status-polyline-start = Полилиния, { $count ->
     [one] { $count } точка
     [few] { $count } точки
@@ -14,6 +16,7 @@ draw-status-polyline = Полилиния, { $count ->
 }: укажите следующую точку; Enter или двойной щелчок — завершить без замыкания, первая точка — замкнуть, Backspace — удалить последнюю точку (сетка { $grid }, Esc — отмена)
 draw-no-size-circle = окружность нулевого размера
 draw-no-size-rectangle = прямоугольник нулевого размера
+draw-no-size-ellipse = эллипс нулевого размера
 draw-polyline-too-short = для полилинии нужны хотя бы 2 точки
 draw-arc-behind = касательная дуга не дойдёт до точки прямо позади: щёлкните сбоку или переключитесь на линии (L)
 draw-snap-end = конец №{ $contour }
@@ -156,12 +159,15 @@ frame-live-fixed = Нарисована по размеру.
 frame-detach = Отвязать
 frame-detach-hover = Превращает рамку в обычные объекты, которые ни за чем не следуют. Изменение одного из её объектов вручную делает то же самое.
 draw-status-rectangle-centre-start = Прямоугольник от центра: укажите центр (сетка { $grid }, Esc — отмена)
+draw-status-ellipse-centre-start = Эллипс от центра: укажите центр (сетка { $grid }, Esc — отмена)
 draw-status-rectangle-centre = Прямоугольник { $length } x { $width }: укажите угол (сетка { $grid }, Esc — отмена)
 draw-status-rectangle-aligned-start = Повёрнутый прямоугольник: укажите конец стороны (сетка { $grid }, Esc — отмена)
 draw-status-rectangle-aligned-edge = Повёрнутый прямоугольник, сторона { $length }: укажите другой конец стороны (сетка { $grid }, Esc — отмена)
 draw-status-rectangle-aligned = Повёрнутый прямоугольник { $length } x { $width }: укажите или введите ширину (сетка { $grid }, Esc — отмена)
 draw-variant-rectangle-corners = По двум углам
+draw-variant-ellipse-corners = По двум углам
 draw-variant-rectangle-centre = От центра
+draw-variant-ellipse-centre = От центра
 draw-variant-rectangle-aligned = Повёрнутый (три точки)
 draw-circle-on-a-line = три точки лежат на одной прямой: окружность через них не проходит
 draw-status-circle-two-start = Окружность по двум точкам: укажите конец диаметра (сетка { $grid }, Esc — отмена)

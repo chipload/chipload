@@ -417,14 +417,15 @@ impl ChiploadApp {
 
 /// Where a Shift drag of `handle` on `start` keeps its 15° steps from: the handle's own
 /// place, or the centre for a handle that turns or sizes the shape about it. None for a
-/// segment's middle, where Shift bends.
+/// segment's middle, where Shift bends, and an ellipse's axis end.
 fn handle_anchor(start: &chipload_job::Geometry, handle: Handle) -> Option<Point> {
     let centre = handles(start, 0.0)
         .into_iter()
         .find(|(h, _)| *h == Handle::Center)
         .map(|(_, p)| (p[0], p[1]));
     match handle {
-        Handle::Middle(_) => None,
+        // An ellipse's axis end only moves along its axis: no steps (docs/specs/ellipse.md).
+        Handle::Middle(_) | Handle::Axis(_) => None,
         Handle::Rotate | Handle::Radius => centre,
         _ => handles(start, 0.0)
             .into_iter()

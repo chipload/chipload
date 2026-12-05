@@ -75,6 +75,7 @@ menu-simulation-hint = Показать заготовку после выпол
 menu-units-inch = дюймы
 menu-draw-circle = Окружность
 menu-draw-rectangle = Прямоугольник
+menu-draw-ellipse = Эллипс
 menu-draw-polyline = Полилиния
 menu-draw-text = Текст
 menu-draw-text-hover = Введите текст, затем укажите его начало

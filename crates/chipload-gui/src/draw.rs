@@ -36,6 +36,10 @@ pub enum Tool {
     RectangleCentre,
     /// One edge's two ends, then the width across it (docs/specs/drawing-variants.md §2).
     RectangleAligned,
+    /// Two opposite corners of the box it fits in (docs/specs/ellipse.md §2).
+    Ellipse,
+    /// The centre, then a corner of its box.
+    EllipseCentre,
     Polyline,
     /// Points the smooth curve passes through, as many as it takes (docs/specs/splines.md).
     Spline,
@@ -67,6 +71,7 @@ impl Tool {
             Tool::ArcCentre => Tool::Arc,
             Tool::SlotArc => Tool::Slot,
             Tool::PolygonSide | Tool::PolygonEdge => Tool::Polygon,
+            Tool::EllipseCentre => Tool::Ellipse,
             other => other,
         }
     }
@@ -84,6 +89,7 @@ impl Tool {
             Tool::Spline => &[Tool::Spline],
             Tool::Arc => &[Tool::Arc, Tool::ArcCentre],
             Tool::Slot => &[Tool::Slot, Tool::SlotArc],
+            Tool::Ellipse => &[Tool::Ellipse, Tool::EllipseCentre],
             _ => &[Tool::Polygon, Tool::PolygonSide, Tool::PolygonEdge],
         }
     }
@@ -173,6 +179,7 @@ impl Why {
                 | Tool::Polyline
                 | Tool::Spline,
             ) => t!(lang, "draw-no-size-rectangle"),
+            Why::NoSize(Tool::Ellipse | Tool::EllipseCentre) => t!(lang, "draw-no-size-ellipse"),
             Why::NoSize(Tool::Arc) => t!(lang, "draw-arc-on-a-line"),
             Why::NoSize(Tool::ArcCentre) => t!(lang, "draw-no-size-arc"),
             Why::NoSize(Tool::Slot) => t!(lang, "draw-no-size-slot"),
@@ -310,6 +317,8 @@ impl Sketch {
             | Tool::CircleTwoPoints
             | Tool::Rectangle
             | Tool::RectangleCentre
+            | Tool::Ellipse
+            | Tool::EllipseCentre
             | Tool::Polygon
             | Tool::PolygonSide
             | Tool::PolygonEdge => 2,
@@ -365,6 +374,8 @@ impl Sketch {
             Tool::Circle
             | Tool::Rectangle
             | Tool::RectangleCentre
+            | Tool::Ellipse
+            | Tool::EllipseCentre
             | Tool::Polygon
             | Tool::ArcCentre
             | Tool::SlotArc
@@ -419,6 +430,16 @@ impl Sketch {
             (Tool::Rectangle, _) => rectangle_by_corners(first, p).map(rectangle),
             (Tool::RectangleCentre, _) => rectangle_by_centre(first, p).map(rectangle),
             (Tool::RectangleAligned, &[a, b]) => rectangle_aligned(a, b, p).map(rectangle),
+            (Tool::Ellipse, _) => ellipse(
+                ((first.0 + p.0) / 2.0, (first.1 + p.1) / 2.0),
+                (p.0 - first.0).abs(),
+                (p.1 - first.1).abs(),
+            ),
+            (Tool::EllipseCentre, _) => ellipse(
+                first,
+                2.0 * (p.0 - first.0).abs(),
+                2.0 * (p.1 - first.1).abs(),
+            ),
             (Tool::Arc, &[start, end]) => {
                 let arc = arc_through(start, p, end)?;
                 let (points, bulges) = arc_as_polyline(&arc);
@@ -490,6 +511,8 @@ impl Sketch {
             | Tool::CircleTwoPoints
             | Tool::Rectangle
             | Tool::RectangleCentre
+            | Tool::Ellipse
+            | Tool::EllipseCentre
             | Tool::Polygon
             | Tool::PolygonSide
             | Tool::PolygonEdge => self.geometry_to(p).map(|g| outline(&g)).unwrap_or_default(),
@@ -637,6 +660,24 @@ impl Sketch {
             ),
             (Tool::RectangleCentre, _) => {
                 t!(lang, "draw-status-rectangle-centre-start", grid = grid)
+            }
+            (Tool::Ellipse, &[c, ..]) => t!(
+                lang,
+                "draw-status-ellipse",
+                length = n((p.0 - c.0).abs()),
+                width = n((p.1 - c.1).abs()),
+                grid = grid
+            ),
+            (Tool::Ellipse, _) => t!(lang, "draw-status-ellipse-start", grid = grid),
+            (Tool::EllipseCentre, &[c, ..]) => t!(
+                lang,
+                "draw-status-ellipse",
+                length = n(2.0 * (p.0 - c.0).abs()),
+                width = n(2.0 * (p.1 - c.1).abs()),
+                grid = grid
+            ),
+            (Tool::EllipseCentre, _) => {
+                t!(lang, "draw-status-ellipse-centre-start", grid = grid)
             }
             (Tool::RectangleAligned, []) => {
                 t!(lang, "draw-status-rectangle-aligned-start", grid = grid)
@@ -862,6 +903,16 @@ fn circle((center, radius): (Point, f64)) -> Geometry {
 }
 
 /// A drawn rectangle, square-cornered, from its values.
+/// An ellipse square to the axes, None when an axis would be too short to cut.
+fn ellipse(center: Point, length: f64, width: f64) -> Option<Geometry> {
+    (length > CHAIN_TOL_MM && width > CHAIN_TOL_MM).then_some(Geometry::Ellipse {
+        center: [center.0, center.1],
+        length,
+        width,
+        angle: 0.0,
+    })
+}
+
 fn rectangle(r: chipload_draw::construct::Rectangle) -> Geometry {
     Geometry::Rectangle {
         center: [r.center.0, r.center.1],
@@ -1192,12 +1243,12 @@ impl Sketch {
                 format!("L {}  {angle:.1}°", n(math::hypot(dx, dy)))
             }
             (Tool::Circle | Tool::Polygon, _) => format!("R {}", n(distance(first, p))),
-            (Tool::Rectangle, _) => format!(
+            (Tool::Rectangle | Tool::Ellipse, _) => format!(
                 "{} × {}",
                 n((p.0 - first.0).abs()),
                 n((p.1 - first.1).abs())
             ),
-            (Tool::RectangleCentre, _) => format!(
+            (Tool::RectangleCentre | Tool::EllipseCentre, _) => format!(
                 "{} × {}",
                 n(2.0 * (p.0 - first.0).abs()),
                 n(2.0 * (p.1 - first.1).abs())
@@ -1347,31 +1398,29 @@ pub fn snap_name(point: &SnapPoint, lang: &impl Lang) -> String {
     }
 }
 
-/// The segments of `contours`, ready to snap to. A spline's segments are fitted to its
-/// curve: they offer no ends or middles of their own, its points snap as ends instead
-/// (docs/specs/splines.md §2).
+/// The segments of `contours`, ready to snap to. A spline's or an ellipse's segments are
+/// fitted to its curve: they offer no ends, middles or centres of their own. A spline's
+/// points snap as ends instead (docs/specs/splines.md §2), an ellipse's centre as a centre
+/// and the ends of its axes as quadrants (docs/specs/ellipse.md §2).
 pub fn snapper(contours: &[Contour], shapes: &[Shape]) -> Snapper {
-    let splines: std::collections::BTreeMap<u64, &[[f64; 2]]> = shapes
+    let curves: std::collections::BTreeMap<u64, Vec<(Point, SnapKind)>> = shapes
         .iter()
-        .filter_map(|s| match &s.geometry {
-            Geometry::Spline { points, .. } => Some((s.id, points.as_slice())),
-            _ => None,
-        })
+        .filter_map(|s| curve_points(&s.geometry).map(|points| (s.id, points)))
         .collect();
-    let is_spline = |part: &chipload_core::chain::OrientedSegment| {
+    let is_curve = |part: &chipload_core::chain::OrientedSegment| {
         part.segment
             .shape
-            .is_some_and(|id| splines.contains_key(&id))
+            .is_some_and(|id| curves.contains_key(&id))
     };
-    // Each spline's points once, with the contour it lies in.
+    // Each curve's points once, with the contour it lies in.
     let mut seen = BTreeSet::new();
     let mut points = Vec::new();
     for c in contours {
         for id in c.parts.iter().filter_map(|p| p.segment.shape) {
-            if let Some(own) = splines.get(&id)
+            if let Some(own) = curves.get(&id)
                 && seen.insert(id)
             {
-                points.extend(own.iter().map(|p| (c.id, (p[0], p[1]))));
+                points.extend(own.iter().map(|&(p, kind)| (c.id, p, kind)));
             }
         }
     }
@@ -1379,10 +1428,39 @@ pub fn snapper(contours: &[Contour], shapes: &[Shape]) -> Snapper {
         contours.iter().flat_map(|c| {
             c.parts
                 .iter()
-                .map(move |part| (c.id, part.segment.prim, is_spline(part)))
+                .map(move |part| (c.id, part.segment.prim, is_curve(part)))
         }),
         points,
     )
+}
+
+/// A fitted curve's own snap points; None for a shape cut as its own lines and arcs.
+fn curve_points(geometry: &Geometry) -> Option<Vec<(Point, SnapKind)>> {
+    match geometry {
+        Geometry::Spline { points, .. } => Some(
+            points
+                .iter()
+                .map(|p| ((p[0], p[1]), SnapKind::End))
+                .collect(),
+        ),
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => {
+            let (sin, cos) = math::sin_cos(*angle);
+            let c = (center[0], center[1]);
+            let (a, b) = (length / 2.0, width / 2.0);
+            let mut list = vec![(c, SnapKind::Centre)];
+            for (x, y) in [(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)] {
+                let p = (c.0 + x * cos - y * sin, c.1 + x * sin + y * cos);
+                list.push((p, SnapKind::Quadrant));
+            }
+            Some(list)
+        }
+        _ => None,
+    }
 }
 
 /// The cursor while snapping: where it is, the tool's last point (for perpendicular and

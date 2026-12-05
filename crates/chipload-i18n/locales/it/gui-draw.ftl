@@ -5,8 +5,10 @@
 draw-status-circle-start = Disegno di un cerchio: fai clic sul centro (griglia { $grid }, Esc annulla)
 draw-status-circle = Disegno di un cerchio di raggio { $radius }: fai clic su un punto del cerchio (griglia { $grid }, Esc annulla)
 draw-status-rectangle-start = Disegno di un rettangolo: fai clic su un angolo (griglia { $grid }, Esc annulla)
+draw-status-ellipse-start = Disegno di un'ellisse: fai clic su un angolo del suo riquadro (griglia { $grid }, Esc annulla)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Disegno di un rettangolo { $length } x { $width }: fai clic sull'angolo opposto (griglia { $grid }, Esc annulla)
+draw-status-ellipse = Disegno di un'ellisse { $length } x { $width }: fai clic sull'angolo opposto del suo riquadro (griglia { $grid }, Esc annulla)
 draw-status-polyline-start = Disegno di una polilinea, { $count ->
         [one] { $count } punto
        *[other] { $count } punti
@@ -19,6 +21,7 @@ draw-status-polyline = Disegno di una polilinea, { $count ->
 # Why a click did nothing.
 draw-no-size-circle = il cerchio non avrebbe dimensione
 draw-no-size-rectangle = il rettangolo non avrebbe dimensione
+draw-no-size-ellipse = l'ellisse non avrebbe dimensione
 draw-polyline-too-short = una polilinea richiede almeno 2 punti
 draw-arc-behind = nessun arco tangente raggiunge un punto proprio dietro: clicca di lato, o passa alle linee (L)
 
@@ -166,12 +169,15 @@ frame-live-fixed = Disegnata a una misura.
 frame-detach = Stacca
 frame-detach-hover = Rende la cornice forme semplici che non seguono nulla. Modificare a mano una delle sue forme fa lo stesso.
 draw-status-rectangle-centre-start = Disegno di un rettangolo dal centro: fai clic sul centro (griglia { $grid }, Esc annulla)
+draw-status-ellipse-centre-start = Disegno di un'ellisse dal centro: fai clic sul centro (griglia { $grid }, Esc annulla)
 draw-status-rectangle-centre = Disegno di un rettangolo { $length } x { $width }: fai clic su un angolo (griglia { $grid }, Esc annulla)
 draw-status-rectangle-aligned-start = Disegno di un rettangolo allineato: fai clic su un estremo di un lato (griglia { $grid }, Esc annulla)
 draw-status-rectangle-aligned-edge = Disegno di un rettangolo allineato, lato { $length }: fai clic sull'altro estremo del lato (griglia { $grid }, Esc annulla)
 draw-status-rectangle-aligned = Disegno di un rettangolo allineato { $length } x { $width }: clicca per darne la larghezza, o digitala (griglia { $grid }, Esc annulla)
 draw-variant-rectangle-corners = Due angoli
+draw-variant-ellipse-corners = Due angoli
 draw-variant-rectangle-centre = Centro e angolo
+draw-variant-ellipse-centre = Centro e angolo
 draw-variant-rectangle-aligned = Allineato (tre punti)
 draw-circle-on-a-line = i tre punti sono allineati: nessun cerchio passa per essi
 draw-status-circle-two-start = Disegno di un cerchio per due punti: fai clic su un estremo di un diametro (griglia { $grid }, Esc annulla)

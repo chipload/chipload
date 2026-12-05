@@ -89,6 +89,7 @@ menu-units-inch = pollici
 # Draw menu.
 menu-draw-circle = Cerchio
 menu-draw-rectangle = Rettangolo
+menu-draw-ellipse = Ellisse
 menu-draw-polyline = Polilinea
 menu-draw-text = Testo
 menu-draw-text-hover = Scrivi un testo, poi fai clic dove inizia

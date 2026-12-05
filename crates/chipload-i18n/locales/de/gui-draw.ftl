@@ -5,8 +5,10 @@
 draw-status-circle-start = Kreis zeichnen: Mittelpunkt anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-circle = Kreis zeichnen, Radius { $radius }: einen Punkt auf dem Kreis anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-rectangle-start = Rechteck zeichnen: eine Ecke anklicken (Raster { $grid }, Esc bricht ab)
+draw-status-ellipse-start = Ellipse zeichnen: eine Ecke ihres Rahmens anklicken (Raster { $grid }, Esc bricht ab)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Rechteck zeichnen, { $length } x { $width }: die gegenüberliegende Ecke anklicken (Raster { $grid }, Esc bricht ab)
+draw-status-ellipse = Ellipse zeichnen, { $length } x { $width }: die gegenüberliegende Ecke ihres Rahmens anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-polyline-start = Polylinie zeichnen, { $count ->
         [one] { $count } Punkt
        *[other] { $count } Punkte
@@ -19,6 +21,7 @@ draw-status-polyline = Polylinie zeichnen, { $count ->
 # Why a click did nothing.
 draw-no-size-circle = der Kreis hätte keine Größe
 draw-no-size-rectangle = das Rechteck hätte keine Größe
+draw-no-size-ellipse = die Ellipse hätte keine Größe
 draw-polyline-too-short = eine Polylinie braucht mindestens 2 Punkte
 draw-arc-behind = kein tangentialer Bogen erreicht einen Punkt genau dahinter: seitlich klicken oder auf Linien wechseln (L)
 
@@ -166,12 +169,15 @@ frame-live-fixed = Auf eine Größe gezeichnet.
 frame-detach = Lösen
 frame-detach-hover = Macht den Rahmen zu einfachen Formen, die nichts folgen. Eine seiner Formen von Hand zu ändern, tut dasselbe.
 draw-status-rectangle-centre-start = Rechteck um die Mitte zeichnen: die Mitte anklicken (Raster { $grid }, Esc bricht ab)
+draw-status-ellipse-centre-start = Ellipse um die Mitte zeichnen: die Mitte anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-rectangle-centre = Rechteck zeichnen, { $length } x { $width }: eine Ecke anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-rectangle-aligned-start = Ausgerichtetes Rechteck zeichnen: ein Ende einer Kante anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-rectangle-aligned-edge = Ausgerichtetes Rechteck zeichnen, Kante { $length }: das andere Ende der Kante anklicken (Raster { $grid }, Esc bricht ab)
 draw-status-rectangle-aligned = Ausgerichtetes Rechteck zeichnen, { $length } x { $width }: klicken, um die Breite anzugeben, oder sie eingeben (Raster { $grid }, Esc bricht ab)
 draw-variant-rectangle-corners = Zwei Ecken
+draw-variant-ellipse-corners = Zwei Ecken
 draw-variant-rectangle-centre = Mitte und Ecke
+draw-variant-ellipse-centre = Mitte und Ecke
 draw-variant-rectangle-aligned = Ausgerichtet (drei Punkte)
 draw-circle-on-a-line = die drei Punkte liegen auf einer Linie: kein Kreis geht durch sie
 draw-status-circle-two-start = Kreis durch zwei Punkte zeichnen: ein Ende eines Durchmessers anklicken (Raster { $grid }, Esc bricht ab)

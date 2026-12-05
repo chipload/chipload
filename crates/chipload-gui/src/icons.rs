@@ -38,6 +38,8 @@ pub enum Icon {
     Spline,
     /// An ellipse, wider than tall.
     Ellipse,
+    /// An ellipse drawn from its centre.
+    EllipseCentre,
     /// An arc drawn from its centre.
     ArcCentre,
     /// A polygon drawn by its centre and a side's middle.
@@ -435,6 +437,10 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.dot((0.1, 0.9), 0.06);
         }
         Icon::Ellipse => pen.ellipse((0.5, 0.5), 0.42, 0.26),
+        Icon::EllipseCentre => {
+            pen.ellipse((0.5, 0.5), 0.42, 0.26);
+            pen.dot((0.5, 0.5), 0.06);
+        }
         Icon::Spline => {
             // An S through three points, as a few short lines.
             let points: Vec<(f32, f32)> = (0..=16)

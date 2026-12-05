@@ -5,8 +5,10 @@
 draw-status-circle-start = Ritar en cirkel: klicka på centrum (rutnät { $grid }, Esc avbryter)
 draw-status-circle = Ritar en cirkel med radie { $radius }: klicka på en punkt på cirkeln (rutnät { $grid }, Esc avbryter)
 draw-status-rectangle-start = Ritar en rektangel: klicka på ett hörn (rutnät { $grid }, Esc avbryter)
+draw-status-ellipse-start = Ritar en ellips: klicka på ett hörn av dess ram (rutnät { $grid }, Esc avbryter)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Ritar en rektangel { $length } x { $width }: klicka på motstående hörn (rutnät { $grid }, Esc avbryter)
+draw-status-ellipse = Ritar en ellips { $length } x { $width }: klicka på motstående hörn av dess ram (rutnät { $grid }, Esc avbryter)
 draw-status-polyline-start = Ritar en polylinje { $count ->
         [one] { $count } punkt
        *[other] { $count } punkter
@@ -19,6 +21,7 @@ draw-status-polyline = Ritar en polylinje { $count ->
 # Why a click did nothing.
 draw-no-size-circle = cirkeln skulle sakna storlek
 draw-no-size-rectangle = rektangeln skulle sakna storlek
+draw-no-size-ellipse = ellipsen skulle sakna storlek
 draw-polyline-too-short = en polylinje behöver minst 2 punkter
 draw-arc-behind = ingen tangerande båge når en punkt rakt bakom: klicka åt sidan, eller byt till linjer (L)
 
@@ -166,12 +169,15 @@ frame-live-fixed = Ritad till en storlek.
 frame-detach = Koppla loss
 frame-detach-hover = Gör ramen till vanliga former som inte följer något. Att ändra en av dess former för hand gör detsamma.
 draw-status-rectangle-centre-start = Ritar en rektangel från mitten: klicka på mitten (rutnät { $grid }, Esc avbryter)
+draw-status-ellipse-centre-start = Ritar en ellips från mitten: klicka på mitten (rutnät { $grid }, Esc avbryter)
 draw-status-rectangle-centre = Ritar en rektangel { $length } x { $width }: klicka på ett hörn (rutnät { $grid }, Esc avbryter)
 draw-status-rectangle-aligned-start = Ritar en riktad rektangel: klicka på ena änden av en kant (rutnät { $grid }, Esc avbryter)
 draw-status-rectangle-aligned-edge = Ritar en riktad rektangel, kant { $length }: klicka på kantens andra ände (rutnät { $grid }, Esc avbryter)
 draw-status-rectangle-aligned = Ritar en riktad rektangel { $length } x { $width }: klicka för att ange bredden, eller skriv den (rutnät { $grid }, Esc avbryter)
 draw-variant-rectangle-corners = Två hörn
+draw-variant-ellipse-corners = Två hörn
 draw-variant-rectangle-centre = Mitt och hörn
+draw-variant-ellipse-centre = Mitt och hörn
 draw-variant-rectangle-aligned = Riktad (tre punkter)
 draw-circle-on-a-line = de tre punkterna ligger på en linje: ingen cirkel går genom dem
 draw-status-circle-two-start = Ritar en cirkel genom två punkter: klicka på ena änden av en diameter (rutnät { $grid }, Esc avbryter)

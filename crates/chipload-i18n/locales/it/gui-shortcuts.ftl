@@ -81,6 +81,7 @@ shortcuts-shift-drag-middle-what = Curva il segmento in un arco
 shortcuts-draw-polyline = Disegna una polilinea
 shortcuts-draw-circle = Disegna un cerchio
 shortcuts-draw-rectangle = Disegna un rettangolo
+shortcuts-draw-ellipse = Disegna un'ellisse
 shortcuts-type-value = Digita un numero
 shortcuts-type-value-what = Un punto esatto: x,y  @dx,dy  lunghezza  lunghezza<angolo
 shortcuts-shift = Maiusc

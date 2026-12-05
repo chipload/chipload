@@ -89,6 +89,7 @@ menu-units-inch = inch
 # Draw menu.
 menu-draw-circle = Circle
 menu-draw-rectangle = Rectangle
+menu-draw-ellipse = Ellipse
 menu-draw-polyline = Polyline
 menu-draw-text = Text
 menu-draw-text-hover = Write a text, then click where it starts

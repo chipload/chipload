@@ -5,8 +5,10 @@
 draw-status-circle-start = Cercle : cliquez le centre (grille { $grid }, Esc annule)
 draw-status-circle = Cercle de rayon { $radius } : cliquez un point du cercle (grille { $grid }, Esc annule)
 draw-status-rectangle-start = Rectangle : cliquez un coin (grille { $grid }, Esc annule)
+draw-status-ellipse-start = Ellipse : cliquez un coin de son cadre (grille { $grid }, Esc annule)
 # The rectangle's size so far: along X, then along Y.
 draw-status-rectangle = Rectangle { $length } x { $width } : cliquez le coin opposé (grille { $grid }, Esc annule)
+draw-status-ellipse = Ellipse { $length } x { $width } : cliquez le coin opposé de son cadre (grille { $grid }, Esc annule)
 draw-status-polyline-start = Polyligne { $count ->
         [one] { $count } point
        *[other] { $count } points
@@ -19,6 +21,7 @@ draw-status-polyline = Polyligne { $count ->
 # Why a click did nothing.
 draw-no-size-circle = le cercle n'aurait aucune taille
 draw-no-size-rectangle = le rectangle n'aurait aucune taille
+draw-no-size-ellipse = l'ellipse n'aurait aucune taille
 draw-polyline-too-short = une polyligne demande au moins 2 points
 draw-arc-behind = aucun arc tangent n'atteint un point juste derrière : cliquez sur le côté, ou passez aux lignes (L)
 
@@ -166,12 +169,15 @@ frame-live-fixed = Dessiné à une taille.
 frame-detach = Détacher
 frame-detach-hover = Fait du cadre des formes simples qui ne suivent rien. Modifier une de ses formes à la main fait de même.
 draw-status-rectangle-centre-start = Rectangle par son centre : cliquez le centre (grille { $grid }, Échap annule)
+draw-status-ellipse-centre-start = Ellipse par son centre : cliquez le centre (grille { $grid }, Esc annule)
 draw-status-rectangle-centre = Rectangle { $length } x { $width } : cliquez un coin (grille { $grid }, Échap annule)
 draw-status-rectangle-aligned-start = Rectangle aligné : cliquez une extrémité d'un bord (grille { $grid }, Échap annule)
 draw-status-rectangle-aligned-edge = Rectangle aligné, bord { $length } : cliquez l'autre extrémité du bord (grille { $grid }, Échap annule)
 draw-status-rectangle-aligned = Rectangle aligné { $length } x { $width } : cliquez pour donner sa largeur, ou tapez-la (grille { $grid }, Échap annule)
 draw-variant-rectangle-corners = Deux coins
+draw-variant-ellipse-corners = Deux coins
 draw-variant-rectangle-centre = Centre et coin
+draw-variant-ellipse-centre = Centre et coin
 draw-variant-rectangle-aligned = Aligné (trois points)
 draw-circle-on-a-line = les trois points sont alignés : aucun cercle ne passe par eux
 draw-status-circle-two-start = Cercle par deux points : cliquez une extrémité d'un diamètre (grille { $grid }, Échap annule)

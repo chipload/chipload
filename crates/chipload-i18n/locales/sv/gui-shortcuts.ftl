@@ -81,6 +81,7 @@ shortcuts-shift-drag-middle-what = Böj segmentet till en båge
 shortcuts-draw-polyline = Rita en polylinje
 shortcuts-draw-circle = Rita en cirkel
 shortcuts-draw-rectangle = Rita en rektangel
+shortcuts-draw-ellipse = Rita en ellips
 shortcuts-type-value = Skriv ett tal
 shortcuts-type-value-what = En exakt punkt: x,y  @dx,dy  längd  längd<vinkel
 shortcuts-shift = Skift

@@ -81,6 +81,7 @@ shortcuts-shift-drag-middle-what = Bend the segment into an arc
 shortcuts-draw-polyline = Draw a polyline
 shortcuts-draw-circle = Draw a circle
 shortcuts-draw-rectangle = Draw a rectangle
+shortcuts-draw-ellipse = Draw an ellipse
 shortcuts-type-value = Type a number
 shortcuts-type-value-what = An exact point: x,y  @dx,dy  length  length<angle
 shortcuts-shift = Shift

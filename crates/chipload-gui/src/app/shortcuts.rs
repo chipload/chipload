@@ -39,6 +39,8 @@ pub(super) enum Action {
     DrawPolyline,
     DrawSpline,
     DrawCircle,
+    /// docs/specs/ellipse.md §2.
+    DrawEllipse,
     DrawRectangle,
     DrawArc,
     DrawSlot,
@@ -148,6 +150,7 @@ pub(super) const BINDINGS: &[Binding] = &[
         Group::Drawing,
     ),
     bind(Action::DrawCircle, Modifiers::NONE, Key::C, Group::Drawing),
+    bind(Action::DrawEllipse, Modifiers::NONE, Key::E, Group::Drawing),
     bind(Action::DrawSpline, Modifiers::NONE, Key::B, Group::Drawing),
     bind(
         Action::DrawRectangle,
@@ -203,6 +206,7 @@ pub(super) fn what(action: Action, src: &impl crate::i18n::Lang) -> String {
         Action::DrawSpline => t!(src, "shortcuts-draw-spline"),
         Action::DrawCircle => t!(src, "shortcuts-draw-circle"),
         Action::DrawRectangle => t!(src, "shortcuts-draw-rectangle"),
+        Action::DrawEllipse => t!(src, "shortcuts-draw-ellipse"),
         Action::DrawArc => t!(src, "shortcuts-draw-arc"),
         Action::DrawSlot => t!(src, "shortcuts-draw-slot"),
         Action::DrawPolygon => t!(src, "shortcuts-draw-polygon"),
@@ -417,6 +421,7 @@ impl ChiploadApp {
             Action::DrawPolyline => self.draw_shape(Tool::Polyline),
             Action::DrawSpline => self.draw_shape(Tool::Spline),
             Action::DrawCircle => self.draw_shape(Tool::Circle),
+            Action::DrawEllipse => self.draw_shape(Tool::Ellipse),
             Action::DrawRectangle => self.draw_shape(Tool::Rectangle),
             Action::DrawArc if self.set_polyline_arcs(true) => {}
             Action::DrawArc => self.draw_shape(Tool::Arc),

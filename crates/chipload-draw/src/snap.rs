@@ -53,8 +53,10 @@ struct Item {
 #[derive(Debug, Clone, Default)]
 pub struct Snapper {
     items: Vec<Item>,
-    /// Points of curves offered as ends: a spline's points (docs/specs/splines.md §2).
-    points: Vec<(usize, Point)>,
+    /// Points of curves, each with what it snaps as: a spline's points as ends
+    /// (docs/specs/splines.md §2), an ellipse's centre and the ends of its axes
+    /// (docs/specs/ellipse.md §2).
+    points: Vec<(usize, Point, SnapKind)>,
 }
 
 impl Snapper {
@@ -64,10 +66,10 @@ impl Snapper {
     }
 
     /// As [`Snapper::new`], each segment marked when it is a fitted piece of a curve, and
-    /// the curves' own points (contour, point), which snap as ends.
+    /// the curves' own points (contour, point, what it snaps as).
     pub fn with_curves(
         segments: impl IntoIterator<Item = (usize, Primitive, bool)>,
-        points: impl IntoIterator<Item = (usize, Point)>,
+        points: impl IntoIterator<Item = (usize, Point, SnapKind)>,
     ) -> Self {
         let items = segments
             .into_iter()
@@ -144,10 +146,10 @@ impl Snapper {
         let mut list: Vec<SnapPoint> = self
             .points
             .iter()
-            .filter(|(contour, p)| !skip.contains(contour) && distance(*p, at) <= reach)
-            .map(|&(contour, p)| SnapPoint {
+            .filter(|(contour, p, _)| !skip.contains(contour) && distance(*p, at) <= reach)
+            .map(|&(contour, p, kind)| SnapPoint {
                 at: p,
-                kind: SnapKind::End,
+                kind,
                 contour,
                 other: None,
             })
@@ -366,7 +368,10 @@ mod tests {
             start: (10.0, 0.0),
             end: (20.0, 0.0),
         });
-        let snapper = Snapper::with_curves([(1, a, true), (1, b, true)], [(1, (5.0, 1.0))]);
+        let snapper = Snapper::with_curves(
+            [(1, a, true), (1, b, true)],
+            [(1, (5.0, 1.0), SnapKind::End)],
+        );
         let none = BTreeSet::new();
         // At the break: only the nearest point of the curve, no end, middle or crossing.
         let at_break = snapper.candidates((10.0, 0.2), 1.0, None, &none);
