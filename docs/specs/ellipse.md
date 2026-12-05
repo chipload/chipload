@@ -72,7 +72,9 @@ a shape's tool), splines.md (a curve cut as lines and arcs), scale-and-stretch.m
   chosen so that each chord sags at most a tenth of `ARC_APPROX_TOL_MM`: a chord of
   length L sags L² / 8ρ, where ρ is the radius of the curve at that point.
 - **To segments:** lines and arcs are fitted with `fit_path` within the rest of
-  `ARC_APPROX_TOL_MM`, as a closed path. Then they are turned by `angle` and moved to the
+  `ARC_APPROX_TOL_MM`, as a closed path, counter-clockwise. `fit_path` starts a closed path
+  where it always does (its lowest-left point when it has no corner), not at the +X end:
+  the sign frames' G-code depends on it. Then they are turned by `angle` and moved to the
   centre.
 - **This is the oval frame's code** (`chipload-draw/src/frames.rs`, `oval`). It moves to
   `chipload-core` (a module `ellipse`, beside `spline`), so `chipload-job` can use it, and
@@ -123,7 +125,7 @@ with. The exporter writes R12, which has no ELLIPSE entity.
 
 - **Curve:** every point of the fitted segments lies within `ARC_APPROX_TOL_MM` of the
   exact ellipse, for thin and round ones and at several angles. This is the frames' test,
-  moved. The path is closed, counter-clockwise, and starts at the +X end.
+  moved. The path is closed and counter-clockwise.
 - **Model:** validation (zero, negative, NaN); move, turn, scale and mirror give the
   ellipse with the expected values; stretch at 0°, 30° and 90° gives the ellipse whose
   points are the stretched points, within `LAST_DIGIT_NOISE`; a stretched circle gives
@@ -157,3 +159,14 @@ with. The exporter writes R12, which has no ELLIPSE entity.
    than is needed).
 8. **Schema 44 shared** with background-pictures.md's `trace: none`. *Instead:* a version
    each.
+
+## As built
+
+- **Step 2** (schema 44): as specified. Two things found while building:
+  - A closed path starts where `fit_path` starts it (§4), not at the +X end.
+  - The post picks I and J among the roundings of the centre one step either way, so
+    that the written start and end radii agree. A short arc of a large radius (one of
+    the ellipse's arcs split by a tab ramp) could not get them within a step that way
+    (0.00101 mm). When that happens, the post now looks up to three steps away
+    (`WIDE_CENTRE_STEPS`). Every existing golden arc already agreed within a step, so no
+    existing program changed; the inch comparison allows the larger centre move.

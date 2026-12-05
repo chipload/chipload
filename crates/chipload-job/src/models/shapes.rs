@@ -116,6 +116,15 @@ pub enum Geometry {
         closed: bool,
         points: Vec<[f64; 2]>,
     },
+    /// `length` along its own X axis and `width` along its own Y axis (the whole axes),
+    /// turned by `angle` (radians, CCW) about `center`; cut as lines and arcs within
+    /// `ARC_APPROX_TOL_MM` (docs/specs/ellipse.md).
+    Ellipse {
+        center: [f64; 2],
+        length: f64,
+        width: f64,
+        angle: f64,
+    },
 }
 
 impl Shape {
@@ -127,6 +136,7 @@ impl Shape {
             Geometry::Polyline { .. } => "polyline",
             Geometry::Polygon { .. } => "polygon",
             Geometry::Spline { .. } => "spline",
+            Geometry::Ellipse { .. } => "ellipse",
         }
     }
 
@@ -141,7 +151,10 @@ impl Shape {
             Geometry::Path { closed, .. }
             | Geometry::Polyline { closed, .. }
             | Geometry::Spline { closed, .. } => *closed,
-            Geometry::Circle { .. } | Geometry::Rectangle { .. } | Geometry::Polygon { .. } => true,
+            Geometry::Circle { .. }
+            | Geometry::Rectangle { .. }
+            | Geometry::Polygon { .. }
+            | Geometry::Ellipse { .. } => true,
         }
     }
 
@@ -285,6 +298,12 @@ impl Shape {
                 ..
             } => lines_through(&polygon_corners(*center, *radius, *sides, *angle), true),
             Geometry::Spline { closed, points } => spline_segments(points, *closed),
+            Geometry::Ellipse {
+                center,
+                length,
+                width,
+                angle,
+            } => ellipse_segments(*center, *length, *width, *angle),
         }
     }
 }
@@ -307,6 +326,21 @@ pub fn rounded_polyline_segments(
         .iter()
         .map(PathSegment::from_primitive)
         .collect()
+}
+
+/// An ellipse's lines and arcs: a closed path within `ARC_APPROX_TOL_MM` of it,
+/// counter-clockwise (docs/specs/ellipse.md §4).
+pub fn ellipse_segments(center: [f64; 2], length: f64, width: f64, angle: f64) -> Vec<PathSegment> {
+    chipload_core::ellipse::placed(
+        (center[0], center[1]),
+        length,
+        width,
+        angle,
+        chipload_core::tolerances::ARC_APPROX_TOL_MM,
+    )
+    .iter()
+    .map(PathSegment::from_primitive)
+    .collect()
 }
 
 /// A spline's lines and arcs: within `ARC_APPROX_TOL_MM` of the curve through its points
@@ -502,6 +536,7 @@ pub enum ShapeKind {
     Polyline,
     Polygon,
     Spline,
+    Ellipse,
 }
 
 /// A shape as it appears in the file: every field a kind may have. Fields of other kinds are
@@ -522,7 +557,7 @@ pub(super) struct RawShape {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     construction: bool,
     /// `path` (imported from a DXF), or a shape drawn in Chipload: `circle`, `rectangle`,
-    /// `polyline`, `polygon`, `spline`.
+    /// `polyline`, `polygon`, `spline`, `ellipse`.
     kind: ShapeKind,
     /// path: the handle of the DXF entity it came from, which keeps its id when the DXF is
     /// updated.
@@ -652,6 +687,7 @@ impl From<Shape> for RawShape {
             Geometry::Polyline { .. } => ShapeKind::Polyline,
             Geometry::Polygon { .. } => ShapeKind::Polygon,
             Geometry::Spline { .. } => ShapeKind::Spline,
+            Geometry::Ellipse { .. } => ShapeKind::Ellipse,
         };
         let mut raw = RawShape::empty(shape.id, shape.layer, kind);
         raw.name = shape.name;
@@ -732,6 +768,17 @@ impl From<Shape> for RawShape {
                 raw.closed = Some(closed);
                 raw.points = Some(points);
             }
+            Geometry::Ellipse {
+                center,
+                length,
+                width,
+                angle,
+            } => {
+                raw.center = Some(center);
+                raw.length = Some(length);
+                raw.width = Some(width);
+                raw.angle = Some(angle);
+            }
         }
         raw
     }
@@ -782,6 +829,7 @@ impl TryFrom<RawShape> for Shape {
                 "radii",
             ],
             ShapeKind::Spline => &["name", "construction", "closed", "points"],
+            ShapeKind::Ellipse => &["name", "construction", "center", "length", "width", "angle"],
         };
         let name = RawShape::from_kind_name(kind);
         if let Some(extra) = raw.present().into_iter().find(|f| !allowed.contains(f)) {
@@ -836,6 +884,12 @@ impl TryFrom<RawShape> for Shape {
                 closed: raw.closed.ok_or_else(|| missing("closed"))?,
                 points: raw.points.ok_or_else(|| missing("points"))?,
             },
+            ShapeKind::Ellipse => Geometry::Ellipse {
+                center: raw.center.ok_or_else(|| missing("center"))?,
+                length: raw.length.ok_or_else(|| missing("length"))?,
+                width: raw.width.ok_or_else(|| missing("width"))?,
+                angle: raw.angle.ok_or_else(|| missing("angle"))?,
+            },
         };
         Ok(Shape {
             id: raw.id,
@@ -878,6 +932,7 @@ impl RawShape {
             ShapeKind::Polyline => "polyline",
             ShapeKind::Polygon => "polygon",
             ShapeKind::Spline => "spline",
+            ShapeKind::Ellipse => "ellipse",
         }
     }
 }
@@ -1223,6 +1278,33 @@ pub fn shape_problems(geometry: &Geometry) -> Vec<Problem> {
                             .arg("got", Value::Number(*b, Digits::Shortest)),
                     ));
                 }
+            }
+        }
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => {
+            for (field, value) in [("length", *length), ("width", *width)] {
+                if !(value.is_finite() && value > CHAIN_TOL_MM) {
+                    problems.push(Problem::at(
+                        field,
+                        Message::new("job-ellipse-axis")
+                            .arg("least", Value::Length(CHAIN_TOL_MM, Digits::Shortest))
+                            .arg("got", Value::Length(value, Digits::Shortest)),
+                    ));
+                }
+            }
+            if !finite(center) {
+                problems.push(Problem::at("center", Message::new("job-must-be-finite")));
+            }
+            if !angle.is_finite() {
+                problems.push(Problem::at(
+                    "angle",
+                    Message::new("job-must-be-finite-got")
+                        .arg("got", Value::Number(*angle, Digits::Shortest)),
+                ));
             }
         }
         Geometry::Spline { closed, points } => {

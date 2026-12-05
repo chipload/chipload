@@ -2820,7 +2820,7 @@ fn v34_to_v35_gives_a_vcarve_its_passes() {
 fn v41_to_v42_changes_only_the_version() {
     let v41 = raw("v41/nesting_demo.chipload");
     let mut current = migrate(v41.clone()).unwrap();
-    assert_eq!(current["schema_version"], json!(43));
+    assert_eq!(current["schema_version"], json!(44));
     current["schema_version"] = json!(41);
     assert_eq!(current, v41);
     load_job(&corpus().join("v41/nesting_demo.chipload")).unwrap();
@@ -2832,7 +2832,7 @@ fn v41_to_v42_changes_only_the_version() {
 fn v42_to_v43_changes_only_the_version() {
     let v42 = raw("v42/rounded.chipload");
     let mut current = migrate(v42.clone()).unwrap();
-    assert_eq!(current["schema_version"], json!(43));
+    assert_eq!(current["schema_version"], json!(44));
     current["schema_version"] = json!(42);
     assert_eq!(current, v42);
     load_job(&corpus().join("v42/rounded.chipload")).unwrap();
@@ -2928,6 +2928,69 @@ fn a_polylines_corner_radii_are_saved_loaded_and_checked() {
         if field == "closed" {
             bad["drawing"]["shapes"][0]["bulges"] = json!([0.0, 0.0, 0.0]);
             bad["drawing"]["shapes"][0]["radii"] = json!([5.0, 0.0, 0.0, 0.0]);
+        }
+        assert!(parse_job(bad, "p").is_err(), "{field}");
+    }
+}
+
+/// docs/specs/ellipse.md §3: schema 44 only bumps the version, so an older Chipload says a
+/// project with an ellipse or an untraced picture is from a newer version.
+#[test]
+fn v43_to_v44_changes_only_the_version() {
+    let v43 = raw("v43/bracket.chipload");
+    let mut current = migrate(v43.clone()).unwrap();
+    assert_eq!(current["schema_version"], json!(44));
+    current["schema_version"] = json!(43);
+    assert_eq!(current, v43);
+    load_job(&corpus().join("v43/bracket.chipload")).unwrap();
+}
+
+/// An ellipse (docs/specs/ellipse.md): saved with its centre, axes and angle, its segments
+/// a closed path of lines and arcs on it, and refused when its values can't be.
+#[test]
+fn an_ellipse_is_saved_loaded_and_checked() {
+    use chipload_job::{Geometry, Shape};
+    let mut data = migrate(raw("v43/bracket.chipload")).unwrap();
+    data["drawing"]["shapes"] = json!([{"id": 1, "layer": "0", "kind": "ellipse",
+        "center": [80.0, 40.0], "length": 120.0, "width": 60.0, "angle": 0.5}]);
+    data["drawing"]["next_shape_id"] = json!(2);
+    data["drawing"]["groups"] = json!([]);
+    data["operations"] = json!([]);
+    let job = match parse_job(data.clone(), "p") {
+        Ok(job) => job,
+        Err(e) => panic!("{e}"),
+    };
+    let shape: &Shape = &job.drawing.shapes[0];
+    assert!(matches!(shape.geometry, Geometry::Ellipse { .. }));
+    assert_eq!(shape.kind_name(), "ellipse");
+    assert!(shape.closed());
+    let segments = shape.segments();
+    let first = segments[0].to_primitive().start();
+    let last = segments[segments.len() - 1].to_primitive().end();
+    assert!((first.0 - last.0).abs() < 1e-9 && (first.1 - last.1).abs() < 1e-9);
+    // On the ellipse, in its own axes.
+    let (sin, cos) = chipload_core::math::sin_cos(0.5);
+    let (dx, dy) = (first.0 - 80.0, first.1 - 40.0);
+    let (u, v) = (dx * cos + dy * sin, -dx * sin + dy * cos);
+    assert!(((u / 60.0).powi(2) + (v / 30.0).powi(2) - 1.0).abs() < 1e-3);
+    // Saved as loaded.
+    let saved = serde_json::to_value(&job).unwrap();
+    assert_eq!(saved["drawing"]["shapes"][0], data["drawing"]["shapes"][0]);
+    // A zero axis, a tiny one, a missing angle, a field of another kind.
+    for (field, value) in [
+        ("length", json!(0.0)),
+        ("width", json!(0.0005)),
+        ("angle", serde_json::Value::Null),
+        ("radius", json!(5.0)),
+    ] {
+        let mut bad = data.clone();
+        if value.is_null() {
+            bad["drawing"]["shapes"][0]
+                .as_object_mut()
+                .unwrap()
+                .remove(field);
+        } else {
+            bad["drawing"]["shapes"][0][field] = value;
         }
         assert!(parse_job(bad, "p").is_err(), "{field}");
     }

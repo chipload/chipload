@@ -29,3 +29,4 @@ drawing-imported-kept = Imported shapes in the selection were kept (they change 
 drawing-kind-slot = slot
 drawing-kind-polygon = polygon
 drawing-kind-spline = spline
+drawing-kind-ellipse = ellipse

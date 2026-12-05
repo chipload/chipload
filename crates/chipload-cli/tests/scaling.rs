@@ -202,13 +202,13 @@ fn shapes_stretch_by_factors_and_sizes_about_a_point() {
     );
     assert_eq!(point(&get(&dir, "drawing.shapes.0.points")[1]), [15.0, 8.0]);
 
-    // The circle becomes a polyline, and says so.
+    // The circle becomes an ellipse, exactly (docs/specs/ellipse.md §5).
     let done = ok(&dir, &["shape", "stretch", "p.chipload", "2", "--x", "1.5"]);
     assert!(
-        done["notes"].to_string().contains("S2: now a polyline"),
+        !done["notes"].to_string().contains("now a polyline"),
         "{done}"
     );
-    assert_eq!(get(&dir, "drawing.shapes.1.kind"), "polyline");
+    assert_eq!(get(&dir, "drawing.shapes.1.kind"), "ellipse");
     // Equal factors scale evenly: a circle stays a circle.
     ok(
         &dir,

@@ -370,6 +370,7 @@ job-import-differs = Difiere de la tuya: { $name } (archivo: { $differences })
 job-import-default = Predeterminada: { $name }
 job-import-becomes-default = Pasa a ser la predeterminada: { $name }
 job-polygon-sides = un polígono tiene de { $least } a { $most } lados, se recibió { $got }
+job-ellipse-axis = un eje de la elipse debe ser mayor que { $least }, se recibió { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.
 job-style-unreadable = no se puede leer el estilo «{ $name }»: { $reason }

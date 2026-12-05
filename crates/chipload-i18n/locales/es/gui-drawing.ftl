@@ -29,3 +29,4 @@ drawing-imported-kept = Se conservaron las formas importadas de la selección (s
 drawing-kind-slot = ranura
 drawing-kind-polygon = polígono
 drawing-kind-spline = spline
+drawing-kind-ellipse = elipse

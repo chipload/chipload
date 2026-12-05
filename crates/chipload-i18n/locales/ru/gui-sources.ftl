@@ -47,3 +47,4 @@ sources-copy-shape = Копировать
 sources-delete-shape = Удалить
 sources-polygons = Многоугольники
 sources-splines = Сплайны
+sources-ellipses = Эллипсы

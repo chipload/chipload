@@ -68,6 +68,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
         Geometry::Polyline { .. } => t!(ui, "shape-form-title-polyline", id = id),
         Geometry::Polygon { .. } => t!(ui, "shape-form-title-polygon", id = id),
         Geometry::Spline { .. } => t!(ui, "shape-form-title-spline", id = id),
+        Geometry::Ellipse { .. } => t!(ui, "shape-form-title-ellipse", id = id),
     };
     ui.label(crate::style::bold(ui, title));
     Grid::new(("shape-form", draft.id))
@@ -172,6 +173,23 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                             *radii = vec![r; n];
                         }
                     }
+                }
+                Geometry::Ellipse {
+                    center,
+                    length,
+                    width,
+                    angle,
+                } => {
+                    centre_row(ui, center);
+                    ui.label(t!(ui, "shape-form-length"));
+                    ui.add(mm(length));
+                    ui.end_row();
+                    ui.label(t!(ui, "shape-form-width"));
+                    ui.add(mm(width));
+                    ui.end_row();
+                    ui.label(t!(ui, "shape-form-angle"));
+                    angle_field(ui, angle);
+                    ui.end_row();
                 }
                 Geometry::Polyline { closed, .. } | Geometry::Spline { closed, .. } => {
                     let mut close = *closed;

@@ -332,6 +332,7 @@ impl ChiploadApp {
                     Some(Geometry::Polyline { .. }) => t!(self, "drawing-kind-polyline"),
                     Some(Geometry::Polygon { .. }) => t!(self, "drawing-kind-polygon"),
                     Some(Geometry::Spline { .. }) => t!(self, "drawing-kind-spline"),
+                    Some(Geometry::Ellipse { .. }) => t!(self, "drawing-kind-ellipse"),
                     Some(Geometry::Path { .. }) | None => t!(self, "drawing-shape"),
                 };
                 self.set_status(

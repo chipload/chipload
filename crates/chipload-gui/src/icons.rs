@@ -36,6 +36,8 @@ pub enum Icon {
     Scale,
     /// A spline: a smooth curve through points.
     Spline,
+    /// An ellipse, wider than tall.
+    Ellipse,
     /// An arc drawn from its centre.
     ArcCentre,
     /// A polygon drawn by its centre and a side's middle.
@@ -432,6 +434,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.line([(0.45, 0.55), (0.8, 0.2)]);
             pen.dot((0.1, 0.9), 0.06);
         }
+        Icon::Ellipse => pen.ellipse((0.5, 0.5), 0.42, 0.26),
         Icon::Spline => {
             // An S through three points, as a few short lines.
             let points: Vec<(f32, f32)> = (0..=16)
@@ -944,6 +947,16 @@ impl Pen<'_> {
     fn circle(&self, centre: (f32, f32), r: f32) {
         let points = self.arc(centre, r, 0.0, TAU);
         self.closed(&points[..CIRCLE_STEPS]);
+    }
+
+    fn ellipse(&self, centre: (f32, f32), rx: f32, ry: f32) {
+        let points: Vec<(f32, f32)> = (0..CIRCLE_STEPS)
+            .map(|i| {
+                let t = TAU * i as f32 / CIRCLE_STEPS as f32;
+                (centre.0 + rx * t.cos(), centre.1 + ry * t.sin())
+            })
+            .collect();
+        self.closed(&points);
     }
 
     fn dot(&self, centre: (f32, f32), r: f32) {

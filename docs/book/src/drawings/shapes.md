@@ -71,6 +71,10 @@ Chipload draws the parts it cuts, with or without a DXF:
   command line: `chipload shape add P spline --points "0,0 20,15 45,5 60,20" [--closed]`,
   and `shape set P ID --points … --closed`. Moving, turning, mirroring and scaling move
   its points, and the curve follows exactly.
+- **Ellipse:** its centre, its length along its own X axis, its width along its own Y
+  axis, and its angle, all in its form. It is cut as lines and arcs within 0.01 mm of
+  the ellipse. On the command line: `chipload shape add P ellipse --center 80,40
+  --length 120 --width 60 [--angle-deg 15]`, and `shape set P ID --length …`.
 
 Pick the tool in the ribbon's DRAW group (the small buttons; hover over one for its name
 and key) or by its key, then click on the canvas. With no
@@ -222,11 +226,11 @@ DXF first, [Explode](several.md)).
   --length 120`, and for a DXF `chipload place P --reference "0,0 254,0" --length 100`.
 - **Stretch:** a different factor along X and along Y, to make shapes wider without making
   them taller. Straight sides stretch exactly. A rectangle square to the axes stays a
-  rectangle; a spline goes through its stretched points. A stretched circle or arc is part
-  of an ellipse, which can't be cut as one arc, so a circle, a polygon, a turned
-  rectangle or a polyline with arcs becomes a polyline of lines and arcs that follows the
-  stretched curve within 0.01 mm; it keeps its number, so the operations that cut it
-  follow. Corner radii stay the radii you typed. Equal factors scale evenly, and a circle
+  rectangle; a spline goes through its stretched points. A stretched circle or ellipse
+  becomes an ellipse, exactly, which you can still resize. A stretched arc is part of an
+  ellipse, which can't be cut as one arc, so a polygon, a turned rectangle or a polyline
+  with arcs becomes a polyline of lines and arcs that follows the stretched curve within
+  0.01 mm; it keeps its number, so the operations that cut it follow. Corner radii stay the radii you typed. Equal factors scale evenly, and a circle
   stays a circle. Only drawn shapes stretch: explode a DXF (`chipload dxf explode`) or
   turn a text's letters into shapes first. In the window: drag the middle of a side of the
   box round the selected shapes, or untick *Keep proportions* and type a width or height
@@ -341,7 +345,7 @@ holes on, a guide at 45°) and are **never cut**.
   unticked, it stretches them one way. A polyline keeps no angle of its own; turning moves
   its points.
 - **In the Browser:** under *Drawing*, the *Circles*, *Rectangles*, *Polylines*,
-  *Polygons* and *Splines* groups list their shapes in a folder per layer. Click a row to select the
+  *Polygons*, *Splines* and *Ellipses* groups list their shapes in a folder per layer. Click a row to select the
   shape (Ctrl+click adds or removes); right-click to rename, copy or delete it. A group
   with more than 20 shapes starts closed.
 - **Names:** give a drawn shape a *Name* in its form (or *Rename…* in the Browser); the

@@ -174,12 +174,13 @@ fn a_side_handle_stretches_the_shapes_one_way() {
             "{points:?}"
         );
     }
-    // The circle became a polyline, said on the status bar, and keeps its id.
+    // The circle became an ellipse twice as long, and keeps its id
+    // (docs/specs/ellipse.md §5).
     assert!(matches!(
         app.shape(2).unwrap().geometry,
-        Geometry::Polyline { closed: true, .. }
+        Geometry::Ellipse { length, width, angle, .. }
+            if (length - 48.0).abs() < 1e-6 && width == 24.0 && angle == 0.0
     ));
-    assert!(app.status.as_ref().unwrap().0.contains("S2"));
     app.commit();
     app.undo();
     assert!(matches!(

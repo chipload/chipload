@@ -143,6 +143,20 @@ pub(crate) fn new_geometry(kind: KindArg, v: &ShapeValues) -> Result<Geometry, S
                 points: points_arg(need(v.points.as_deref(), "points", "spline")?)?,
             }
         }
+        KindArg::Ellipse => {
+            if v.points.is_some() || v.bulges.is_some() || v.open || v.closed {
+                return Err("--points, --bulges, --open and --closed aren't for an ellipse".into());
+            }
+            if v.radius.is_some() {
+                return Err("an ellipse takes --length and --width, not --radius".into());
+            }
+            Geometry::Ellipse {
+                center: need(center, "center", "ellipse")?,
+                length: need(v.length, "length", "ellipse")?,
+                width: need(v.width, "width", "ellipse")?,
+                angle: v.angle_deg.unwrap_or(0.0).to_radians(),
+            }
+        }
         KindArg::Polygon => {
             let sides = need(v.sides, "sides", "polygon")?;
             let radius = match v.across_flats {
@@ -366,6 +380,33 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
                 *closed = false;
             } else if v.closed {
                 *closed = true;
+            }
+        }
+        Geometry::Ellipse {
+            center: c,
+            length,
+            width,
+            angle,
+        } => {
+            not_for(
+                "ellipse",
+                &[
+                    ("radius", v.radius.is_some()),
+                    ("corner-radius", v.corner_radius.is_some()),
+                    ("points", v.points.is_some()),
+                    ("bulges", v.bulges.is_some()),
+                    ("radii", v.radii.is_some()),
+                    ("open", v.open),
+                    ("closed", v.closed),
+                    ("sides", v.sides.is_some()),
+                    ("across-flats", v.across_flats.is_some()),
+                ],
+            )?;
+            *c = center.unwrap_or(*c);
+            *length = v.length.unwrap_or(*length);
+            *width = v.width.unwrap_or(*width);
+            if let Some(degrees) = v.angle_deg {
+                *angle = degrees.to_radians();
             }
         }
     }

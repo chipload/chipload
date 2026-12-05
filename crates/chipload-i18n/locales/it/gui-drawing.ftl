@@ -29,3 +29,4 @@ drawing-imported-kept = Le forme importate nella selezione sono state mantenute 
 drawing-kind-slot = asola
 drawing-kind-polygon = poligono
 drawing-kind-spline = spline
+drawing-kind-ellipse = ellisse

@@ -19,3 +19,4 @@ drawing-imported-kept = Импортированная геометрия в в�
 drawing-kind-slot = паз
 drawing-kind-polygon = многоугольник
 drawing-kind-spline = сплайн
+drawing-kind-ellipse = эллипс

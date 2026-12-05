@@ -29,3 +29,4 @@ drawing-imported-kept = Importerade former i markeringen behölls (de ändras ba
 drawing-kind-slot = spår
 drawing-kind-polygon = polygon
 drawing-kind-spline = spline
+drawing-kind-ellipse = ellips

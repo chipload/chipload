@@ -29,3 +29,4 @@ drawing-imported-kept = Les formes importées de la sélection ont été gardée
 drawing-kind-slot = rainure
 drawing-kind-polygon = polygone
 drawing-kind-spline = spline
+drawing-kind-ellipse = ellipse

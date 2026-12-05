@@ -62,3 +62,4 @@ sources-copy-shape = Copy
 sources-delete-shape = Delete
 sources-polygons = Polygons
 sources-splines = Splines
+sources-ellipses = Ellipses

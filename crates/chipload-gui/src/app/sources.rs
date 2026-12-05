@@ -41,6 +41,7 @@ fn kind_icon(shape: &chipload_job::Shape) -> Icon {
         chipload_job::Geometry::Polyline { .. } => Icon::Polyline,
         chipload_job::Geometry::Polygon { .. } => Icon::Polygon,
         chipload_job::Geometry::Spline { .. } => Icon::Spline,
+        chipload_job::Geometry::Ellipse { .. } => Icon::Ellipse,
         chipload_job::Geometry::Path { .. } => Icon::Paths,
     }
 }
@@ -198,6 +199,7 @@ impl ChiploadApp {
             ("drawn:polyline", t!(self, "sources-polylines")),
             ("drawn:polygon", t!(self, "sources-polygons")),
             ("drawn:spline", t!(self, "sources-splines")),
+            ("drawn:ellipse", t!(self, "sources-ellipses")),
             ("paths", t!(self, "sources-other-paths")),
         ] {
             push(key.into(), title, GroupKind::Drawn);

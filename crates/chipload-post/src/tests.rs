@@ -140,3 +140,22 @@ fn modal_compression() {
                     G1 X10.000 F1000.000\nG1 Y5.000\nG0 Z5.000\nM5\nM30\n";
     assert_eq!(text, expected);
 }
+
+/// A short arc of a large radius (an ellipse's, split by a tab): no centre one step from
+/// the plain rounding brings the radii within a step, so the post looks further and
+/// writes one that does (v44_ellipse).
+#[test]
+fn a_short_arc_of_a_large_radius_gets_a_centre_within_a_step() {
+    let (start, end) = ((141.437, 88.233), (146.583, 84.572));
+    let centre = (103.34, 29.255);
+    let (i, j) = centre_offsets(start, end, centre, 3);
+    let (i, j): (f64, f64) = (i.parse().unwrap(), j.parse().unwrap());
+    let r_start = math::hypot(i, j);
+    let r_end = math::hypot(end.0 - (start.0 + i), end.1 - (start.1 + j));
+    assert!(
+        (r_start - r_end).abs() <= 0.001,
+        "{i} {j}: {r_start} {r_end}"
+    );
+    // Still the same circle, to within a few steps.
+    assert!((start.0 + i - centre.0).abs() <= 0.0035 && (start.1 + j - centre.1).abs() <= 0.0035);
+}

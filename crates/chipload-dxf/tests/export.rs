@@ -198,3 +198,26 @@ fn a_spline_is_written_as_its_lines_and_arcs() {
         assert_eq!(read.segments().len(), written.segments().len());
     }
 }
+
+/// docs/specs/ellipse.md §7: an ellipse goes out as one closed polyline of the lines and
+/// arcs it is cut with (R12 has no ELLIPSE), and reads back as those same pieces.
+#[test]
+fn an_ellipse_is_written_as_its_lines_and_arcs() {
+    let ellipse = shape(
+        1,
+        "Cut",
+        Geometry::Ellipse {
+            center: [80.0, 40.0],
+            length: 120.0,
+            width: 60.0,
+            angle: 0.4,
+        },
+    );
+    let out = export_shapes(std::slice::from_ref(&ellipse), Units::Mm).unwrap();
+    assert_eq!(out.entities.get("POLYLINE"), Some(&1));
+    assert_eq!(out.entities.get("ELLIPSE"), None);
+    let back = shapes_from_dxf_bytes(&out.bytes, "e.dxf", Some(Units::Mm), 1.0).unwrap();
+    assert_eq!(back.shapes.len(), 1);
+    assert!(back.shapes[0].closed());
+    assert_eq!(back.shapes[0].segments().len(), ellipse.segments().len());
+}

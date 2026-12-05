@@ -3,6 +3,7 @@ use super::*;
 use crate::models::Shape;
 use chipload_core::primitives::Line;
 use proptest::prelude::*;
+use std::f64::consts::TAU;
 
 fn shape(geometry: Geometry) -> Shape {
     Shape {
@@ -229,18 +230,73 @@ fn a_polygon_becomes_a_polyline_keeping_its_radii() {
 }
 
 #[test]
-fn a_circle_becomes_the_fitted_ellipse() {
+fn a_circle_becomes_an_ellipse() {
     let circle = Geometry::Circle {
         center: [5.0, 5.0],
         radius: 20.0,
     };
     let after = stretched(&circle, [0.0, 0.0], 2.0, 1.0).unwrap();
-    assert!(after.changed);
-    assert!(matches!(
+    assert!(!after.changed);
+    assert_eq!(
         after.geometry,
-        Geometry::Polyline { closed: true, .. }
-    ));
+        Geometry::Ellipse {
+            center: [10.0, 5.0],
+            length: 80.0,
+            width: 40.0,
+            angle: 0.0,
+        }
+    );
     assert_follows(&circle, [0.0, 0.0], 2.0, 1.0);
+}
+
+/// docs/specs/ellipse.md §5: an ellipse stretched stays exactly an ellipse, square to the
+/// axes or turned, and its points are the stretched points.
+#[test]
+fn an_ellipse_stays_an_ellipse() {
+    let square = Geometry::Ellipse {
+        center: [0.0, 0.0],
+        length: 60.0,
+        width: 20.0,
+        angle: FRAC_PI_2,
+    };
+    let after = stretched(&square, [0.0, 0.0], 2.0, 0.5).unwrap().geometry;
+    let Geometry::Ellipse { length, width, .. } = after else {
+        panic!("{after:?}");
+    };
+    // Its length lies along Y: halved; its width along X: doubled.
+    assert_eq!((length, width), (30.0, 40.0));
+    for degrees in [0.0, 30.0, 90.0, 137.0] {
+        let turned = Geometry::Ellipse {
+            center: [12.0, -4.0],
+            length: 50.0,
+            width: 18.0,
+            angle: f64::to_radians(degrees),
+        };
+        let after = stretched(&turned, [3.0, 7.0], 1.7, 0.6).unwrap().geometry;
+        let Geometry::Ellipse {
+            center: c,
+            length: l,
+            width: w,
+            angle: a,
+        } = after
+        else {
+            panic!("{after:?}");
+        };
+        // Points of the exact ellipse, stretched, lie on the new one: (u/A)² + (v/B)² = 1
+        // in its own axes.
+        let (sin0, cos0) = math::sin_cos(f64::to_radians(degrees));
+        let (sin1, cos1) = math::sin_cos(a);
+        for k in 0..64 {
+            let (st, ct) = math::sin_cos(f64::from(k) * TAU / 64.0);
+            let (x, y) = (25.0 * ct, 9.0 * st);
+            let p = [12.0 + x * cos0 - y * sin0, -4.0 + x * sin0 + y * cos0];
+            let q = [3.0 + 1.7 * (p[0] - 3.0), 7.0 + 0.6 * (p[1] - 7.0)];
+            let (dx, dy) = (q[0] - c[0], q[1] - c[1]);
+            let (u, v) = (dx * cos1 + dy * sin1, -dx * sin1 + dy * cos1);
+            let on = (u / (l / 2.0)).powi(2) + (v / (w / 2.0)).powi(2);
+            assert!((on - 1.0).abs() < 1e-9, "{degrees}°, point {k}: {on}");
+        }
+    }
 }
 
 #[test]

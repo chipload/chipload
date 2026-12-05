@@ -684,3 +684,75 @@ fn points_move_together_keeping_bulges_and_radii() {
     };
     assert!(move_points(&circle, &[0], [1.0, 0.0]).is_err());
 }
+
+fn ellipse(angle: f64) -> Geometry {
+    Geometry::Ellipse {
+        center: [10.0, 20.0],
+        length: 60.0,
+        width: 20.0,
+        angle,
+    }
+}
+
+/// docs/specs/ellipse.md §2: the centre moves it, an axis end changes that axis about the
+/// centre, the turn handle sits beyond the +X end and turns it.
+#[test]
+fn ellipse_handles_move_resize_and_turn_it() {
+    let start = ellipse(FRAC_PI_2);
+    let list = handles(&start, 5.0);
+    let at = |h: Handle| list.iter().find(|(k, _)| *k == h).unwrap().1;
+    assert!(close(at(Handle::Center), [10.0, 20.0]));
+    // Turned a quarter: its X axis points up, its Y axis left.
+    assert!(close(at(Handle::Axis(0)), [10.0, 50.0]));
+    assert!(close(at(Handle::Axis(1)), [0.0, 20.0]));
+    assert!(close(at(Handle::Rotate), [10.0, 55.0]));
+    let moved = drag(&start, Handle::Center, [0.0, 0.0], SegmentDrag::Move).unwrap();
+    assert!(matches!(moved, Geometry::Ellipse { center, .. } if center == [0.0, 0.0]));
+    // Off the axis: only the part along it counts.
+    let longer = drag(&start, Handle::Axis(0), [13.0, 60.0], SegmentDrag::Move).unwrap();
+    let Geometry::Ellipse {
+        length,
+        width,
+        center,
+        ..
+    } = longer
+    else {
+        panic!("{longer:?}");
+    };
+    assert!((length - 80.0).abs() < 1e-9 && width == 20.0 && center == [10.0, 20.0]);
+    let wider = drag(&start, Handle::Axis(1), [-5.0, 22.0], SegmentDrag::Move).unwrap();
+    assert!(matches!(wider, Geometry::Ellipse { width, .. } if (width - 30.0).abs() < 1e-9));
+    let turned = drag(&start, Handle::Rotate, [20.0, 20.0], SegmentDrag::Move).unwrap();
+    assert!(matches!(turned, Geometry::Ellipse { angle, .. } if angle == 0.0));
+    // An axis dragged onto the centre would vanish: refused.
+    assert!(drag(&start, Handle::Axis(1), [10.0, 30.0], SegmentDrag::Move).is_none());
+    assert!(drag(&start, Handle::Corner(0), [0.0, 0.0], SegmentDrag::Move).is_none());
+}
+
+/// docs/specs/ellipse.md §5: moved, turned and scaled; mirrored to −angle, either way.
+#[test]
+fn an_ellipse_moves_turns_scales_and_mirrors() {
+    let start = ellipse(0.3);
+    let moved = translated(&start, [5.0, -5.0]).unwrap();
+    assert!(matches!(moved, Geometry::Ellipse { center, angle, .. }
+        if center == [15.0, 15.0] && angle == 0.3));
+    let done = transformed(&start, [10.0, 20.0], [0.0, 0.0], 2.0, 90.0).unwrap();
+    let Geometry::Ellipse {
+        center,
+        length,
+        width,
+        angle,
+    } = done
+    else {
+        panic!("{done:?}");
+    };
+    assert!(close(center, [0.0, 0.0]) && length == 120.0 && width == 40.0);
+    assert!((angle - (0.3 + FRAC_PI_2)).abs() < 1e-12);
+    for mirror in [Mirror::LeftRight, Mirror::UpDown] {
+        let flipped = mirrored(&start, mirror, 0.0).unwrap();
+        assert!(matches!(flipped, Geometry::Ellipse { angle, .. } if angle == -0.3));
+    }
+    let flipped = mirrored_about(&start, [0.0, 0.0], [0.0, 1.0]).unwrap();
+    assert!(matches!(flipped, Geometry::Ellipse { center, angle, .. }
+        if center == [-10.0, 20.0] && angle == -0.3));
+}

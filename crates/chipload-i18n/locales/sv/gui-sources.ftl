@@ -62,3 +62,4 @@ sources-copy-shape = Kopiera
 sources-delete-shape = Radera
 sources-polygons = Polygoner
 sources-splines = Splines
+sources-ellipses = Ellipser

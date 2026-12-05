@@ -14,7 +14,7 @@ use std::process::Command;
 
 /// (golden name, frozen project). The names say which schema version the job first had;
 /// the projects are frozen at the version in their path and migrate on load.
-const GOLDEN: [(&str, &str); 94] = [
+const GOLDEN: [(&str, &str); 95] = [
     ("v1_example_job", "jobs/v4/example_job.chipload"),
     ("v2_simple_part_full", "jobs/v4/simple_part_full.chipload"),
     ("v3_messy_2_lower", "jobs/v4/messy_2_lower.chipload"),
@@ -353,6 +353,11 @@ const GOLDEN: [(&str, &str); 94] = [
     // --vbit 2 --end-mill 1 --thickness 12`: one part, letters, borders and cut-outs once,
     // one tool change: two files, one per tool.
     ("v43_name_plates", "jobs/v43/name_plates.chipload"),
+    // Drawn ellipses (docs/specs/ellipse.md), made with `new --thickness 12 --size 170x110`
+    // from an empty settings folder, `shape add … ellipse --center 0,0 --length 150 --width
+    // 90` and `--center 10,5 --length 70 --width 30 --angle-deg 20`, then `op add pocket
+    // --shapes 2 --depth 3` and `op add profile --shapes 1 --through`.
+    ("v44_ellipse", "jobs/v44/ellipse.chipload"),
 ];
 
 /// Projects nested before they are run (docs/specs/nesting.md §13): `chipload nest` with
@@ -840,13 +845,14 @@ fn motions(gcode: &str, scale: f64) -> (Vec<Motion>, Vec<String>) {
 fn every_golden_project_moves_the_same_in_inches() {
     // The inch program is the mm program: the same codes, and every motion ends where the mm
     // one does, at the same feed, within both roundings (half a step of each; an arc's
-    // centre is measured from its start as rounded and may take a neighbouring step to keep
-    // its radii equal, so two steps of each). A move shorter than an inch step can vanish
-    // in inches, where its end rounds to its start.
+    // centre is measured from its start as rounded and may move up to three steps to keep
+    // its radii equal, as the post's WIDE_CENTRE_STEPS lets a short arc of a large radius
+    // do, so four steps of each). A move shorter than an inch step can vanish in inches,
+    // where its end rounds to its start.
     let inch_step = 0.0001 * chipload_core::MM_PER_INCH;
     let mm_step = 0.001;
     let tolerance = (inch_step + mm_step) / 2.0 + 1e-9;
-    let centre_tolerance = 2.0 * (inch_step + mm_step) + 1e-9;
+    let centre_tolerance = 4.0 * (inch_step + mm_step) + 1e-9;
     for (name, project) in GOLDEN {
         let project = corpus(project);
         let mm = render_in(&project, name, chipload_job::Units::Mm);

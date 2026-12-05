@@ -369,6 +369,7 @@ job-import-differs = Skiljer sig från din: { $name } (filen: { $differences })
 job-import-default = Standard: { $name }
 job-import-becomes-default = Blir standard: { $name }
 job-polygon-sides = en polygon har { $least } till { $most } sidor, fick { $got }
+job-ellipse-axis = ellipsens axel måste vara större än { $least }, fick { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.
 job-style-unreadable = stilen ”{ $name }” kan inte läsas: { $reason }

@@ -29,3 +29,4 @@ drawing-imported-kept = Importierte Formen in der Auswahl wurden behalten (sie Ã
 drawing-kind-slot = Langloch
 drawing-kind-polygon = Vieleck
 drawing-kind-spline = Spline
+drawing-kind-ellipse = Ellipse

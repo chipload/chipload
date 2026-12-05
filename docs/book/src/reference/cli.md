@@ -749,13 +749,13 @@ chipload shape add <PROJECT> <KIND> [OPTIONS]
 | Argument | Meaning |
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
-| `<KIND>` | One of: `circle`, `rectangle`, `polyline`, `polygon`, `spline` (The smooth curve through --points (docs/specs/splines.md)), `arc-slot` (A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)). |
-| `--center <CENTER>` | Centre "X,Y" (circle, rectangle, polygon) |
+| `<KIND>` | One of: `circle`, `rectangle`, `polyline`, `polygon`, `spline` (The smooth curve through --points (docs/specs/splines.md)), `ellipse` (--length along its own X axis, --width along its own Y axis, turned by --angle-deg about --center (docs/specs/ellipse.md)), `arc-slot` (A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a closed polyline of arcs (docs/specs/drawing-improvements.md §3)). |
+| `--center <CENTER>` | Centre "X,Y" (circle, rectangle, polygon, ellipse) |
 | `--radius <RADIUS>` | A circle's radius; a polygon's, to its corners. |
 | `--sides <SIDES>` | A polygon's number of sides, 3 to 1000. |
 | `--across-flats <ACROSS_FLATS>` | A polygon's size across its flats (twice the radius to the middle of a side), in place of --radius. |
-| `--length <LENGTH>` | Along the rectangle's own X axis. |
-| `--width <WIDTH>` | Along the rectangle's own Y axis. |
+| `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
+| `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |
 | `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp) |
 | `--points <POINTS>` | Polyline points, or the points a spline passes through: "X,Y X,Y ...". |
@@ -782,12 +782,12 @@ chipload shape set <PROJECT> <ID> [OPTIONS]
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
 | `<ID>` | The shape id (as `inspect` lists it, without the S) |
-| `--center <CENTER>` | Centre "X,Y" (circle, rectangle, polygon) |
+| `--center <CENTER>` | Centre "X,Y" (circle, rectangle, polygon, ellipse) |
 | `--radius <RADIUS>` | A circle's radius; a polygon's, to its corners. |
 | `--sides <SIDES>` | A polygon's number of sides, 3 to 1000. |
 | `--across-flats <ACROSS_FLATS>` | A polygon's size across its flats (twice the radius to the middle of a side), in place of --radius. |
-| `--length <LENGTH>` | Along the rectangle's own X axis. |
-| `--width <WIDTH>` | Along the rectangle's own Y axis. |
+| `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
+| `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |
 | `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp) |
 | `--points <POINTS>` | Polyline points, or the points a spline passes through: "X,Y X,Y ...". |

@@ -15,7 +15,8 @@ use crate::primitives::Primitive;
 const SAMPLE_DIVISOR: f64 = 10.0;
 
 /// The ellipse with half-axes `a` (along X) and `b` (along Y) about the origin, as a closed
-/// path of lines and arcs within `tol` of it, counter-clockwise from the +X end.
+/// path of lines and arcs within `tol` of it, counter-clockwise, starting where `fit_path`
+/// starts a closed path.
 pub fn segments(a: f64, b: f64, tol: f64) -> Vec<Primitive> {
     let sample_tol = tol / SAMPLE_DIVISOR;
     let mut points = Vec::new();

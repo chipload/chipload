@@ -185,6 +185,17 @@ pub fn shape_values(geometry: &Geometry) -> String {
                 angle.to_degrees()
             )
         }
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => format!(
+            "centre ({:.3}, {:.3}) length {length:.3} width {width:.3} angle {:.3}°",
+            center[0],
+            center[1],
+            angle.to_degrees()
+        ),
         Geometry::Spline { closed, points } => {
             let list: Vec<String> = points
                 .iter()

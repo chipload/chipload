@@ -534,6 +534,9 @@ pub(crate) enum KindArg {
     Polygon,
     /// The smooth curve through --points (docs/specs/splines.md).
     Spline,
+    /// --length along its own X axis, --width along its own Y axis, turned by --angle-deg
+    /// about --center (docs/specs/ellipse.md).
+    Ellipse,
     /// A slot bent round --center at --radius from --start-deg to --end-deg, --width wide: a
     /// closed polyline of arcs (docs/specs/drawing-improvements.md §3).
     ArcSlot,
@@ -542,7 +545,7 @@ pub(crate) enum KindArg {
 /// Defining values, all in mm; the angle in degrees.
 #[derive(clap::Args)]
 pub(crate) struct ShapeValues {
-    /// Centre "X,Y" (circle, rectangle, polygon).
+    /// Centre "X,Y" (circle, rectangle, polygon, ellipse).
     #[arg(long, allow_hyphen_values = true)]
     center: Option<String>,
     /// A circle's radius; a polygon's, to its corners.
@@ -555,10 +558,10 @@ pub(crate) struct ShapeValues {
     /// place of --radius.
     #[arg(value_parser = crate::lengths::length, long, conflicts_with = "radius")]
     across_flats: Option<f64>,
-    /// Along the rectangle's own X axis.
+    /// Along the rectangle's or ellipse's own X axis.
     #[arg(value_parser = crate::lengths::length, long)]
     length: Option<f64>,
-    /// Along the rectangle's own Y axis.
+    /// Along the rectangle's or ellipse's own Y axis.
     #[arg(value_parser = crate::lengths::length, long)]
     width: Option<f64>,
     /// Rotation about the centre (a polygon: its first corner's angle from +X), degrees,

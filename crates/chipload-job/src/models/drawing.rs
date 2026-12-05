@@ -538,6 +538,7 @@ impl Drawing {
             Geometry::Polyline { .. } => "drawn:polyline".into(),
             Geometry::Polygon { .. } => "drawn:polygon".into(),
             Geometry::Spline { .. } => "drawn:spline".into(),
+            Geometry::Ellipse { .. } => "drawn:ellipse".into(),
             Geometry::Path { .. } => "paths".into(),
         }
     }

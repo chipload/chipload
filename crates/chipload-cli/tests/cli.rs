@@ -3750,6 +3750,61 @@ fn a_spline_is_added_and_changed_from_the_command_line() {
 }
 
 #[test]
+fn an_ellipse_is_added_and_changed_from_the_command_line() {
+    // docs/specs/ellipse.md §6.
+    let dir = temp_dir("ellipse");
+    let project = dir.join("p.chipload");
+    std::fs::copy(corpus("jobs/v30/polygon.chipload"), &project).unwrap();
+    let p = path(&project);
+    let out = chipload(&[
+        "--json",
+        "shape",
+        "add",
+        p,
+        "ellipse",
+        "--center",
+        "80,40",
+        "--length",
+        "120",
+        "--width",
+        "60",
+        "--angle-deg",
+        "90",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let json: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let id = json["ids"][0].as_u64().unwrap();
+    let shape = |key: &str| {
+        let out = chipload(&["get", p, &format!("drawing.shapes.{}.{key}", id - 1)]);
+        text(&out.stdout).split_whitespace().collect::<String>()
+    };
+    assert_eq!(shape("kind"), "\"ellipse\"");
+    assert_eq!(shape("length"), "120.0");
+    let id = id.to_string();
+    let out = chipload(&["shape", "set", p, &id, "--width", "1in", "--angle-deg", "0"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert_eq!(shape("width"), "25.4");
+    assert_eq!(shape("angle"), "0.0");
+    // An ellipse has no radius, points or corners; a zero axis is refused with its path.
+    for bad in [
+        &["shape", "set", p, &id, "--radius", "3"][..],
+        &["shape", "set", p, &id, "--points", "0,0 5,5"],
+        &["shape", "set", p, &id, "--corner-radius", "2"],
+        &[
+            "shape", "add", p, "ellipse", "--center", "0,0", "--length", "10",
+        ],
+    ] {
+        let out = chipload(bad);
+        assert!(!out.status.success(), "{bad:?}");
+    }
+    let out = chipload(&["shape", "set", p, &id, "--length", "0"]);
+    assert!(!out.status.success());
+    let err = text(&out.stderr);
+    assert!(err.contains("length"), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn length_options_take_arithmetic() {
     // docs/specs/drawing-improvements.md §2.
     let dir = temp_dir("arithmetic");

@@ -28,6 +28,9 @@ pub enum Handle {
     /// Middle of polyline segment i: moves the segment, inserts a point there or bends it,
     /// as [`SegmentDrag`] says.
     Middle(usize),
+    /// The end of an ellipse's own +X (0) or +Y (1) axis: changes that axis, the centre
+    /// staying (docs/specs/ellipse.md §2).
+    Axis(usize),
 }
 
 /// What dragging a polyline segment does (the user, 2026-10-28): a plain drag moves it,
@@ -114,6 +117,24 @@ pub fn handles(geometry: &Geometry, rotate_reach: f64) -> Vec<(Handle, [f64; 2])
             .enumerate()
             .map(|(i, &p)| (Handle::Point(i), p))
             .collect(),
+        // The centre, the ends of its two axes, and the turn handle beyond the +X end, as
+        // the rectangle's (docs/specs/ellipse.md §2).
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => {
+            let (sin, cos) = math::sin_cos(*angle);
+            let along = |d: f64| [center[0] + d * cos, center[1] + d * sin];
+            let across = |d: f64| [center[0] - d * sin, center[1] + d * cos];
+            vec![
+                (Handle::Center, *center),
+                (Handle::Axis(0), along(length / 2.0)),
+                (Handle::Axis(1), across(width / 2.0)),
+                (Handle::Rotate, along(length / 2.0 + rotate_reach)),
+            ]
+        }
     }
 }
 
@@ -171,7 +192,7 @@ pub fn dimensions(geometry: &Geometry) -> Vec<Shown> {
     };
     match geometry {
         // A curve has no straight sides to measure.
-        Geometry::Path { .. } | Geometry::Spline { .. } => Vec::new(),
+        Geometry::Path { .. } | Geometry::Spline { .. } | Geometry::Ellipse { .. } => Vec::new(),
         Geometry::Circle { center, radius } => vec![Shown {
             dimension: Dimension::Radius,
             value: *radius,
@@ -415,7 +436,26 @@ pub fn try_drag(
     match (&mut geometry, handle) {
         (Geometry::Circle { center, .. }, Handle::Center)
         | (Geometry::Rectangle { center, .. }, Handle::Center)
-        | (Geometry::Polygon { center, .. }, Handle::Center) => *center = to,
+        | (Geometry::Polygon { center, .. }, Handle::Center)
+        | (Geometry::Ellipse { center, .. }, Handle::Center) => *center = to,
+        (
+            Geometry::Ellipse {
+                center,
+                length,
+                width,
+                angle,
+            },
+            Handle::Axis(k),
+        ) if k < 2 => {
+            // How far the pointer is along the axis, in the ellipse's own axes.
+            let (sin, cos) = math::sin_cos(*angle);
+            let d = [to[0] - center[0], to[1] - center[1]];
+            if k == 0 {
+                *length = 2.0 * (d[0] * cos + d[1] * sin).abs();
+            } else {
+                *width = 2.0 * (-d[0] * sin + d[1] * cos).abs();
+            }
+        }
         (
             Geometry::Polygon {
                 center,
@@ -458,7 +498,8 @@ pub fn try_drag(
                 *corner_radius = length.min(*width) / 2.0;
             }
         }
-        (Geometry::Rectangle { center, angle, .. }, Handle::Rotate) => {
+        (Geometry::Rectangle { center, angle, .. }, Handle::Rotate)
+        | (Geometry::Ellipse { center, angle, .. }, Handle::Rotate) => {
             let (dx, dy) = (to[0] - center[0], to[1] - center[1]);
             if dx == 0.0 && dy == 0.0 {
                 return Err("the rotation handle is on the centre".into());
@@ -733,6 +774,17 @@ fn translated_kind(geometry: &Geometry, by: [f64; 2]) -> Option<Geometry> {
             closed: *closed,
             points: points.iter().map(shift).collect(),
         }),
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => Some(Geometry::Ellipse {
+            center: shift(center),
+            length: *length,
+            width: *width,
+            angle: *angle,
+        }),
     }
 }
 
@@ -831,6 +883,17 @@ fn transformed_kind(
         Geometry::Spline { closed, points } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(map).collect(),
+        }),
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => Some(Geometry::Ellipse {
+            center: map(center),
+            length: length * scale,
+            width: width * scale,
+            angle: turned_angle(*angle, degrees),
         }),
     }
 }
@@ -999,6 +1062,18 @@ fn mirrored_kind(geometry: &Geometry, mirror: Mirror, about: f64) -> Option<Geom
             closed: *closed,
             points: points.iter().map(flip).collect(),
         }),
+        // Symmetric about its own axes: as the rectangle (docs/specs/ellipse.md §5).
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => Some(Geometry::Ellipse {
+            center: flip(center),
+            length: *length,
+            width: *width,
+            angle: negated(*angle),
+        }),
     }
 }
 
@@ -1098,6 +1173,17 @@ fn mirrored_about_kind(geometry: &Geometry, a: [f64; 2], b: [f64; 2]) -> Option<
         Geometry::Spline { closed, points } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(flip).collect(),
+        }),
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => Some(Geometry::Ellipse {
+            center: flip(center),
+            length: *length,
+            width: *width,
+            angle: rectangle_turned(*angle),
         }),
     }
 }

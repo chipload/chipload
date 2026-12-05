@@ -89,7 +89,7 @@ fn a_stretch_to_a_width_keeps_the_middle_and_the_height() {
 }
 
 #[test]
-fn a_stretched_circle_is_reported_as_fitted_and_equal_factors_keep_it_round() {
+fn a_stretched_circle_becomes_an_ellipse_and_equal_factors_keep_it_round() {
     let circle = Geometry::Circle {
         center: [0.0, 0.0],
         radius: 10.0,
@@ -103,7 +103,17 @@ fn a_stretched_circle_is_reported_as_fitted_and_equal_factors_keep_it_round() {
         Along::Factor(1.0),
     )
     .unwrap();
-    assert_eq!(done.fitted, vec![1]);
+    // Exactly an ellipse (docs/specs/ellipse.md §5): nothing fitted to report.
+    assert!(done.fitted.is_empty());
+    assert_eq!(
+        done.job.drawing.shapes[0].geometry,
+        Geometry::Ellipse {
+            center: [0.0, 0.0],
+            length: 40.0,
+            width: 20.0,
+            angle: 0.0
+        }
+    );
     let even = stretch_shapes(
         &job,
         &[1],

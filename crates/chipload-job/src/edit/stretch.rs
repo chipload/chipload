@@ -3,14 +3,15 @@
 //! (docs/specs/scale-and-stretch.md §3).
 //!
 //! Straight sides stretch exactly: their points move. A stretched arc is part of an
-//! ellipse, so circles and the arc sides of polylines become lines and arcs fitted to the
-//! stretched curve within `ARC_APPROX_TOL_MM`. Corner radii stay what they are (decision 4).
+//! ellipse, so the arc sides of polylines become lines and arcs fitted to the stretched
+//! curve within `ARC_APPROX_TOL_MM`; a whole circle or ellipse becomes exactly an ellipse
+//! (docs/specs/ellipse.md §5). Corner radii stay what they are (decision 4).
 
 use chipload_core::fit::fit_path;
 use chipload_core::math;
 use chipload_core::primitives::{Arc, Primitive};
 use chipload_core::tolerances::{ARC_APPROX_TOL_MM, CHAIN_TOL_MM};
-use std::f64::consts::{FRAC_PI_2, TAU};
+use std::f64::consts::FRAC_PI_2;
 
 use super::rectangle_corners;
 use crate::models::{Geometry, polygon_corners};
@@ -50,19 +51,26 @@ pub fn stretched(geometry: &Geometry, about: [f64; 2], fx: f64, fy: f64) -> Opti
     };
     match geometry {
         Geometry::Path { .. } => None,
-        Geometry::Circle { center, radius } => {
-            let arc = Arc {
-                center: (center[0], center[1]),
-                radius: *radius,
-                start_angle: 0.0,
-                sweep: TAU,
-            };
-            let pieces = fitted_arc(&arc, true, &map);
-            Some(Stretched {
-                geometry: polyline_of(&pieces, true),
-                changed: true,
-            })
-        }
+        // Exactly an ellipse (docs/specs/ellipse.md §5).
+        Geometry::Circle { center, radius } => kept(Geometry::Ellipse {
+            center: map(*center),
+            length: 2.0 * radius * fx,
+            width: 2.0 * radius * fy,
+            angle: 0.0,
+        }),
+        Geometry::Ellipse {
+            center,
+            length,
+            width,
+            angle,
+        } => kept(stretched_ellipse(
+            map(*center),
+            *length,
+            *width,
+            *angle,
+            fx,
+            fy,
+        )),
         Geometry::Rectangle {
             center,
             length,
@@ -131,6 +139,45 @@ pub fn stretched(geometry: &Geometry, about: [f64; 2], fx: f64, fy: f64) -> Opti
             closed: *closed,
             points: points.iter().map(|p| map(*p)).collect(),
         }),
+    }
+}
+
+/// An ellipse stretched by `fx` along X and `fy` along Y, moved to `center`: still exactly
+/// an ellipse. Square to the axes its own axes just scale; otherwise its new axes are the
+/// singular values of the stretch times its own axes, the angle that of the first left
+/// singular vector (a 2×2 matrix's singular values in closed form).
+fn stretched_ellipse(
+    center: [f64; 2],
+    length: f64,
+    width: f64,
+    angle: f64,
+    fx: f64,
+    fy: f64,
+) -> Geometry {
+    if let Some(odd) = square_turn(angle, length.max(width)) {
+        let (sx, sy) = if odd { (fy, fx) } else { (fx, fy) };
+        return Geometry::Ellipse {
+            center,
+            length: length * sx,
+            width: width * sy,
+            angle,
+        };
+    }
+    // M = diag(fx, fy) · turn(angle) · diag(a, b), a and b the half-axes.
+    let (sin, cos) = math::sin_cos(angle);
+    let (a, b) = (length / 2.0, width / 2.0);
+    let (p, q) = (fx * cos * a, -fx * sin * b);
+    let (r, t) = (fy * sin * a, fy * cos * b);
+    let (e, f) = ((p + t) / 2.0, (p - t) / 2.0);
+    let (g, h) = ((r + q) / 2.0, (r - q) / 2.0);
+    let (big, small) = (math::hypot(e, h), math::hypot(f, g));
+    let turn = (math::atan2(h, e) + math::atan2(g, f)) / 2.0;
+    Geometry::Ellipse {
+        center,
+        length: 2.0 * (big + small),
+        // Positive factors keep the orientation, so big > small.
+        width: 2.0 * (big - small),
+        angle: turn,
     }
 }
 
@@ -244,27 +291,6 @@ fn sample_count(arc: &Arc, map: &impl Fn([f64; 2]) -> [f64; 2]) -> usize {
         (steps as usize).clamp(8, MAX_SAMPLES)
     } else {
         MAX_SAMPLES
-    }
-}
-
-/// A polyline of fitted pieces that follow one another.
-fn polyline_of(pieces: &[Primitive], closed: bool) -> Geometry {
-    let mut points: Vec<[f64; 2]> = pieces
-        .iter()
-        .map(|p| {
-            let s = p.start();
-            [s.0, s.1]
-        })
-        .collect();
-    if !closed && let Some(last) = pieces.last() {
-        let e = last.end();
-        points.push([e.0, e.1]);
-    }
-    Geometry::Polyline {
-        closed,
-        points,
-        bulges: pieces.iter().map(bulge_of).collect(),
-        radii: Vec::new(),
     }
 }
 

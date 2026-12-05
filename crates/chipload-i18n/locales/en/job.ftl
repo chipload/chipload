@@ -373,6 +373,7 @@ job-import-differs = Differs from yours: { $name } (file: { $differences })
 job-import-default = Default: { $name }
 job-import-becomes-default = Becomes the default: { $name }
 job-polygon-sides = a polygon has { $least } to { $most } sides, got { $got }
+job-ellipse-axis = an ellipse's axis must be more than { $least }, got { $got }
 
 # Styles: operations saved by name (docs/specs/styles.md). $reason is in English.
 job-style-unreadable = style "{ $name }" can't be read: { $reason }

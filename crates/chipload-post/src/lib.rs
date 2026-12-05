@@ -486,9 +486,16 @@ pub fn compress_moves(program: &Program, decimals: u32) -> Result<Vec<PostMove>,
     Ok(result)
 }
 
+/// How many rounding steps either way the centre may move when its neighbours one step
+/// away leave the radii more than a step apart: a short arc of a large radius (an
+/// ellipse's, split by a tab) needs more room.
+const WIDE_CENTRE_STEPS: i32 = 3;
+
 /// I and J as written: the centre offset rounded to the post's decimals, picking among the
 /// neighbouring roundings the one whose start and end radius agree best (the ends are
-/// already rounded). Deterministic: ties keep the plain rounding, then the first in order.
+/// already rounded). When none of the neighbours one step away brings them within a step,
+/// up to [`WIDE_CENTRE_STEPS`] away. Deterministic: ties keep the plain rounding, then the
+/// first in order.
 fn centre_offsets(
     start: (f64, f64),
     end: (f64, f64),
@@ -504,14 +511,20 @@ fn centre_offsets(
         (r_start - r_end).abs()
     };
     let mut best = (i0, j0, mismatch(i0, j0));
-    for di in [-1.0, 0.0, 1.0] {
-        for dj in [-1.0, 0.0, 1.0] {
-            let (i, j) = (i0 + di * step, j0 + dj * step);
-            let m = mismatch(i, j);
-            if m < best.2 - 1e-12 {
-                best = (i, j, m);
+    let search = |reach: i32, best: &mut (f64, f64, f64)| {
+        for di in -reach..=reach {
+            for dj in -reach..=reach {
+                let (i, j) = (i0 + f64::from(di) * step, j0 + f64::from(dj) * step);
+                let m = mismatch(i, j);
+                if m < best.2 - 1e-12 {
+                    *best = (i, j, m);
+                }
             }
         }
+    };
+    search(1, &mut best);
+    if best.2 > step * (1.0 + chipload_core::tolerances::LAST_DIGIT_NOISE) {
+        search(WIDE_CENTRE_STEPS, &mut best);
     }
     (
         format_number(best.0, decimals),
