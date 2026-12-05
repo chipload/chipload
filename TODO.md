@@ -4,6 +4,38 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
+## Release 0.41.0 (draft notes, remove after publishing)
+
+Paste above the generated download text, then `---`.
+
+```markdown
+## Chipload 0.41.0 "LinuxCNC"
+
+Feedback from a tester running Chipload with **LinuxCNC** (#17, #18), all of it in this release. Thank you, Tom!
+
+### LinuxCNC
+- **The LinuxCNC post has been run on a real machine** (LinuxCNC 2.9, air-cut), so its programs no longer say they are untested.
+- **One program with tool changes:** with *Tool changes: one file with M6* on the machine, LinuxCNC gets one program with `T… M6`. It writes no G43: M6 must set the tool's length, as a tool setter's remap does.
+- **Path blending (G64 P)** on the machine, 0 to 0.05 mm: how far LinuxCNC may round corners to keep moving. Left unset it is 0.01 mm as before (*Machine*, or `--path-blend` on `machine add/set`).
+- **The setup sheet is named after its program**, `part.ngc` → `part.html`, with one beside each program, so LinuxCNC's *Setup* tab shows it.
+
+### Smoother arcs
+- **No more tiny moves between arcs:** an offset of a curved shape (an oval frame's border, a rounded profile) could have lines of a few thousandths of a millimetre between its arcs, which made the controller stutter. They are merged, and the result is checked as before. Pockets are unchanged.
+
+### Tools
+- **A project tool's number can be changed** in its properties, or with `chipload tool renumber part.chipload 1 7`. The operations that use it follow; a number another tool has is refused.
+- **The library lists tools by number**, each row with it ("T2001 6 mm 2F"), so tools numbered by kind stand together.
+
+### Window
+- **The menu bar follows the pointer:** once a menu is open, moving over another title opens that one.
+- **File dialogs show files whatever the case of their extension** (`.DXF` as well as `.dxf`) on Linux (#18).
+
+### Changed output
+- **No post writes G49 or G54** any more (Mach3/4, MASSO and Centroid wrote them): the program runs in the work offset you chose and keeps the tool length your controller has.
+- **Inch G-code from LinuxCNC** writes `G64 P0.0003` instead of `P0.0004`: the blend is rounded down, never farther than set.
+- **Setup sheets of a project with several setups** are named after each program (`part-S2.html`), not `part-S2-sheet.html`.
+```
+
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -35,8 +67,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 - **Windows builds without Actions:** Rust (msvc) and the Build Tools on the Windows side,
   checkout `C:\code\chipload` (docs/releasing.md, *Without GitHub Actions*). Windows text
   widths differ from Linux (Segoe UI).
-- **Tested on a real machine:** the GRBL post, on the user's Shapeoko. **Waiting on
-  testers:** the LinuxCNC and Mach3/4 posts, inch G-code, the macOS, ARM64 Linux and
+- **Tested on a real machine:** the GRBL post, on the user's Shapeoko; the LinuxCNC post,
+  air-cut by a tester (#17, 2026-12). **Waiting on testers:** the Mach3/4 posts, inch G-code, the macOS, ARM64 Linux and
   Windows builds.
 - **Scope** (ADR 0017): a lean power tool, a CamBam replacement for the user's own router,
   powerful but easy; nesting came into scope 2026-11-16.
