@@ -402,6 +402,9 @@ forms-tool-not-used = används inte
 forms-tool-used-by = operationer { $operations }
 forms-tool-not-used-long = Används inte av någon operation
 forms-tool-cuts = Fräser operationer { $operations }
+forms-tool-number = Nummer
+forms-tool-number-hover = Verktygets nummer: dess T i G-koden. Operationerna som använder det följer med.
+forms-tool-number-taken = T{ $number } har ett annat verktyg
 forms-remove-tool = Ta bort verktyg
 forms-remove-tool-disabled = Används av operationer { $operations }; ge dem ett annat verktyg först
 # An icon button that puts a value back.

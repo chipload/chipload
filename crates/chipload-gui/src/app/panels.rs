@@ -320,6 +320,7 @@ impl ChiploadApp {
                 self.place_dxf(Some(dxf), how);
             }
             Some(JobRequest::ToolRemoved) => self.focus = Focus::Tools,
+            Some(JobRequest::ToolRenumbered(id)) => self.focus = Focus::Tool(id),
             Some(JobRequest::UpdateDxf(dxf)) => {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter(t!(self, "panels-dxf-filter"), DRAWING_FILES)

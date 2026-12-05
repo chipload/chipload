@@ -110,6 +110,7 @@ chipload tool use "V 60" part.chipload                 # copy into a project; pr
 chipload tool save part.chipload --tool 2 --name "3 mm downcut"   # links tool 2 to it
 chipload tool compare part.chipload                # each project tool: same, differs, not in the library, or not from it
 chipload tool update part.chipload [--tool 3]      # tools that differ take the library's values
+chipload tool renumber part.chipload 1 7          # project tool 1 becomes T7, its operations follow
 chipload tool remove "5 mm drill"
 ```
 

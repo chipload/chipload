@@ -402,6 +402,9 @@ forms-tool-not-used = sin usar
 forms-tool-used-by = operaciones { $operations }
 forms-tool-not-used-long = No la usa ninguna operación
 forms-tool-cuts = Corta las operaciones { $operations }
+forms-tool-number = Número
+forms-tool-number-hover = El número de la herramienta: su T en el código G. Las operaciones que la usan lo siguen.
+forms-tool-number-taken = T{ $number } es de otra herramienta
 forms-remove-tool = Quitar herramienta
 forms-remove-tool-disabled = La usan las operaciones { $operations }; primero asígnales otra herramienta
 # An icon button that puts a value back.

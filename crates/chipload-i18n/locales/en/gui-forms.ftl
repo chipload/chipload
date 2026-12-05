@@ -403,6 +403,9 @@ forms-tool-not-used = not used
 forms-tool-used-by = operations { $operations }
 forms-tool-not-used-long = Not used by an operation
 forms-tool-cuts = Cuts operations { $operations }
+forms-tool-number = Number
+forms-tool-number-hover = The tool's number: its T in the G-code. The operations that use it follow.
+forms-tool-number-taken = T{ $number } is another tool's
 forms-remove-tool = Remove tool
 forms-remove-tool-disabled = Used by operations { $operations }; give them another tool first
 # An icon button that puts a value back.

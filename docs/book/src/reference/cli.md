@@ -2029,6 +2029,21 @@ chipload tool update <PROJECT> [OPTIONS]
 | `--tool <TOOL>` | Only this tool (its id in the project) |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
+### `chipload tool renumber`
+
+Give a project tool another number (its T number in the G-code); every operation that cuts with it or names it follows. A number another tool has is refused
+
+```text
+chipload tool renumber <PROJECT> <FROM> <TO> [OPTIONS]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<PROJECT>` | The project (.chipload) |
+| `<FROM>` | The tool's number now. |
+| `<TO>` | Its new number, 1 to 9999. |
+| `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
+
 ### `chipload tool save`
 
 Save a project's tool into the library; the project's tool is linked to it

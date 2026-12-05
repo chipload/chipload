@@ -199,6 +199,8 @@ pub(in crate::app) fn tools_form(
     });
     ui.add_space(4.0);
     let mut remove = None;
+    let mut renumber = None;
+    let numbers: Vec<i64> = edit.job.tools.iter().map(|t| t.id).collect();
     for index in 0..edit.job.tools.len() {
         let id = edit.job.tools[index].id;
         let users = tool_users(edit, id);
@@ -218,14 +220,27 @@ pub(in crate::app) fn tools_form(
             &summary,
             marked,
             |ui| {
-                if tool_body(ui, tool, &at, &users, library, link, &mut request) {
-                    remove = Some(index);
+                let body = ToolBody {
+                    at: &at,
+                    users: &users,
+                    numbers: &numbers,
+                    library,
+                    link,
+                };
+                match tool_body(ui, tool, body, &mut request) {
+                    Some(ToolEdit::Remove) => remove = Some(index),
+                    Some(ToolEdit::Number(to)) => renumber = Some((id, to)),
+                    None => {}
                 }
             },
         );
     }
     if let Some(index) = remove {
         edit.job.tools.remove(index);
+    }
+    if let Some((from, to)) = renumber {
+        // Refused only for a number taken, which the form doesn't offer.
+        let _ = edit.job.renumber_tool(from, to);
     }
     request.map(JobRequest::Library)
 }
@@ -258,19 +273,33 @@ pub(in crate::app) fn tool_form(
     });
     let at = format!("tools.{index}");
     let link = tool_link_of(edit, library, index);
+    let numbers: Vec<i64> = edit.job.tools.iter().map(|t| t.id).collect();
     let tool = &mut edit.job.tools[index];
-    let mut removed = false;
+    let mut change = None;
     crate::app::forms::card(ui, |ui| {
         Grid::new(("tool-form", id))
             .num_columns(2)
             .min_col_width(label_width(ui))
             .show(ui, |ui| {
-                removed = tool_body(ui, tool, &at, &users, library, link, &mut request);
+                let body = ToolBody {
+                    at: &at,
+                    users: &users,
+                    numbers: &numbers,
+                    library,
+                    link,
+                };
+                change = tool_body(ui, tool, body, &mut request);
             })
     });
-    if removed {
-        edit.job.tools.remove(index);
-        return Some(JobRequest::ToolRemoved);
+    match change {
+        Some(ToolEdit::Remove) => {
+            edit.job.tools.remove(index);
+            return Some(JobRequest::ToolRemoved);
+        }
+        Some(ToolEdit::Number(to)) if edit.job.renumber_tool(id, to).is_ok() => {
+            return Some(JobRequest::ToolRenumbered(to));
+        }
+        _ => {}
     }
     request.map(JobRequest::Library)
 }
@@ -292,28 +321,51 @@ fn tool_link_of(
     ))
 }
 
-/// A tool's rows: its library line, its values and *Remove tool*. True when *Remove* was
-/// pressed.
+/// What a tool's form says about the rest of the project: where its problems go, the
+/// operations that use it, every tool's number, its library entry.
+pub(super) struct ToolBody<'a> {
+    at: &'a str,
+    users: &'a [String],
+    numbers: &'a [i64],
+    library: Option<&'a Library>,
+    link: Option<chipload_job::library::Link>,
+}
+
+/// What a tool's form asks of the project.
+pub(super) enum ToolEdit {
+    /// *Remove tool* was pressed.
+    Remove,
+    /// Another number, free (issue #17): the caller renumbers it, its operations following.
+    Number(i64),
+}
+
+/// A tool's rows: its library line, its number, its values and *Remove tool*.
 pub(super) fn tool_body(
     ui: &mut egui::Ui,
     tool: &mut Tool,
-    at: &str,
-    users: &[String],
-    library: Option<&Library>,
-    link: Option<chipload_job::library::Link>,
+    body: ToolBody<'_>,
     request: &mut Option<LibraryRequest>,
-) -> bool {
+) -> Option<ToolEdit> {
+    let ToolBody {
+        at,
+        users,
+        numbers,
+        library,
+        link,
+    } = body;
     let salt = format!("job-tool-{}", tool.id);
     library_rows(ui, request, LibraryRows::tool(tool, library, link));
+    let mut change = number_row(ui, &salt, tool.id, numbers).map(ToolEdit::Number);
     tool_rows(ui, &salt, at, tool);
     ui.label("");
     let button = ui.add_enabled(
         users.is_empty(),
         egui::Button::new(t!(ui, "forms-remove-tool")),
     );
-    let mut remove = false;
     if users.is_empty() {
-        remove = button.clicked();
+        if button.clicked() {
+            change = Some(ToolEdit::Remove);
+        }
     } else {
         button.on_disabled_hover_text(t!(
             ui,
@@ -322,7 +374,39 @@ pub(super) fn tool_body(
         ));
     }
     ui.end_row();
-    remove
+    change
+}
+
+/// The tool's number, its T in the G-code. A number another tool has stays in the field,
+/// marked, and isn't taken; a free one is returned.
+fn number_row(ui: &mut egui::Ui, salt: &str, id: i64, numbers: &[i64]) -> Option<i64> {
+    ui.label(t!(ui, "forms-tool-number"))
+        .on_hover_text(t!(ui, "forms-tool-number-hover"));
+    let key = egui::Id::new((salt, "number"));
+    let mut number: i64 = ui.data(|d| d.get_temp(key)).unwrap_or(id);
+    let mut free = None;
+    ui.horizontal(|ui| {
+        let range = chipload_job::TOOL_NUMBERS;
+        ui.add(
+            crate::units::number(ui, &mut number)
+                .range(range)
+                .prefix("T"),
+        );
+        if number == id {
+            ui.data_mut(|d| d.remove::<i64>(key));
+        } else if numbers.contains(&number) {
+            ui.data_mut(|d| d.insert_temp(key, number));
+            ui.colored_label(
+                ui.visuals().error_fg_color,
+                t!(ui, "forms-tool-number-taken", number = number),
+            );
+        } else {
+            ui.data_mut(|d| d.remove::<i64>(key));
+            free = Some(number);
+        }
+    });
+    ui.end_row();
+    free
 }
 
 /// A tool's type, in the app's language: `endmill`, `drill`, `V-bit`.

@@ -97,6 +97,8 @@ pub(super) enum JobRequest {
     Activate(u64),
     /// The open tool was removed: show the tools instead.
     ToolRemoved,
+    /// The tool shown got this number: show it under that (issue #17).
+    ToolRenumbered(i64),
     /// Write a setup sheet with exported G-code, or not (an app setting).
     /// DXF `id`: update it from a file, or remove it (docs/specs/properties-for-tools-and-
     /// dxfs.md §3).

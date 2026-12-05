@@ -16,6 +16,7 @@ mod project;
 mod selector;
 mod shapes;
 mod sources;
+mod tool_numbers;
 mod validate;
 mod validate_ops;
 
@@ -27,6 +28,7 @@ pub use project::*;
 pub use selector::*;
 pub use shapes::*;
 pub use sources::*;
+pub use tool_numbers::{RenumberError, TOOL_NUMBERS};
 pub use validate::*;
 
 use std::collections::BTreeMap;

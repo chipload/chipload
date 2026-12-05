@@ -402,6 +402,9 @@ forms-tool-not-used = non usato
 forms-tool-used-by = lavorazioni { $operations }
 forms-tool-not-used-long = Non usato da nessuna lavorazione
 forms-tool-cuts = Esegue le lavorazioni { $operations }
+forms-tool-number = Numero
+forms-tool-number-hover = Il numero dell'utensile: la sua T nel G-code. Le lavorazioni che lo usano lo seguono.
+forms-tool-number-taken = T{ $number } è di un altro utensile
 forms-remove-tool = Rimuovi utensile
 forms-remove-tool-disabled = Usato dalle lavorazioni { $operations }; assegna prima loro un altro utensile
 # An icon button that puts a value back.

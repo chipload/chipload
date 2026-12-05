@@ -95,6 +95,19 @@ pub enum ToolAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Give a project tool another number (its T number in the G-code); every operation that
+    /// cuts with it or names it follows. A number another tool has is refused.
+    Renumber {
+        /// The project (.chipload).
+        project: PathBuf,
+        /// The tool's number now.
+        from: i64,
+        /// Its new number, 1 to 9999.
+        to: i64,
+        /// Where to write the result; default: the project itself.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Save a project's tool into the library; the project's tool is linked to it.
     Save {
         /// The project (.chipload).
@@ -317,6 +330,12 @@ pub fn tool(out: &mut Out, action: ToolAction) -> ExitCode {
             Ok(line)
         }
         ToolAction::Compare { project } => return compare_tools(out, &path, &project),
+        ToolAction::Renumber {
+            project,
+            from,
+            to,
+            output,
+        } => return renumber_tool(out, &project, from, to, output.as_deref()),
         ToolAction::Update {
             project,
             tool,
@@ -391,6 +410,35 @@ fn update_tools_in_project(
         out.line("Every tool from the library has its values: nothing to update.");
         return ExitCode::SUCCESS;
     }
+    let target = output.unwrap_or(project);
+    if let Err(err) = crate::save_project(out, &job, target) {
+        return out.fail(err);
+    }
+    out.wrote(target, "");
+    ExitCode::SUCCESS
+}
+
+/// `tool renumber` (issue #17): a project tool's number, its operations following.
+fn renumber_tool(
+    out: &mut Out,
+    project: &Path,
+    from: i64,
+    to: i64,
+    output: Option<&Path>,
+) -> ExitCode {
+    let mut job = match load(out, project) {
+        Ok(job) => job,
+        Err(code) => return code,
+    };
+    let followed = match job.renumber_tool(from, to) {
+        Ok(followed) => followed,
+        Err(err) => return out.fail(err.to_string()),
+    };
+    out.set("operations", serde_json::json!(followed));
+    out.line(match followed {
+        1 => format!("Tool {from} is now tool {to}: 1 operation follows."),
+        n => format!("Tool {from} is now tool {to}: {n} operations follow."),
+    });
     let target = output.unwrap_or(project);
     if let Err(err) = crate::save_project(out, &job, target) {
         return out.fail(err);

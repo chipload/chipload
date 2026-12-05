@@ -3,7 +3,7 @@
 ## The project's tools
 
 **Tools** in the [Browser](../window.md#the-browser) lists the tools the project cuts with;
-click it to see them all in Properties, or click one tool. Each has an id (T1, T2, …),
+click it to see them all in Properties, or click one tool. Each has a **Number** (T1, T2, …),
 which is the tool number in the G-code, and:
 
 | Setting | |
@@ -14,6 +14,11 @@ which is the tool number in the G-code, and:
 | **Centre cutting** | whether the endmill can plunge straight down. Profiles spiral down with any endmill. New pockets go down round a helix and new follow paths ramp unless it is marked centre-cutting; when it can't plunge, sloped tabs may be no steeper than the ramp angle. |
 | **Corner radius** | end mills: the radius of rounded corners, a *bull nose*. Not set: square corners. Less than half the diameter; a tool rounded that far is a ball nose |
 | **Angle**, **Tip** | V-bits: the included angle and the flat tip's diameter. Tapered ball noses: the taper's included angle and the ball's diameter at the tip; a plain ball nose has neither |
+
+**To match your tool table**, change a tool's **Number** in its properties: the operations
+that cut with it follow, and so do a rest pocket's larger tool and the passes that name it.
+A number another tool has is marked and not taken. Command line: `chipload tool renumber
+part.chipload 1 7` (tool 1 becomes tool 7).
 
 Each operation names its tool: pick it in the operation's form, or on the command line
 `chipload op tool part.chipload --op 2 --tool 3` (the tool must be in the project). Changing

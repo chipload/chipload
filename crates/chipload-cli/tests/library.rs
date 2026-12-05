@@ -1007,3 +1007,47 @@ fn a_profiles_path_blend_reaches_the_program() {
     let gcode = std::fs::read_to_string(&nc).unwrap();
     assert!(gcode.lines().any(|l| l == "G64 P0.03"), "{gcode}");
 }
+
+/// `tool renumber` (issue #17): tool 1 becomes tool 7, the rest pocket's larger tool too;
+/// the programs are the same but for the tool's number.
+#[test]
+fn a_project_tool_is_renumbered_and_its_operations_follow() {
+    let dir = temp_dir("renumber");
+    let project = dir.join("rest.chipload");
+    std::fs::copy(corpus("jobs/v18/rest.chipload"), &project).unwrap();
+    let before = dir.join("before.nc");
+    ok(
+        &dir,
+        &["run", path(&project), "-o", path(&before), "--no-sheet"],
+    );
+    let err = refused(&dir, &["tool", "renumber", path(&project), "1", "2"]);
+    assert!(err.contains("tool 2 is taken"), "{err}");
+    let said = ok(&dir, &["tool", "renumber", path(&project), "1", "7"]);
+    assert!(
+        said.contains("Tool 1 is now tool 7: 2 operations follow."),
+        "{said}"
+    );
+    let got = ok(
+        &dir,
+        &["get", path(&project), "operations.1.rest.after_tool"],
+    );
+    assert_eq!(got.trim(), "7");
+    let after = dir.join("after.nc");
+    ok(
+        &dir,
+        &["run", path(&project), "-o", path(&after), "--no-sheet"],
+    );
+    // One program with tool changes: only the lines naming the tool differ.
+    let old = std::fs::read_to_string(&before).unwrap();
+    let new = std::fs::read_to_string(&after).unwrap();
+    assert_eq!(old.lines().count(), new.lines().count());
+    let differ: Vec<(&str, &str)> = old
+        .lines()
+        .zip(new.lines())
+        .filter(|(a, b)| a != b)
+        .collect();
+    assert!(!differ.is_empty());
+    for (a, b) in differ {
+        assert_eq!(a.replace("T1", "T7").replace("Tool 1", "Tool 7"), b);
+    }
+}
