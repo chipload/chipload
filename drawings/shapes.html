@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Drawing shapes - Chipload 0.42.0 user guide</title>
+        <title>Drawing shapes - Chipload 0.43.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-09352937.js";
+            window.path_to_searchindex_js = "../searchindex-b3600ed6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.42.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.43.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -500,6 +500,13 @@ points to pick them; they turn solid. Drag any of them and all move together, as
 undo step (Shift keeps the move to 15° steps). Ctrl+click a picked point to leave it out;
 Escape, or a click elsewhere, lets go of them. Rounded corners keep their radius; a move
 that leaves no room for one is held back, and the form says why.</li>
+<li><strong>Deleting points:</strong> with points picked (Ctrl+click), <strong>Del</strong> deletes those points, not
+the shape. Or right-click a point of the selected polyline or spline: <em>Delete point</em>
+(<em>Delete 3 points</em> on one of three picked). A polyline keeps at least 2 points, 3 when
+it is closed; the points table in its form deletes one too.</li>
+<li><strong>Start the cut here:</strong> right-click a point of the selected polyline or spline, <em>Start
+the cut here</em>: every operation that cuts that contour starts there, as if you had
+dragged its <a href="../operations/profile.html#start-point">start marker</a> onto it.</li>
 <li><strong>Polyline segments:</strong> on a selected polyline, drag one of its lines (anywhere, or its
 round middle handle) to move that segment; the segments either side stretch to stay
 joined. <strong>Ctrl+drag</strong> inserts a new point there instead, and <strong>Shift+drag</strong> bends the
@@ -537,12 +544,25 @@ and tabs placed by hand on them (also with <code>shape move</code>, <code>turn</
 change one shape through its own handles or form: a corner’s choice stays with that
 corner of a rectangle you move or resize).</li>
 <li><strong>Position, Size and Turn:</strong> a selected polyline’s or spline’s form, and the <em>Selection</em>
-section when several drawn shapes are selected, have <em>Position</em> (the lower-left corner of
-the box round them: type a value to move them there), <em>Size</em> (the box’s width and height)
+section when several drawn shapes are selected, have <em>Position</em> (a point of the box round
+them: type a value to move them there), <em>Size</em> (the box’s width and height)
 and <em>Turn</em>: ⟲ 90, ⟳ 90, or type an angle and press Enter. With <em>Keep proportions</em> ticked
 (as it starts), a new width or height scales them evenly about the middle of their box;
 unticked, it stretches them one way. A polyline keeps no angle of its own; turning moves
-its points.</li>
+its points.
+<ul>
+<li><strong>Which point:</strong> the small 3 × 3 picker before X and Y chooses the point of the box
+they give: a corner, the middle of a side, or the centre (the lower left to start
+with). To put a shape’s top edge on Y = 0, pick a top square and type 0 in Y.</li>
+<li><strong>Relative:</strong> tick it and X and Y show 0: a number typed moves the selection by that
+much, then they show 0 again.</li>
+<li>On the command line: <code>chipload shape move P 3 --to 0,0 --anchor top</code> (<code>--dx --dy</code> to
+move by a distance).</li>
+</ul>
+</li>
+<li><strong>Length and width together:</strong> a rectangle’s and an ellipse’s form have <em>Keep
+proportions</em> under <em>Width</em> (off to start with): ticked, a new length changes the width
+in proportion, and a new width the length.</li>
 <li><strong>In the Browser:</strong> under <em>Drawing</em>, the <em>Circles</em>, <em>Rectangles</em>, <em>Polylines</em>,
 <em>Polygons</em>, <em>Splines</em> and <em>Ellipses</em> groups list their shapes in a folder per layer. Click a row to select the
 shape (Ctrl+click adds or removes); right-click to rename, copy or delete it. A group
@@ -550,8 +570,13 @@ with more than 20 shapes starts closed.</li>
 <li><strong>Names:</strong> give a drawn shape a <em>Name</em> in its form (or <em>Rename…</em> in the Browser); the
 Browser shows it, with its number beside it. Empty: it’s shown by its number. Copies
 start without a name.</li>
-<li><strong>Copy and paste:</strong> Ctrl+C and Ctrl+V. <em>Draw &gt; Paste</em> puts the copy 10 mm right and up;
-Ctrl+V over the canvas pastes at the cursor.</li>
+<li><strong>Copy and paste:</strong> Ctrl+C and Ctrl+V, and Ctrl+X to cut. <em>Draw &gt; Paste</em> puts the copy
+10 mm right and up; Ctrl+V over the canvas pastes at the cursor.</li>
+<li><strong>The right-click menu</strong> on selected shapes starts with <strong>Cut</strong>, <strong>Copy</strong>, <strong>Paste</strong>
+(centred where you right-clicked), <strong>Delete</strong>, <strong>Layer ▸</strong> and <strong>Properties</strong>. <em>Layer</em>
+lists the drawing’s layers, the selection’s own ticked: pick one to move the selected
+drawn shapes there, or type a new name in its field and press Enter. On the command line:
+<code>chipload shape layer P 2 3 --to Engrave</code>. Right-click empty canvas to paste there.</li>
 <li><strong>Mirror:</strong> <em>Draw &gt; Mirror left–right</em> and <em>Mirror up–down</em> flip shapes about the middle
 of their box; <em>Mirror</em> in MODIFY mirrors about any line (above).</li>
 <li><strong>Delete:</strong> Del (or right-click &gt; <em>Delete</em>). Operations that cut the shape are flagged.
