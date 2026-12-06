@@ -4,34 +4,6 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
-## Release 0.42.0 (draft notes, remove after publishing)
-
-Paste above the generated download text, then `---`.
-
-```markdown
-## Chipload 0.42.0 "Lettering"
-
-Ideas from two testers, Tom (#19) and Madaa (#20), all of it in this release. Thank you both!
-
-### Drawing
-- **Ellipses** (#19): press **E**, or the arrow on the circle's button. Draw one by two corners of its box, or (press E again) by its centre and a corner. Handles size each axis and turn it; it snaps at its centre and axis ends. Stretching a circle now gives an exact ellipse. `shape add P ellipse --center --length --width`.
-- **Stars** (#20): tick *Star* on the polygon tool's status bar and set *Inner* (0.382 to start, the classic five-pointed star). The form has *Inner radius* and *Ratio*, a handle drags the inner corners, and Fillet rounds points and inner corners alike. `shape add P star --sides 5`.
-- **Background pictures** (#19): a picture can stay untraced, a background in its colours to draw over (*Trace: None*). After importing one, the Scale tool starts so you can size it by a known length. Click its edge to select it, so drawing over it works. `image add --trace none`, `image set --reference "X1,Y1 X2,Y2" --length L`.
-- **The 3D view turns about the point under the pointer** (#19), so zoomed in it no longer swings away.
-- **Corners** (#20): Fillet and Chamfer take a corner by a click, no selection needed; their hovers now say so.
-
-### Text
-- **Text along a shape** (#19): a text can follow an ellipse, a spline, a polyline or any drawn shape, reversed or offset from it, and it follows when the shape changes. In the text's form choose *Line: Along a shape*, press **T** with a shape selected, or right-click a shape. `text add --along ID`.
-- **Arabic and other right-to-left text** (#20): written right to left with its letters joined, ligatures and vowel marks in place; numbers in an Arabic line keep their order. Two new built-in fonts, **Noto Naskh Arabic** and **Noto Kufi Arabic**, each with a bold.
-
-### Signs
-- **A fixed-size sign uses its frame:** the letters fill the frame given rather than a frame of the words' own proportions. A 100 × 50 mm oval round "Toalett" gets 8.6 mm letters where it got 5.9; arches, shields and gables gain about 1 mm.
-- **The letters' height is a suggestion:** with *Size: Fixed*, type your own height in *Letters*. The fit shows beside it and *Fit* goes back to it; letters taller than fit are allowed, with a warning. `sign add --size 300x100 --height 40`.
-
-### Changed output
-- **A short arc of a large radius split by a tab** could miss the arc check by a thousandth of a millimetre; its centre is now searched a little wider. No program that worked before changes.
-```
-
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -48,8 +20,8 @@ Ideas from two testers, Tom (#19) and Madaa (#20), all of it in this release. Th
 
 ## State to remember
 
-- **Releases:** the latest published is 0.41.0 "LinuxCNC" (2026-12-05, a tester's issues
-  #17/#18; its guide online), then 0.40.0 "Signs" (2026-11-24). 0.39.0's tag was moved three times before it built: Windows-only
+- **Releases:** the latest published is 0.42.0 "Lettering" (2026-12-06, testers' issues
+  #19/#20; its guide online), then 0.41.0 "LinuxCNC" (2026-12-05). 0.39.0's tag was moved three times before it built: Windows-only
   test failures, fixed in the tests (a temporary folder made again too soon; clicks at
   pixel positions that Windows' fonts move).
   Built by Actions from a `vX.Y.Z` tag: Linux and Windows x86_64 and ARM64, macOS
@@ -76,26 +48,12 @@ Ideas from two testers, Tom (#19) and Madaa (#20), all of it in this release. Th
 
 ## Next, in order
 
-0. **Issue #19** (Tom, 2026-12-05; the user: "Go ahead as recommended"), in order:
-   - ~~orbit about what is in view~~ done 2026-12-05 (3d-view.md);
-   - ~~drawn ellipse~~ built 2026-12-05 (docs/specs/ellipse.md; in the ribbon it shares
-     the circle's button, the one drawn last showing);
-   - ~~a picture as an untraced background~~ built 2026-12-05
-     (docs/specs/background-pictures.md, steps 1–4, schema 44 shared with the ellipse);
-   - ~~text along any shape~~ built 2026-12-05 (docs/specs/text-along-shape.md, both
-     steps: lettering, `--along`, following, golden v44_oval_plaque; the form's Line
-     choice, T and right-click with a shape, the delete question). Later: words along the
-     sign wizard's oval frame (decision 7).
-0. **Issue #20 (Madaa, 2026-12-05)**, to answer when all is done:
-   - ~~corners by clicking~~: Fillet/Chamfer already pick corners; their ribbon hovers no
-     longer say "selected shape"; the guide shows turning about a corner with the Compass.
-   - origin at 0,0,0: already there (work zero, Z zero bottom); no change.
-   - ~~star from the polygon tool~~ built 2026-12-05 (docs/specs/star.md, golden v44_star).
-   - ~~Arabic text~~ built 2026-12-05 (docs/specs/arabic-text.md, ADR 0034, golden
-     v44_arabic_sign).
-   - A11E post-processor: waits for Madaa's manual page and a test of the mach3/grbl post.
-   - Not checked: whether the window's text fields show Arabic joined and right to left
-     (egui may lack bidi; the cut letters are right).
+0. **Left from issues #19 and #20** (all else shipped in 0.42.0):
+   - words along the sign wizard's oval frame (text-along-shape.md decision 7), later;
+   - the A11E post-processor (#20): waits for Madaa's manual page and a test of the
+     mach3/grbl post;
+   - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
+     right ("no expert"); a native reader's word would settle it.
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.
