@@ -131,7 +131,8 @@ chipload op tab part.chipload --op 2 --reset                # every contour
 
 Each contour's cut starts at a point Chipload picks. To move it, select the operation, then
 **drag the start marker** along the contour on the canvas; right-click the marker to reset
-it. Tabs Chipload spaces move with the start; tabs placed by hand stay. In the file,
+it. To start exactly at a corner, select the shape and right-click its point, *Start the
+cut here*. Tabs Chipload spaces move with the start; tabs placed by hand stay. In the file,
 `starts` holds the points.
 
 ## Finishing pass

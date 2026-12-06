@@ -45,11 +45,15 @@ shape-form-imported-from = Layer { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = entity
 shape-form-position = Position
-shape-form-position-hover = The lower-left corner of the box round it; typing a value moves it there
+shape-form-position-hover = The chosen point of the box round it (the lower-left corner to start with); typing a value moves it there
+shape-form-relative = Relative
+shape-form-relative-hover = Ticked: the numbers typed move the selection by that much. Unticked: they place the chosen point of its box
+shape-form-anchor-hover = Click a point of the box round the selection: a corner, a side's middle or the centre. X and Y are that point's
 shape-form-size = Size
 shape-form-size-hover = The width and height of the box round it; typing one scales it about the middle of its box
 shape-form-keep-proportions = Keep proportions
 shape-form-keep-proportions-hover = Ticked: a new width or height scales evenly. Unticked: it stretches one way only; circles then become ellipses, arcs polylines fitted to the stretched curve, and corner radii stay
+shape-form-keep-sides-hover = Ticked: a new length changes the width in proportion, and a new width the length
 shape-form-turn = Turn
 shape-form-turn-ccw-hover = Turn a quarter counter-clockwise about the middle of its box
 shape-form-turn-cw-hover = Turn a quarter clockwise about the middle of its box

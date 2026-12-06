@@ -45,11 +45,15 @@ shape-form-imported-from = Calque { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = entité
 shape-form-position = Position
-shape-form-position-hover = Le coin inférieur gauche du cadre qui l'entoure ; une valeur saisie l'y déplace
+shape-form-position-hover = Le point choisi du cadre qui l’entoure (le coin inférieur gauche au départ) ; saisir une valeur l’y déplace
+shape-form-relative = Relatif
+shape-form-relative-hover = Coché : les valeurs saisies déplacent la sélection d’autant. Décoché : elles placent le point choisi de son cadre
+shape-form-anchor-hover = Cliquez un point du cadre autour de la sélection : un coin, le milieu d’un côté ou le centre. X et Y sont ceux de ce point
 shape-form-size = Taille
 shape-form-size-hover = La largeur et la hauteur du cadre autour ; une valeur tapée met à l'échelle autour du milieu du cadre
 shape-form-keep-proportions = Garder les proportions
 shape-form-keep-proportions-hover = Coché : une nouvelle largeur ou hauteur met à l'échelle uniformément. Décoché : étire dans un seul sens ; les cercles deviennent alors des ellipses, les arcs des polylignes qui suivent la courbe étirée, et les rayons d'angle restent
+shape-form-keep-sides-hover = Coché : une nouvelle longueur change la largeur dans la même proportion, et une nouvelle largeur la longueur
 shape-form-turn = Tourner
 shape-form-turn-ccw-hover = Un quart de tour dans le sens anti-horaire autour du milieu de son cadre
 shape-form-turn-cw-hover = Un quart de tour dans le sens horaire autour du milieu de son cadre

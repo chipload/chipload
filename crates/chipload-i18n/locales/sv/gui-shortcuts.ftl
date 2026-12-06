@@ -17,6 +17,7 @@ shortcuts-copy-selector = Kopiera markeringen som selektor (JSON)
 shortcuts-save-as = Spara som
 shortcuts-redo = Gör om
 shortcuts-copy = Kopiera de markerade ritade formerna
+shortcuts-cut = Klipp ut de valda ritade formerna (kopiera, sedan ta bort)
 shortcuts-paste = Klistra in dem (vid markören, över ritytan)
 shortcuts-new = Nytt projekt
 shortcuts-open = Öppna ett projekt

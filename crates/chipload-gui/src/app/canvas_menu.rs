@@ -21,6 +21,8 @@ impl ChiploadApp {
             self.drag.context_ring = at.and_then(|pos| self.tab_ring_at(pos));
             self.context_pick = at.and_then(|pos| self.scene.pick(&self.view, pos));
             self.drag.context_instance = at.and_then(|pos| self.context_instance_at(pos));
+            self.drag.context_at = at.map(|pos| self.view.to_world(pos));
+            self.drag.context_point = at.and_then(|pos| self.shape_point_at(pos));
         }
         let context_instance = self.drag.context_instance;
         let mut instance_action = None;
@@ -31,6 +33,7 @@ impl ChiploadApp {
             .flatten();
         let mut setup_action = None;
         let context_start = self.drag.context_start;
+        let (context_at, context_point) = (self.drag.context_at, self.drag.context_point);
         let (context_tab, context_ring) = (self.drag.context_tab, self.drag.context_ring);
         let picked = self
             .context_pick
@@ -89,6 +92,27 @@ impl ChiploadApp {
                         ui.close();
                     }
                     ui.separator();
+                }
+                // A point of the selected polyline or spline (docs/specs/editing-shortcuts.md
+                // §3), then Cut, Copy, Paste, Delete, Layer and Properties (§2).
+                if context_start.is_none() {
+                    if let Some(i) = context_point
+                        && self.point_menu_items(ui, i)
+                    {
+                        ui.close();
+                        return;
+                    }
+                    if context_point.is_some() {
+                        ui.separator();
+                    }
+                    let before = ui.min_rect().height();
+                    if self.edit_menu_items(ui, context_at) {
+                        ui.close();
+                        return;
+                    }
+                    if ui.min_rect().height() > before {
+                        ui.separator();
+                    }
                 }
                 // The Compass on the selection (docs/specs/compass.md §3).
                 if context_start.is_none() && compass_item {

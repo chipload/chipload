@@ -325,6 +325,13 @@ holes on, a guide at 45°) and are **never cut**.
   undo step (Shift keeps the move to 15° steps). Ctrl+click a picked point to leave it out;
   Escape, or a click elsewhere, lets go of them. Rounded corners keep their radius; a move
   that leaves no room for one is held back, and the form says why.
+- **Deleting points:** with points picked (Ctrl+click), **Del** deletes those points, not
+  the shape. Or right-click a point of the selected polyline or spline: *Delete point*
+  (*Delete 3 points* on one of three picked). A polyline keeps at least 2 points, 3 when
+  it is closed; the points table in its form deletes one too.
+- **Start the cut here:** right-click a point of the selected polyline or spline, *Start
+  the cut here*: every operation that cuts that contour starts there, as if you had
+  dragged its [start marker](../operations/profile.md#start-point) onto it.
 - **Polyline segments:** on a selected polyline, drag one of its lines (anywhere, or its
   round middle handle) to move that segment; the segments either side stretch to stay
   joined. **Ctrl+drag** inserts a new point there instead, and **Shift+drag** bends the
@@ -359,12 +366,22 @@ holes on, a guide at 45°) and are **never cut**.
   change one shape through its own handles or form: a corner's choice stays with that
   corner of a rectangle you move or resize).
 - **Position, Size and Turn:** a selected polyline's or spline's form, and the *Selection*
-  section when several drawn shapes are selected, have *Position* (the lower-left corner of
-  the box round them: type a value to move them there), *Size* (the box's width and height)
+  section when several drawn shapes are selected, have *Position* (a point of the box round
+  them: type a value to move them there), *Size* (the box's width and height)
   and *Turn*: ⟲ 90, ⟳ 90, or type an angle and press Enter. With *Keep proportions* ticked
   (as it starts), a new width or height scales them evenly about the middle of their box;
   unticked, it stretches them one way. A polyline keeps no angle of its own; turning moves
   its points.
+  - **Which point:** the small 3 × 3 picker before X and Y chooses the point of the box
+    they give: a corner, the middle of a side, or the centre (the lower left to start
+    with). To put a shape's top edge on Y = 0, pick a top square and type 0 in Y.
+  - **Relative:** tick it and X and Y show 0: a number typed moves the selection by that
+    much, then they show 0 again.
+  - On the command line: `chipload shape move P 3 --to 0,0 --anchor top` (`--dx --dy` to
+    move by a distance).
+- **Length and width together:** a rectangle's and an ellipse's form have *Keep
+  proportions* under *Width* (off to start with): ticked, a new length changes the width
+  in proportion, and a new width the length.
 - **In the Browser:** under *Drawing*, the *Circles*, *Rectangles*, *Polylines*,
   *Polygons*, *Splines* and *Ellipses* groups list their shapes in a folder per layer. Click a row to select the
   shape (Ctrl+click adds or removes); right-click to rename, copy or delete it. A group
@@ -372,8 +389,13 @@ holes on, a guide at 45°) and are **never cut**.
 - **Names:** give a drawn shape a *Name* in its form (or *Rename…* in the Browser); the
   Browser shows it, with its number beside it. Empty: it's shown by its number. Copies
   start without a name.
-- **Copy and paste:** Ctrl+C and Ctrl+V. *Draw > Paste* puts the copy 10 mm right and up;
-  Ctrl+V over the canvas pastes at the cursor.
+- **Copy and paste:** Ctrl+C and Ctrl+V, and Ctrl+X to cut. *Draw > Paste* puts the copy
+  10 mm right and up; Ctrl+V over the canvas pastes at the cursor.
+- **The right-click menu** on selected shapes starts with **Cut**, **Copy**, **Paste**
+  (centred where you right-clicked), **Delete**, **Layer ▸** and **Properties**. *Layer*
+  lists the drawing's layers, the selection's own ticked: pick one to move the selected
+  drawn shapes there, or type a new name in its field and press Enter. On the command line:
+  `chipload shape layer P 2 3 --to Engrave`. Right-click empty canvas to paste there.
 - **Mirror:** *Draw > Mirror left–right* and *Mirror up–down* flip shapes about the middle
   of their box; *Mirror* in MODIFY mirrors about any line (above).
 - **Delete:** Del (or right-click > *Delete*). Operations that cut the shape are flagged.

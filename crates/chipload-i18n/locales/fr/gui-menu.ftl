@@ -183,3 +183,31 @@ menu-polyline-line = Ligne
 menu-polyline-line-hover = Les côtés suivants sont des lignes droites
 menu-polyline-arc = Arc
 menu-polyline-arc-hover = Les côtés suivants sont des arcs, chacun dans le prolongement du précédent sans angle ; le clic fixe sa fin
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Couper
+edit-menu-paste-here-hover = Coller ici les formes copiées, centrées
+edit-menu-layer = Calque
+edit-menu-new-layer = Nouveau calque…
+edit-menu-new-layer-hover = Saisissez un nom et appuyez sur Entrée : les formes dessinées sélectionnées vont sur ce calque
+edit-menu-layer-moved = { $count ->
+    [one] La forme est maintenant sur le calque « { $layer } ».
+   *[other] { $count } formes sont maintenant sur le calque « { $layer } ».
+}
+edit-menu-layer-refused = Impossible de changer le calque
+edit-menu-properties = Propriétés
+edit-menu-properties-hover = Afficher la sélection dans le panneau Propriétés
+edit-menu-delete-points = { $count ->
+    [one] Supprimer le point
+   *[other] Supprimer { $count } points
+}
+edit-menu-start-here = Commencer la coupe ici
+edit-menu-start-here-hover = Chaque opération qui usine ce contour commence à ce point
+edit-menu-start-here-disabled-hover = Aucune opération avec point de départ n’usine ce contour
+edit-menu-points-least = La forme a besoin d’au moins { $least } points : les supprimer en laisserait moins
+edit-menu-points-deleted = { $count ->
+    [one] Point supprimé.
+   *[other] { $count } points supprimés.
+}
+edit-menu-points-refused = Impossible de supprimer les points
+edit-menu-started-here = La coupe commence maintenant à ce point.

@@ -183,3 +183,31 @@ menu-polyline-line = Linie
 menu-polyline-line-hover = Die nächsten Seiten sind gerade Linien
 menu-polyline-arc = Bogen
 menu-polyline-arc-hover = Die nächsten Seiten sind Bögen, jeder schließt glatt an die Seite davor an; der Klick legt sein Ende fest
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Ausschneiden
+edit-menu-paste-here-hover = Die kopierten Formen hier zentriert einfügen
+edit-menu-layer = Layer
+edit-menu-new-layer = Neuer Layer…
+edit-menu-new-layer-hover = Namen eingeben und Enter drücken: die gewählten gezeichneten Formen kommen auf diesen Layer
+edit-menu-layer-moved = { $count ->
+    [one] Die Form liegt jetzt auf Layer „{ $layer }“.
+   *[other] { $count } Formen liegen jetzt auf Layer „{ $layer }“.
+}
+edit-menu-layer-refused = Der Layer kann nicht geändert werden
+edit-menu-properties = Eigenschaften
+edit-menu-properties-hover = Die Auswahl im Eigenschaften-Bereich zeigen
+edit-menu-delete-points = { $count ->
+    [one] Punkt löschen
+   *[other] { $count } Punkte löschen
+}
+edit-menu-start-here = Schnitt hier beginnen
+edit-menu-start-here-hover = Jede Bearbeitung, die diese Kontur fräst, beginnt an diesem Punkt
+edit-menu-start-here-disabled-hover = Keine Bearbeitung mit Startpunkt fräst diese Kontur
+edit-menu-points-least = Die Form braucht mindestens { $least } Punkte: nach dem Löschen wären es weniger
+edit-menu-points-deleted = { $count ->
+    [one] Punkt gelöscht.
+   *[other] { $count } Punkte gelöscht.
+}
+edit-menu-points-refused = Die Punkte können nicht gelöscht werden
+edit-menu-started-here = Der Schnitt beginnt jetzt an dem Punkt.

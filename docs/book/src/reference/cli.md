@@ -859,7 +859,7 @@ chipload shape mirror <PROJECT> <IDS>... [OPTIONS]
 
 ### `chipload shape move`
 
-Move drawn shapes by --dx and --dy; they keep their ids, so the operations that cut them follow (docs/specs/drawn-shapes-box.md)
+Move drawn shapes by --dx and --dy, or a point of the box round them --to a place; they keep their ids, so the operations that cut them follow (docs/specs/drawn-shapes-box.md, editing-shortcuts.md §4)
 
 ```text
 chipload shape move <PROJECT> <IDS>... [OPTIONS]
@@ -869,8 +869,10 @@ chipload shape move <PROJECT> <IDS>... [OPTIONS]
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
 | `<IDS>` | The shape ids (as `inspect` lists them, without the S) |
-| `--dx <DX>` | How far to move them right, mm. Required. |
-| `--dy <DY>` | How far to move them up, mm. Required. |
+| `--dx <DX>` | How far to move them right, mm. |
+| `--dy <DY>` | How far to move them up, mm. |
+| `--to <TO>` | Move the --anchor of the box round them to this point "X,Y" instead. |
+| `--anchor <ANCHOR>` | With --to: the point of their box that goes there: bottom-left (the default), bottom, bottom-right, left, centre, right, top-left, top or top-right. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
 ### `chipload shape turn`
@@ -1150,6 +1152,21 @@ chipload shape chamfer <PROJECT> <ID> [OPTIONS]
 | `--corner <CORNER>` | Only this corner: its point's number, from 0 (default: every corner) |
 | `--with <WITH>` | The second shape: a straight cut between two lines, back from where they meet (docs/specs/fillet-between-shapes.md §5) |
 | `--keep <KEEP>` | With --with, twice: a point near the part of each line to keep, "X,Y", in the shapes' order. Repeatable. |
+| `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
+
+### `chipload shape layer`
+
+Move drawn shapes to a layer (docs/specs/editing-shortcuts.md §2); shapes from a DXF, a picture or a text keep theirs
+
+```text
+chipload shape layer <PROJECT> <IDS>... [OPTIONS]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<PROJECT>` | The project (.chipload) |
+| `<IDS>` | The shape ids (as `inspect` lists them, without the S) |
+| `--to <TO>` | The layer they go to; a new name makes a new layer. Required. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
 ### `chipload shape join`

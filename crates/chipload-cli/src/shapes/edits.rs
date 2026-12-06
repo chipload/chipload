@@ -189,6 +189,9 @@ impl ShapeAction {
             | ShapeAction::Join {
                 project, output, ..
             }
+            | ShapeAction::Layer {
+                project, output, ..
+            }
             | ShapeAction::Offset {
                 project, output, ..
             }
@@ -599,12 +602,44 @@ fn change_shapes(
             &mut report.new_ids,
             &mut report.flagged_ops,
         ),
-        ShapeAction::Move { ids, dx, dy, .. } => {
-            transform_shapes(job, &ids, (0.0, 0.0), (dx, dy), 1.0, 0.0).map(|job| {
+        ShapeAction::Move {
+            ids,
+            dx,
+            dy,
+            to,
+            anchor,
+            ..
+        } => {
+            let moved = match to {
+                Some([x, y]) => chipload_pipeline::anchors::move_shapes_to(
+                    job,
+                    &ids,
+                    anchor.unwrap_or_default(),
+                    (x, y),
+                ),
+                None => transform_shapes(
+                    job,
+                    &ids,
+                    (0.0, 0.0),
+                    (dx.unwrap_or(0.0), dy.unwrap_or(0.0)),
+                    1.0,
+                    0.0,
+                ),
+            };
+            moved.map(|job| {
                 let text = format!("Moved shapes {}.", shape_names(&ids));
                 (job, vec![text])
             })
         }
+        ShapeAction::Layer { ids, to, .. } => chipload_pipeline::anchors::set_layer(job, &ids, &to)
+            .map(|job| {
+                let text = format!(
+                    "Shapes {} are on layer \"{}\".",
+                    shape_names(&ids),
+                    to.trim()
+                );
+                (job, vec![text])
+            }),
         ShapeAction::Turn {
             ids,
             angle_deg,

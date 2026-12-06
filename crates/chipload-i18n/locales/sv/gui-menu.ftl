@@ -183,3 +183,31 @@ menu-polyline-line = Linje
 menu-polyline-line-hover = Nästa sidor är raka linjer
 menu-polyline-arc = Båge
 menu-polyline-arc-hover = Nästa sidor är bågar, var och en fortsätter mjukt från sidan före; klicket anger var den slutar
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Klipp ut
+edit-menu-paste-here-hover = Klistra in de kopierade formerna centrerade här
+edit-menu-layer = Lager
+edit-menu-new-layer = Nytt lager…
+edit-menu-new-layer-hover = Skriv ett namn och tryck Enter: de valda ritade formerna flyttas till det lagret
+edit-menu-layer-moved = { $count ->
+    [one] Formen ligger nu på lager "{ $layer }".
+   *[other] { $count } former ligger nu på lager "{ $layer }".
+}
+edit-menu-layer-refused = Kan inte byta lager
+edit-menu-properties = Egenskaper
+edit-menu-properties-hover = Visa markeringen i panelen Egenskaper
+edit-menu-delete-points = { $count ->
+    [one] Ta bort punkt
+   *[other] Ta bort { $count } punkter
+}
+edit-menu-start-here = Börja skära här
+edit-menu-start-here-hover = Varje operation som skär den här konturen börjar i den här punkten
+edit-menu-start-here-disabled-hover = Ingen operation med startpunkt skär den här konturen
+edit-menu-points-least = Formen behöver minst { $least } punkter: att ta bort dessa skulle lämna färre
+edit-menu-points-deleted = { $count ->
+    [one] Punkten borttagen.
+   *[other] { $count } punkter borttagna.
+}
+edit-menu-points-refused = Kan inte ta bort punkterna
+edit-menu-started-here = Skärningen börjar nu i punkten.

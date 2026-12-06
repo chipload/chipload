@@ -12,6 +12,7 @@ shortcuts-copy-selector = Копировать выделение как сел�
 shortcuts-save-as = Сохранить как
 shortcuts-redo = Повторить
 shortcuts-copy = Копировать выделенную начерченную геометрию
+shortcuts-cut = Вырезать выбранные нарисованные объекты (скопировать, затем удалить)
 shortcuts-paste = Вставить (под курсором в рабочей области)
 shortcuts-new = Новый проект
 shortcuts-open = Открыть проект

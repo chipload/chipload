@@ -70,6 +70,9 @@ type ShapesChange = Result<
 /// What a click in the panel asks for, done after drawing it.
 enum PanelAction {
     Toggle(String),
+    /// Only the layers of this name shown, or (when that is so) every layer
+    /// (docs/specs/editing-shortcuts.md §5).
+    OnlyLayer(String),
     SelectGroup(String),
     SelectLayer(String, Option<ShapeFrom>),
     Place(u64),
@@ -257,6 +260,26 @@ impl ChiploadApp {
         }
         self.commit();
         self.refresh_drawing();
+    }
+
+    /// Alt+click on a layer's eye (docs/specs/editing-shortcuts.md §5): only the layers
+    /// named `layer` shown, in every DXF, picture, text and kind of drawn shape, and the
+    /// groups holding them; when that is so already, every layer shown. One undo step.
+    pub fn show_only_layer(&mut self, layer: &str) {
+        let Some(edit) = self.edit.as_mut() else {
+            return;
+        };
+        let (_, hidden) = only_layer(&edit.job.drawing, layer);
+        edit.job.drawing.hidden = hidden;
+        self.commit();
+        self.refresh_drawing();
+    }
+
+    /// Whether only the layers named `layer` are shown.
+    pub(super) fn only_layer_shown(&self, layer: &str) -> bool {
+        self.edit
+            .as_ref()
+            .is_some_and(|e| only_layer(&e.job.drawing, layer).0)
     }
 
     /// Select a group: a DXF or image as a whole, drawn shapes by their ids.
@@ -526,6 +549,7 @@ impl ChiploadApp {
         let add = ui.input(|i| i.modifiers.command);
         match action {
             Some(PanelAction::Toggle(key)) => self.toggle_hidden(&key),
+            Some(PanelAction::OnlyLayer(layer)) => self.show_only_layer(&layer),
             Some(PanelAction::SelectGroup(key)) => {
                 let selection = self.group_selection(&key);
                 self.select_row(selection, add);
@@ -848,7 +872,9 @@ impl ChiploadApp {
                 .dim(hidden || layer_hidden)
                 .selected(self.selection == selection)
                 .show(ui);
-            if out.eye {
+            if out.eye && ui.input(|i| i.modifiers.alt) {
+                *action = Some(PanelAction::OnlyLayer(layer.clone()));
+            } else if out.eye {
                 *action = Some(PanelAction::Toggle(key.clone()));
             } else if out.response.clicked() {
                 *action = Some(PanelAction::SelectLayer(layer.clone(), from));
@@ -868,6 +894,18 @@ impl ChiploadApp {
                         .clicked()
                     {
                         *action = Some(PanelAction::Toggle(key.clone()));
+                    }
+                    let only = if self.only_layer_shown(layer) {
+                        t!(ui, "sources-show-all-layers")
+                    } else {
+                        t!(ui, "sources-show-only-layer")
+                    };
+                    if ui
+                        .button(only)
+                        .on_hover_text(t!(ui, "sources-show-only-layer-hover"))
+                        .clicked()
+                    {
+                        *action = Some(PanelAction::OnlyLayer(layer.clone()));
                     }
                 });
         }
@@ -906,7 +944,9 @@ impl ChiploadApp {
             if out.toggled {
                 super::browser_row::toggle_folder(ui, open_id, open_first);
             }
-            if out.eye {
+            if out.eye && ui.input(|i| i.modifiers.alt) {
+                *action = Some(PanelAction::OnlyLayer(layer.clone()));
+            } else if out.eye {
                 *action = Some(PanelAction::Toggle(key.clone()));
             } else if out.response.clicked() {
                 *action = Some(PanelAction::SelectShapes(ids.clone()));
@@ -926,6 +966,18 @@ impl ChiploadApp {
                         .clicked()
                     {
                         *action = Some(PanelAction::Toggle(key.clone()));
+                    }
+                    let only = if self.only_layer_shown(layer) {
+                        t!(ui, "sources-show-all-layers")
+                    } else {
+                        t!(ui, "sources-show-only-layer")
+                    };
+                    if ui
+                        .button(only)
+                        .on_hover_text(t!(ui, "sources-show-only-layer-hover"))
+                        .clicked()
+                    {
+                        *action = Some(PanelAction::OnlyLayer(layer.clone()));
                     }
                 });
             if open {
@@ -1030,4 +1082,49 @@ pub(super) fn hidden_contours(drawing: &Drawing, contours: &[Contour]) -> BTreeS
         })
         .map(|c| c.id)
         .collect()
+}
+
+/// Whether only the layers named `layer` are shown in `drawing`, and the hidden keys that
+/// toggle it: every other layer hidden (and the groups holding `layer` shown), or, when
+/// that is so already, every layer shown. Other hidden keys stay as they are.
+fn only_layer(drawing: &Drawing, layer: &str) -> (bool, Vec<String>) {
+    let pairs: std::collections::BTreeSet<(String, String)> = drawing
+        .shapes
+        .iter()
+        .map(|s| (Drawing::group_key(s), s.layer.clone()))
+        .collect();
+    let key = |(g, l): &(String, String)| Drawing::layer_key(g, l);
+    let others: Vec<String> = pairs.iter().filter(|p| p.1 != layer).map(key).collect();
+    let mine: Vec<String> = pairs.iter().filter(|p| p.1 == layer).map(key).collect();
+    let parents: Vec<String> = pairs
+        .iter()
+        .filter(|p| p.1 == layer)
+        .map(|p| p.0.clone())
+        .collect();
+    let hidden = &drawing.hidden;
+    let is_hidden = |k: &String| hidden.contains(k);
+    let already = !mine.is_empty()
+        && others.iter().all(is_hidden)
+        && !mine.iter().any(is_hidden)
+        && !parents.iter().any(is_hidden);
+    let toggled = if already {
+        hidden
+            .iter()
+            .filter(|k| !others.contains(k) && !mine.contains(k))
+            .cloned()
+            .collect()
+    } else {
+        let mut out: Vec<String> = hidden
+            .iter()
+            .filter(|k| !mine.contains(k) && !parents.contains(k))
+            .cloned()
+            .collect();
+        for k in others {
+            if !out.contains(&k) {
+                out.push(k);
+            }
+        }
+        out
+    };
+    (already, toggled)
 }

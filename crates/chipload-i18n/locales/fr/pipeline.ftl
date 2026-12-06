@@ -799,3 +799,4 @@ pipeline-mirror-joined = { $count ->
     [one] 1 moitié a été jointe
    *[other] { $count } moitiés ont été jointes
 } à son image en miroir en une forme fermée
+pipeline-layer-empty = un calque a besoin d’un nom

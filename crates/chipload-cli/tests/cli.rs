@@ -1987,6 +1987,40 @@ fn corner_choices_and_start_points_follow_a_moved_shape() {
     assert!(!listed.contains("its own choice"), "{listed}");
 }
 
+/// `shape move --to --anchor` and `shape layer` (docs/specs/editing-shortcuts.md §2, §4).
+#[test]
+fn shapes_move_by_an_anchor_and_change_layer() {
+    let dir = temp_dir("anchor");
+    let project = dir.join("part.chipload");
+    std::fs::copy(corpus("jobs/v5/drawn_part.chipload"), &project).unwrap();
+    let p = path(&project);
+    let ok = |args: &[&str]| {
+        let out = chipload(args);
+        assert!(out.status.success(), "{args:?}: {}", text(&out.stderr));
+        text(&out.stdout)
+    };
+    // S3 is the triangle (110, 65) (140, 65) (125, 95): its top middle goes to (0, 0).
+    ok(&["shape", "move", p, "3", "--to", "0,0", "--anchor", "top"]);
+    let listed = ok(&["inspect", p]);
+    assert!(
+        listed.contains("(-15.000, -30.000) (15.000, -30.000) (0.000, 0.000)"),
+        "{listed}"
+    );
+    // The default anchor is the lower left.
+    ok(&["shape", "move", p, "3", "--to", "10,10"]);
+    let listed = ok(&["inspect", p]);
+    assert!(
+        listed.contains("(10.000, 10.000) (40.000, 10.000) (25.000, 40.000)"),
+        "{listed}"
+    );
+    let bad = chipload(&["shape", "move", p, "3", "--to", "0,0", "--anchor", "middle"]);
+    assert_eq!(bad.status.code(), Some(2));
+    ok(&["shape", "layer", p, "2", "3", "--to", "Engrave"]);
+    assert!(ok(&["get", p, "drawing.shapes"]).matches("Engrave").count() >= 2);
+    let empty = chipload(&["shape", "layer", p, "3", "--to", " "]);
+    assert_eq!(empty.status.code(), Some(1));
+}
+
 /// `shape move`, `shape turn` and `shape scale` (docs/specs/drawn-shapes-box.md §2).
 #[test]
 fn move_turn_and_scale_drawn_shapes() {

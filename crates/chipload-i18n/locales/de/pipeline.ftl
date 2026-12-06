@@ -794,3 +794,4 @@ pipeline-mirror-joined = { $count ->
     [one] 1 Hälfte wurde
    *[other] { $count } Hälften wurden
 } mit ihrem Spiegelbild zu einer geschlossenen Form verbunden
+pipeline-layer-empty = ein Layer braucht einen Namen

@@ -16,6 +16,7 @@ mod dock;
 mod drawing;
 mod drawn_box;
 mod dxf_whole;
+mod editing_shortcuts;
 mod explode;
 mod export_again;
 mod file_filters;

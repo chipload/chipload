@@ -799,3 +799,4 @@ pipeline-mirror-joined = { $count ->
     [one] 1 mitad se unió
    *[other] { $count } mitades se unieron
 } con su imagen reflejada en una forma cerrada
+pipeline-layer-empty = una capa necesita un nombre

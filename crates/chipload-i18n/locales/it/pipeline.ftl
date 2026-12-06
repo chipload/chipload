@@ -796,3 +796,4 @@ pipeline-mirror-joined = { $count ->
     [one] 1 metà è stata unita
    *[other] { $count } metà sono state unite
 } alla sua immagine speculare in una forma chiusa
+pipeline-layer-empty = un layer ha bisogno di un nome

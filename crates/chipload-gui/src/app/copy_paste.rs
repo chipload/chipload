@@ -169,6 +169,7 @@ impl ChiploadApp {
                         ctx.copy_text(text);
                     }
                 }
+                egui::Event::Cut => self.cut_selection(ctx),
                 egui::Event::Paste(text) => {
                     self.paste(Some(&text));
                 }

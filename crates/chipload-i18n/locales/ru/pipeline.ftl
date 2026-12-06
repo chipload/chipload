@@ -637,3 +637,4 @@ pipeline-mirror-joined = { $count ->
     [few] { $count } половины соединены
    *[other] { $count } половин соединены
 } со своим отражением в замкнутую фигуру
+pipeline-layer-empty = слою нужно имя

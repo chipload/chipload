@@ -183,3 +183,31 @@ menu-polyline-line = Línea
 menu-polyline-line-hover = Los siguientes lados son líneas rectas
 menu-polyline-arc = Arco
 menu-polyline-arc-hover = Los siguientes lados son arcos, cada uno sigue suavemente al anterior; el clic fija dónde termina
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Cortar
+edit-menu-paste-here-hover = Pegar aquí las formas copiadas, centradas
+edit-menu-layer = Capa
+edit-menu-new-layer = Capa nueva…
+edit-menu-new-layer-hover = Escriba un nombre y pulse Intro: las formas dibujadas seleccionadas pasan a esa capa
+edit-menu-layer-moved = { $count ->
+    [one] La forma está ahora en la capa «{ $layer }».
+   *[other] { $count } formas están ahora en la capa «{ $layer }».
+}
+edit-menu-layer-refused = No se puede cambiar la capa
+edit-menu-properties = Propiedades
+edit-menu-properties-hover = Mostrar la selección en el panel Propiedades
+edit-menu-delete-points = { $count ->
+    [one] Borrar punto
+   *[other] Borrar { $count } puntos
+}
+edit-menu-start-here = Empezar el corte aquí
+edit-menu-start-here-hover = Cada operación que corta este contorno empieza en este punto
+edit-menu-start-here-disabled-hover = Ninguna operación con punto de inicio corta este contorno
+edit-menu-points-least = La forma necesita al menos { $least } puntos: borrar estos dejaría menos
+edit-menu-points-deleted = { $count ->
+    [one] Punto borrado.
+   *[other] { $count } puntos borrados.
+}
+edit-menu-points-refused = No se pueden borrar los puntos
+edit-menu-started-here = El corte empieza ahora en el punto.

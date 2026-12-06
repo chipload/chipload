@@ -25,6 +25,8 @@ pub(super) enum Action {
     Redo,
     CopySelector,
     Copy,
+    /// Copy the selected drawn shapes, then delete them (docs/specs/editing-shortcuts.md §2).
+    Cut,
     Paste,
     Generate,
     MoveUp,
@@ -118,6 +120,7 @@ pub(super) const BINDINGS: &[Binding] = &[
     bind(Action::Ungroup, CTRL_SHIFT, Key::G, Group::Drawing),
     bind(Action::Group, CTRL, Key::G, Group::Drawing),
     bind(Action::Copy, CTRL, Key::C, Group::Edit),
+    bind(Action::Cut, CTRL, Key::X, Group::Edit),
     bind(Action::Paste, CTRL, Key::V, Group::Edit),
     bind(Action::New, CTRL, Key::N, Group::File),
     bind(Action::Open, CTRL, Key::O, Group::File),
@@ -181,6 +184,7 @@ pub(super) fn what(action: Action, src: &impl crate::i18n::Lang) -> String {
         Action::SaveAs => t!(src, "shortcuts-save-as"),
         Action::Redo => t!(src, "shortcuts-redo"),
         Action::Copy => t!(src, "shortcuts-copy"),
+        Action::Cut => t!(src, "shortcuts-cut"),
         Action::Paste => t!(src, "shortcuts-paste"),
         Action::New => t!(src, "shortcuts-new"),
         Action::Open => t!(src, "shortcuts-open"),
@@ -391,6 +395,7 @@ impl ChiploadApp {
                     ctx.copy_text(text);
                 }
             }
+            Action::Cut => self.cut_selection(ctx),
             Action::Paste => {
                 self.paste(None);
             }

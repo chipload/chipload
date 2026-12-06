@@ -186,3 +186,31 @@ menu-polyline-line = Line
 menu-polyline-line-hover = The next sides are straight lines
 menu-polyline-arc = Arc
 menu-polyline-arc-hover = The next sides are arcs, each going on smoothly from the side before it; the click sets where it ends
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Cut
+edit-menu-paste-here-hover = Paste the copied shapes centred here
+edit-menu-layer = Layer
+edit-menu-new-layer = New layer…
+edit-menu-new-layer-hover = Type a name and press Enter: the selected drawn shapes go to that layer
+edit-menu-layer-moved = { $count ->
+    [one] The shape is on layer "{ $layer }" now.
+   *[other] { $count } shapes are on layer "{ $layer }" now.
+}
+edit-menu-layer-refused = Can't change the layer
+edit-menu-properties = Properties
+edit-menu-properties-hover = Show the selection in the Properties panel
+edit-menu-delete-points = { $count ->
+    [one] Delete point
+   *[other] Delete { $count } points
+}
+edit-menu-start-here = Start the cut here
+edit-menu-start-here-hover = Every operation that cuts this contour starts at this point
+edit-menu-start-here-disabled-hover = No operation with a start point cuts this contour
+edit-menu-points-least = The shape needs at least { $least } points: deleting these would leave fewer
+edit-menu-points-deleted = { $count ->
+    [one] Point deleted.
+   *[other] { $count } points deleted.
+}
+edit-menu-points-refused = Can't delete the points
+edit-menu-started-here = The cut starts at the point now.

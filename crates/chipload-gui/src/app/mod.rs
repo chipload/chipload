@@ -53,6 +53,7 @@ mod display;
 mod drawing;
 mod dropping;
 mod dxf_export;
+mod edit_menu;
 mod editing;
 mod export_all;
 mod fillet_tool;
@@ -377,6 +378,11 @@ struct Drag {
     start: Option<usize>,
     /// The start marker right-clicked, for its context menu.
     context_start: Option<usize>,
+    /// Where the canvas was right-clicked, drawing coordinates: Paste puts the copy there
+    /// (docs/specs/editing-shortcuts.md §2).
+    context_at: Option<Point>,
+    /// The point of the selected polyline or spline right-clicked (§3).
+    context_point: Option<usize>,
     /// The instance right-clicked on the canvas, part and number, for its menu
     /// (docs/specs/canvas-handling.md §3).
     context_instance: Option<(u64, u32)>,

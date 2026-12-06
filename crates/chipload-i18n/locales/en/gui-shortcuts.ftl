@@ -17,6 +17,7 @@ shortcuts-copy-selector = Copy the selection as a selector (JSON)
 shortcuts-save-as = Save as
 shortcuts-redo = Redo
 shortcuts-copy = Copy the selected drawn shapes
+shortcuts-cut = Cut the selected drawn shapes (copy, then delete)
 shortcuts-paste = Paste them (at the cursor, over the canvas)
 shortcuts-new = New project
 shortcuts-open = Open a project

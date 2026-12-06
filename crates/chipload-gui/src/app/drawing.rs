@@ -496,6 +496,12 @@ impl ChiploadApp {
             Focus::LibraryTool(_) | Focus::LibraryMachine(_) | Focus::LibraryStyle(_) => {
                 self.delete_library_focus();
             }
+            // Points picked on a polyline or spline go, not the shape
+            // (docs/specs/editing-shortcuts.md §3).
+            _ if !self.picked_points().is_empty() => {
+                let picked = self.picked_points();
+                self.delete_points(&picked);
+            }
             // A whole group goes with its shapes and texts (docs/specs/shape-groups.md §2).
             _ if self.selected_group().is_some() => {
                 self.delete_selected_group();

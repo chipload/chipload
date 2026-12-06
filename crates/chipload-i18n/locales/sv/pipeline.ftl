@@ -791,3 +791,4 @@ pipeline-mirror-joined = { $count ->
     [one] 1 halva fogades
    *[other] { $count } halvor fogades
 } ihop med sin spegelbild till en sluten form
+pipeline-layer-empty = ett lager behöver ett namn

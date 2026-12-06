@@ -45,11 +45,15 @@ shape-form-imported-from = Layer { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = entità
 shape-form-position = Posizione
-shape-form-position-hover = L'angolo in basso a sinistra del riquadro che la circonda; un valore digitato la sposta lì
+shape-form-position-hover = Il punto scelto del riquadro che lo circonda (all’inizio l’angolo in basso a sinistra); scrivere un valore lo sposta lì
+shape-form-relative = Relativo
+shape-form-relative-hover = Spuntato: i numeri scritti spostano la selezione di tanto. Non spuntato: posizionano il punto scelto del suo riquadro
+shape-form-anchor-hover = Fai clic su un punto del riquadro della selezione: un angolo, il centro di un lato o il centro. X e Y sono quelli di quel punto
 shape-form-size = Dimensione
 shape-form-size-hover = Larghezza e altezza del riquadro attorno; un valore scritto scala attorno al centro del riquadro
 shape-form-keep-proportions = Mantieni proporzioni
 shape-form-keep-proportions-hover = Spuntato: una nuova larghezza o altezza scala in modo uniforme. Non spuntato: stira in un solo verso; i cerchi diventano ellissi, gli archi polilinee che seguono la curva stirata, e i raggi degli angoli restano
+shape-form-keep-sides-hover = Spuntato: una nuova lunghezza cambia la larghezza in proporzione, e una nuova larghezza la lunghezza
 shape-form-turn = Ruota
 shape-form-turn-ccw-hover = Ruota di un quarto in senso antiorario attorno al centro del suo riquadro
 shape-form-turn-cw-hover = Ruota di un quarto in senso orario attorno al centro del suo riquadro

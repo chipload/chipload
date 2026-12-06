@@ -54,6 +54,13 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      mach3/grbl post;
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
+0. **Issue #21 (Madaa, 2026-12-06)**, to answer when all is done: most asked for already
+   existed (the reply lists where); ~~built~~ 2026-12-06 (docs/specs/editing-shortcuts.md):
+   the right-click menu's Cut/Copy/Paste/Delete/Layer/Properties and Ctrl+X, points deleted
+   with Del or a right-click and *Start the cut here*, Position by a box anchor or relative
+   (`shape move --to --anchor`), Alt+click a layer's eye to show only it, Keep proportions
+   on rectangles and ellipses. No Bézier handles (decision 5). **Issue #22** (Tom): thanks
+   only, the reply drafted for the user.
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.

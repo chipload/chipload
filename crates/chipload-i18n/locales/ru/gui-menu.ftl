@@ -161,3 +161,34 @@ menu-polyline-line = Линия
 menu-polyline-line-hover = Следующие стороны — прямые линии
 menu-polyline-arc = Дуга
 menu-polyline-arc-hover = Следующие стороны — дуги, каждая плавно продолжает предыдущую сторону; щелчок задаёт её конец
+
+# The canvas's right-click menu on a selection (docs/specs/editing-shortcuts.md).
+edit-menu-cut = Вырезать
+edit-menu-paste-here-hover = Вставить скопированные объекты с центром здесь
+edit-menu-layer = Слой
+edit-menu-new-layer = Новый слой…
+edit-menu-new-layer-hover = Введите имя и нажмите Enter: выбранные нарисованные объекты перейдут на этот слой
+edit-menu-layer-moved = { $count ->
+    [one] { $count } объект теперь на слое «{ $layer }».
+    [few] { $count } объекта теперь на слое «{ $layer }».
+   *[other] { $count } объектов теперь на слое «{ $layer }».
+}
+edit-menu-layer-refused = Не удаётся сменить слой
+edit-menu-properties = Свойства
+edit-menu-properties-hover = Показать выделенное на панели свойств
+edit-menu-delete-points = { $count ->
+    [one] Удалить { $count } точку
+    [few] Удалить { $count } точки
+   *[other] Удалить { $count } точек
+}
+edit-menu-start-here = Начать резание здесь
+edit-menu-start-here-hover = Каждая операция, обрабатывающая этот контур, начинается в этой точке
+edit-menu-start-here-disabled-hover = Этот контур не обрабатывает ни одна операция с точкой начала
+edit-menu-points-least = Объекту нужно не меньше { $least } точек: после удаления их станет меньше
+edit-menu-points-deleted = { $count ->
+    [one] Удалена { $count } точка.
+    [few] Удалено { $count } точки.
+   *[other] Удалено { $count } точек.
+}
+edit-menu-points-refused = Не удаётся удалить точки
+edit-menu-started-here = Теперь резание начинается в этой точке.

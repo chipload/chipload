@@ -17,6 +17,7 @@ shortcuts-copy-selector = Copiar la selección como selector (JSON)
 shortcuts-save-as = Guardar como
 shortcuts-redo = Rehacer
 shortcuts-copy = Copiar las formas dibujadas seleccionadas
+shortcuts-cut = Cortar las formas dibujadas seleccionadas (copiar y luego borrar)
 shortcuts-paste = Pegarlas (en el cursor, sobre el lienzo)
 shortcuts-new = Proyecto nuevo
 shortcuts-open = Abrir un proyecto

@@ -126,7 +126,10 @@ operations; the first DXF's placement window is open](images/drawing.png)
   *Tools*.
 
 **The eye** hides a DXF, layer, picture or kind of drawn shape on the canvas: it isn't
-drawn and can't be clicked. **Hidden shapes are still cut.**
+drawn and can't be clicked. **Hidden shapes are still cut.** **Alt+click** a layer's eye
+to show only the layers of that name, in every DXF, picture, text and kind of drawn
+shape; Alt+click it again to show every layer. A layer's right-click menu has the same,
+*Show only this layer* and *Show all layers*.
 
 **The tick** in front of an operation, a part or an instance turns it on or off. One that is
 off isn't in the program, and its row is dimmed; a part that is off takes its operations and

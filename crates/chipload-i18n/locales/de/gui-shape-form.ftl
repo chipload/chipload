@@ -45,11 +45,15 @@ shape-form-imported-from = Layer { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = Element
 shape-form-position = Position
-shape-form-position-hover = Die linke untere Ecke des Rahmens darum; ein eingegebener Wert verschiebt sie dorthin
+shape-form-position-hover = Der gewählte Punkt des Rahmens darum (zu Beginn die linke untere Ecke); ein eingegebener Wert verschiebt ihn dorthin
+shape-form-relative = Relativ
+shape-form-relative-hover = Aktiviert: die eingegebenen Zahlen verschieben die Auswahl um so viel. Deaktiviert: sie setzen den gewählten Punkt ihres Rahmens
+shape-form-anchor-hover = Einen Punkt des Rahmens um die Auswahl anklicken: eine Ecke, die Mitte einer Seite oder die Mitte. X und Y gelten für diesen Punkt
 shape-form-size = Größe
 shape-form-size-hover = Breite und Höhe des Rahmens darum; ein eingegebener Wert skaliert um die Mitte des Rahmens
 shape-form-keep-proportions = Proportionen beibehalten
 shape-form-keep-proportions-hover = Angehakt: eine neue Breite oder Höhe skaliert gleichmäßig. Nicht angehakt: es streckt nur in eine Richtung; Kreise werden dann zu Ellipsen, Bögen zu Polylinien, die der gestreckten Kurve folgen, und Eckradien bleiben
+shape-form-keep-sides-hover = Aktiviert: eine neue Länge ändert die Breite im gleichen Verhältnis, eine neue Breite die Länge
 shape-form-turn = Drehen
 shape-form-turn-ccw-hover = Eine Vierteldrehung gegen den Uhrzeigersinn um die Mitte des Rahmens
 shape-form-turn-cw-hover = Eine Vierteldrehung im Uhrzeigersinn um die Mitte des Rahmens

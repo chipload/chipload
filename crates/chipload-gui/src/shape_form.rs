@@ -96,12 +96,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     radii,
                 } => {
                     centre_row(ui, center);
-                    ui.label(t!(ui, "shape-form-length"));
-                    ui.add(mm(length));
-                    ui.end_row();
-                    ui.label(t!(ui, "shape-form-width"));
-                    ui.add(mm(width));
-                    ui.end_row();
+                    linked_size_rows(ui, id, length, width);
                     ui.label(t!(ui, "shape-form-angle"));
                     angle_field(ui, angle);
                     ui.end_row();
@@ -228,12 +223,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     angle,
                 } => {
                     centre_row(ui, center);
-                    ui.label(t!(ui, "shape-form-length"));
-                    ui.add(mm(length));
-                    ui.end_row();
-                    ui.label(t!(ui, "shape-form-width"));
-                    ui.add(mm(width));
-                    ui.end_row();
+                    linked_size_rows(ui, id, length, width);
                     ui.label(t!(ui, "shape-form-angle"));
                     angle_field(ui, angle);
                     ui.end_row();
@@ -400,6 +390,40 @@ impl PlaceEdit {
     }
 }
 
+/// A rectangle's or an ellipse's *Length* and *Width*, and *Keep proportions* after them
+/// (docs/specs/editing-shortcuts.md §6): ticked, a new length changes the width in
+/// proportion and the other way round. Unticked to start with, remembered per shape.
+fn linked_size_rows(ui: &mut egui::Ui, id: u64, length: &mut f64, width: &mut f64) {
+    let key = egui::Id::new(("shape-keep-proportions", id));
+    let mut keep: bool = ui.data(|d| d.get_temp(key)).unwrap_or(false);
+    let (l0, w0) = (*length, *width);
+    ui.label(t!(ui, "shape-form-length"));
+    let new_length = ui.add(mm(length)).changed();
+    ui.end_row();
+    ui.label(t!(ui, "shape-form-width"));
+    ui.add(mm(width));
+    ui.end_row();
+    ui.label("");
+    ui.checkbox(&mut keep, t!(ui, "shape-form-keep-proportions"))
+        .on_hover_text(t!(ui, "shape-form-keep-sides-hover"));
+    ui.end_row();
+    ui.data_mut(|d| d.insert_temp(key, keep));
+    if keep {
+        (*length, *width) = linked((l0, w0), (*length, *width), new_length);
+    }
+}
+
+/// Length and width `now` kept in the proportion of `before`: the one just typed
+/// (`length_typed`, else the width) stays, the other follows.
+pub(crate) fn linked(before: (f64, f64), now: (f64, f64), length_typed: bool) -> (f64, f64) {
+    let ((l0, w0), (l, w)) = (before, now);
+    match length_typed {
+        true if l0 > 0.0 && l > 0.0 => (l, w0 * l / l0),
+        false if w0 > 0.0 && w > 0.0 && w != w0 => (l0 * w / w0, w),
+        _ => now,
+    }
+}
+
 /// The exact box round a shape, mm.
 pub fn geometry_box(geometry: &Geometry) -> Option<((f64, f64), (f64, f64))> {
     let shape = Shape {
@@ -435,12 +459,7 @@ pub fn place_rows(
     ui.label(t!(ui, "shape-form-position"))
         .on_hover_text(t!(ui, "shape-form-position-hover"));
     ui.horizontal(|ui| {
-        let (mut x, mut y) = (x0, y0);
-        let moved_x = ui.add(mm(&mut x).prefix("X ")).changed();
-        let moved_y = ui.add(mm(&mut y).prefix("Y ")).changed();
-        if moved_x || moved_y {
-            edit = Some(PlaceEdit::CornerTo(x, y));
-        }
+        edit = position_fields(ui, id, bounds);
     });
     ui.end_row();
     ui.label(t!(ui, "shape-form-size"))
@@ -500,6 +519,75 @@ pub fn place_rows(
         ui.data_mut(|d| d.insert_temp(key, degrees));
     });
     ui.end_row();
+    edit
+}
+
+/// *Position*'s fields (docs/specs/editing-shortcuts.md §4): a 3 × 3 anchor picker (a
+/// corner, a side's middle or the centre of box `bounds`), X and Y of that point, and
+/// *Relative*: the fields then show 0 and move by what is typed. The anchor and the tick
+/// are remembered for the window's session (all forms share them).
+fn position_fields(
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    bounds: ((f64, f64), (f64, f64)),
+) -> Option<PlaceEdit> {
+    use chipload_pipeline::anchors::BoxAnchor;
+    let ((x0, y0), _) = bounds;
+    let shared = egui::Id::new("place-anchor");
+    let mut anchor: usize = ui.data(|d| d.get_temp(shared)).unwrap_or(6);
+    let mut relative: bool = ui
+        .data(|d| d.get_temp(shared.with("relative")))
+        .unwrap_or(false);
+    egui::Grid::new(id.with("anchor-grid"))
+        .spacing(egui::vec2(1.0, 1.0))
+        .min_col_width(0.0)
+        .show(ui, |ui| {
+            for k in 0..BoxAnchor::ALL.len() {
+                let mark = if k == anchor { "■" } else { "□" };
+                let button = egui::Button::new(egui::RichText::new(mark).small())
+                    .small()
+                    .frame(false);
+                if ui
+                    .add(button)
+                    .on_hover_text(t!(ui, "shape-form-anchor-hover"))
+                    .clicked()
+                {
+                    anchor = k;
+                }
+                if k % 3 == 2 {
+                    ui.end_row();
+                }
+            }
+        });
+    let chosen = BoxAnchor::ALL.get(anchor).copied().unwrap_or_default();
+    let (ax, ay) = chosen.point(bounds);
+    let mut edit = None;
+    if relative {
+        // Typed distances move the selection when the field is left, then show 0 again.
+        let key = id.with("relative-by");
+        let (mut dx, mut dy): (f64, f64) = ui.data(|d| d.get_temp(key)).unwrap_or((0.0, 0.0));
+        let fx = ui.add(mm(&mut dx).prefix("ΔX "));
+        let fy = ui.add(mm(&mut dy).prefix("ΔY "));
+        let done = |r: &egui::Response| r.lost_focus() || r.drag_stopped();
+        if (done(&fx) || done(&fy)) && (dx != 0.0 || dy != 0.0) {
+            edit = Some(PlaceEdit::CornerTo(x0 + dx, y0 + dy));
+            (dx, dy) = (0.0, 0.0);
+        }
+        ui.data_mut(|d| d.insert_temp(key, (dx, dy)));
+    } else {
+        let (mut x, mut y) = (ax, ay);
+        let moved_x = ui.add(mm(&mut x).prefix("X ")).changed();
+        let moved_y = ui.add(mm(&mut y).prefix("Y ")).changed();
+        if moved_x || moved_y {
+            edit = Some(PlaceEdit::CornerTo(x0 + x - ax, y0 + y - ay));
+        }
+    }
+    ui.checkbox(&mut relative, t!(ui, "shape-form-relative"))
+        .on_hover_text(t!(ui, "shape-form-relative-hover"));
+    ui.data_mut(|d| {
+        d.insert_temp(shared, anchor);
+        d.insert_temp(shared.with("relative"), relative);
+    });
     edit
 }
 

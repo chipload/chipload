@@ -45,11 +45,15 @@ shape-form-imported-from = Lager { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = objekt
 shape-form-position = Position
-shape-form-position-hover = Nedre vänstra hörnet av rutan runt den; ett inskrivet värde flyttar den dit
+shape-form-position-hover = Den valda punkten på ramen runt den (först det nedre vänstra hörnet); ett inskrivet värde flyttar den dit
+shape-form-relative = Relativt
+shape-form-relative-hover = Markerad: de inskrivna talen flyttar markeringen så mycket. Omarkerad: de placerar den valda punkten på dess ram
+shape-form-anchor-hover = Klicka på en punkt på ramen runt markeringen: ett hörn, mitten av en sida eller mitten. X och Y gäller den punkten
 shape-form-size = Storlek
 shape-form-size-hover = Bredden och höjden på rutan runt den; ett inskrivet värde skalar kring rutans mitt
 shape-form-keep-proportions = Behåll proportioner
 shape-form-keep-proportions-hover = Ikryssad: en ny bredd eller höjd skalar jämnt. Ej ikryssad: den sträcks bara åt ett håll; cirklar blir då ellipser, bågar polylinjer som följer den sträckta kurvan, och hörnradier står kvar
+shape-form-keep-sides-hover = Markerad: en ny längd ändrar bredden i samma proportion, och en ny bredd längden
 shape-form-turn = Vrid
 shape-form-turn-ccw-hover = Vrid ett kvarts varv moturs kring mitten av rutan
 shape-form-turn-cw-hover = Vrid ett kvarts varv medurs kring mitten av rutan

@@ -45,11 +45,15 @@ shape-form-imported-from = Capa { $layer }, { $entity } { $handle }
 # Shown when the DXF entity's type is not known.
 shape-form-entity = entidad
 shape-form-position = Posición
-shape-form-position-hover = La esquina inferior izquierda del cuadro que la rodea; un valor escrito la mueve ahí
+shape-form-position-hover = El punto elegido del recuadro que lo rodea (al principio la esquina inferior izquierda); escribir un valor lo mueve allí
+shape-form-relative = Relativo
+shape-form-relative-hover = Marcado: los números escritos mueven la selección esa distancia. Sin marcar: colocan el punto elegido de su recuadro
+shape-form-anchor-hover = Haga clic en un punto del recuadro de la selección: una esquina, el medio de un lado o el centro. X e Y son los de ese punto
 shape-form-size = Tamaño
 shape-form-size-hover = El ancho y el alto del recuadro que lo rodea; un valor escrito escala alrededor del centro del recuadro
 shape-form-keep-proportions = Mantener proporciones
 shape-form-keep-proportions-hover = Marcado: un nuevo ancho o alto escala por igual. Desmarcado: estira en un solo sentido; los círculos pasan a ser elipses, los arcos polilíneas que siguen la curva estirada, y los radios de esquina se mantienen
+shape-form-keep-sides-hover = Marcado: una longitud nueva cambia el ancho en proporción, y un ancho nuevo la longitud
 shape-form-turn = Girar
 shape-form-turn-ccw-hover = Un cuarto de vuelta en sentido antihorario alrededor del centro de su cuadro
 shape-form-turn-cw-hover = Un cuarto de vuelta en sentido horario alrededor del centro de su cuadro

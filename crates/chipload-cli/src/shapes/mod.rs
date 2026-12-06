@@ -113,8 +113,9 @@ pub(crate) enum ShapeAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
-    /// Move drawn shapes by --dx and --dy; they keep their ids, so the operations that cut
-    /// them follow (docs/specs/drawn-shapes-box.md).
+    /// Move drawn shapes by --dx and --dy, or a point of the box round them --to a place;
+    /// they keep their ids, so the operations that cut them follow
+    /// (docs/specs/drawn-shapes-box.md, editing-shortcuts.md §4).
     Move {
         /// The project (.chipload).
         project: PathBuf,
@@ -122,11 +123,18 @@ pub(crate) enum ShapeAction {
         #[arg(required = true)]
         ids: Vec<u64>,
         /// How far to move them right, mm.
-        #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true)]
-        dx: f64,
+        #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true, required_unless_present = "to", conflicts_with = "to")]
+        dx: Option<f64>,
         /// How far to move them up, mm.
-        #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true)]
-        dy: f64,
+        #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true, required_unless_present = "to", conflicts_with = "to")]
+        dy: Option<f64>,
+        /// Move the --anchor of the box round them to this point "X,Y" instead.
+        #[arg(long, value_parser = crate::lengths::point, allow_hyphen_values = true)]
+        to: Option<[f64; 2]>,
+        /// With --to: the point of their box that goes there: bottom-left (the default),
+        /// bottom, bottom-right, left, centre, right, top-left, top or top-right.
+        #[arg(long, requires = "to", value_parser = anchor_arg)]
+        anchor: Option<chipload_pipeline::anchors::BoxAnchor>,
         /// Where to write the result; default: the project itself.
         #[arg(short, long)]
         output: Option<PathBuf>,
@@ -477,6 +485,21 @@ pub(crate) enum ShapeAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Move drawn shapes to a layer (docs/specs/editing-shortcuts.md §2); shapes from a
+    /// DXF, a picture or a text keep theirs.
+    Layer {
+        /// The project (.chipload).
+        project: PathBuf,
+        /// The shape ids (as `inspect` lists them, without the S).
+        #[arg(required = true)]
+        ids: Vec<u64>,
+        /// The layer they go to; a new name makes a new layer.
+        #[arg(long)]
+        to: String,
+        /// Where to write the result; default: the project itself.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Join open drawn polylines whose ends are closer than --gap into one, on the same
     /// layer; a chain that comes back to its start closes (docs/specs/explode-and-join.md).
     Join {
@@ -491,6 +514,15 @@ pub(crate) enum ShapeAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+}
+
+/// A box anchor's name, as `shape move --anchor` takes it.
+fn anchor_arg(name: &str) -> Result<chipload_pipeline::anchors::BoxAnchor, String> {
+    chipload_pipeline::anchors::BoxAnchor::parse(name).ok_or_else(|| {
+        "one of bottom-left, bottom, bottom-right, left, centre, right, top-left, top, \
+         top-right"
+            .to_string()
+    })
 }
 
 #[derive(Clone, Copy, ValueEnum)]
