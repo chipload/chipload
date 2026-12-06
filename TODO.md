@@ -4,6 +4,32 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
+## Release 0.43.0 (draft notes, remove after publishing)
+
+Paste above the generated download text, then `---`.
+
+```markdown
+## Chipload 0.43.0 "Quick edits"
+
+Quicker editing on the canvas, from Madaa's list in #21. Much of it was already there; this release adds the rest. Thank you, Madaa!
+
+### Right-click menu
+- **Cut, Copy, Paste, Delete, Layer and Properties** now come first when you right-click selected shapes. Paste puts the copy centred where you clicked, and on an empty canvas the menu offers Paste alone.
+- **Layer ▸** moves the selected drawn shapes to one of the drawing's layers, or to a new one: type its name and press Enter. On the command line: `shape layer P 2 3 --to Engrave`.
+- **Ctrl+X** cuts.
+
+### Points
+- **Del deletes the picked points:** with points picked (Ctrl+click) on a polyline or spline, Del deletes those points, not the shape.
+- **Right-click a point** for *Delete point* and **Start the cut here**: every operation that cuts that contour starts exactly at that point.
+
+### Placing and sizing
+- **Position by any point of the box:** a small 3 × 3 picker before X and Y chooses a corner, a side's middle or the centre. Pick a top square and type Y = 0 to put the top edge on zero. Tick **Relative** to move by the numbers you type. On the command line: `shape move P 3 --to 0,0 --anchor top`.
+- **Keep proportions** in the rectangle's and ellipse's forms: a new length changes the width in proportion.
+
+### Layers
+- **Show only one layer:** Alt+click a layer's eye in the Browser to show only the layers of that name, in every DXF, picture, text and drawn shape. Alt+click again shows them all. The layer's right-click menu has the same.
+```
+
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -54,7 +80,7 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      mach3/grbl post;
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
-0. **Issue #21 (Madaa, 2026-12-06)**, to answer when all is done: most asked for already
+0. **Issue #21 (Madaa, 2026-12-06)**, answered by the user; ships in 0.43.0: most asked for already
    existed (the reply lists where); ~~built~~ 2026-12-06 (docs/specs/editing-shortcuts.md):
    the right-click menu's Cut/Copy/Paste/Delete/Layer/Properties and Ctrl+X, points deleted
    with Del or a right-click and *Start the cut here*, Position by a box anchor or relative
