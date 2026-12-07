@@ -4,32 +4,6 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
-## Release 0.43.0 (draft notes, remove after publishing)
-
-Paste above the generated download text, then `---`.
-
-```markdown
-## Chipload 0.43.0 "Quick edits"
-
-Quicker editing on the canvas, from Madaa's list in #21. Much of it was already there; this release adds the rest. Thank you, Madaa!
-
-### Right-click menu
-- **Cut, Copy, Paste, Delete, Layer and Properties** now come first when you right-click selected shapes. Paste puts the copy centred where you clicked, and on an empty canvas the menu offers Paste alone.
-- **Layer ▸** moves the selected drawn shapes to one of the drawing's layers, or to a new one: type its name and press Enter. On the command line: `shape layer P 2 3 --to Engrave`.
-- **Ctrl+X** cuts.
-
-### Points
-- **Del deletes the picked points:** with points picked (Ctrl+click) on a polyline or spline, Del deletes those points, not the shape.
-- **Right-click a point** for *Delete point* and **Start the cut here**: every operation that cuts that contour starts exactly at that point.
-
-### Placing and sizing
-- **Position by any point of the box:** a small 3 × 3 picker before X and Y chooses a corner, a side's middle or the centre. Pick a top square and type Y = 0 to put the top edge on zero. Tick **Relative** to move by the numbers you type. On the command line: `shape move P 3 --to 0,0 --anchor top`.
-- **Keep proportions** in the rectangle's and ellipse's forms: a new length changes the width in proportion.
-
-### Layers
-- **Show only one layer:** Alt+click a layer's eye in the Browser to show only the layers of that name, in every DXF, picture, text and drawn shape. Alt+click again shows them all. The layer's right-click menu has the same.
-```
-
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -46,8 +20,8 @@ Quicker editing on the canvas, from Madaa's list in #21. Much of it was already 
 
 ## State to remember
 
-- **Releases:** the latest published is 0.42.0 "Lettering" (2026-12-06, testers' issues
-  #19/#20; its guide online), then 0.41.0 "LinuxCNC" (2026-12-05). 0.39.0's tag was moved three times before it built: Windows-only
+- **Releases:** the latest published is 0.43.0 "Quick edits" (2026-12-07, issue #21; its
+  guide online), then 0.42.0 "Lettering" (2026-12-06, issues #19/#20). 0.39.0's tag was moved three times before it built: Windows-only
   test failures, fixed in the tests (a temporary folder made again too soon; clicks at
   pixel positions that Windows' fonts move).
   Built by Actions from a `vX.Y.Z` tag: Linux and Windows x86_64 and ARM64, macOS
@@ -80,13 +54,6 @@ Quicker editing on the canvas, from Madaa's list in #21. Much of it was already 
      mach3/grbl post;
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
-0. **Issue #21 (Madaa, 2026-12-06)**, answered by the user; ships in 0.43.0: most asked for already
-   existed (the reply lists where); ~~built~~ 2026-12-06 (docs/specs/editing-shortcuts.md):
-   the right-click menu's Cut/Copy/Paste/Delete/Layer/Properties and Ctrl+X, points deleted
-   with Del or a right-click and *Start the cut here*, Position by a box anchor or relative
-   (`shape move --to --anchor`), Alt+click a layer's eye to show only it, Keep proportions
-   on rectangles and ellipses. No Bézier handles (decision 5). **Issue #22** (Tom): thanks
-   only, the reply drafted for the user.
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.
