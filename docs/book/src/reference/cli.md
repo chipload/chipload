@@ -1169,6 +1169,20 @@ chipload shape layer <PROJECT> <IDS>... [OPTIONS]
 | `--to <TO>` | The layer they go to; a new name makes a new layer. Required. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
+### `chipload shape points`
+
+Turn drawn rectangles, polygons, circles and ellipses into polylines whose points can be edited; each keeps its id and layer, so operations still cut it (docs/specs/points-and-board-corner.md §1)
+
+```text
+chipload shape points <PROJECT> <IDS>... [OPTIONS]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<PROJECT>` | The project (.chipload) |
+| `<IDS>` | The shape ids (as `inspect` lists them, without the S) |
+| `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
+
 ### `chipload shape join`
 
 Join open drawn polylines whose ends are closer than --gap into one, on the same layer; a chain that comes back to its start closes (docs/specs/explode-and-join.md)

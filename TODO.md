@@ -54,6 +54,14 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      mach3/grbl post;
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
+0. **Issue #21, second round (Madaa, 2026-12-07):** ~~built~~ 2026-12-08
+   (docs/specs/points-and-board-corner.md): *Make editable points* / `shape points`, the
+   fillet's radius ready to type, the clicked point marked in the point list, *corner at
+   the drawing origin* offered again under *Fixed size*. Typing a line's angle was there
+   (`40<120`). Left: his G-code on the RichAuto A11 ("x+/y+ out of soft limit" with
+   grbl/mach3, Z stayed up with linuxcnc): the reply asks for his project, G-code, the
+   A11's origin and limits, and a lines-only test (helical arcs suspected); the A11E post
+   waits on it too.
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.

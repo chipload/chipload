@@ -31,7 +31,7 @@ pub use arrange::{
 pub use arrays::{ARRAY_MOST, Polar, array_grid, array_linear, array_polar};
 pub use between::{Between, fillet_between};
 pub use combine::combine_shapes;
-pub use corners::{cut_shape_corners, shape_corners, shown_cutters};
+pub use corners::{cut_shape_corners, editable_points, shape_corners, shown_cutters};
 pub(crate) use offsets::offset_geometry;
 pub use offsets::{OffsetSide, offset_at, offset_shapes};
 pub use trim::{

@@ -214,3 +214,7 @@ edit-menu-points-deleted = { $count ->
 }
 edit-menu-points-refused = Can't delete the points
 edit-menu-started-here = The cut starts at the point now.
+edit-menu-make-points = Make editable points
+edit-menu-make-points-hover = Turn the shape into a polyline whose points you can drag, add and delete; it keeps its number, so its operations still cut it
+edit-menu-points-made = S{ $id } is a polyline now: drag its points, or edit them in its form
+edit-menu-points-not-made = Can't make editable points

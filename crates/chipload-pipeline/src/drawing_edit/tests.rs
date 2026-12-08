@@ -966,3 +966,105 @@ fn a_star_keeps_its_kind_where_it_can_and_becomes_a_polyline_where_not() {
         Geometry::Polygon { radius, inner: Some(i), .. } if radius == 80.0 && (i - 30.0).abs() < 1e-12
     ));
 }
+
+/// The length of a shape's outline and the box round it.
+fn outline(job: &Job, id: u64) -> (f64, (f64, f64), (f64, f64)) {
+    let shape = job.drawing.shapes.iter().find(|s| s.id == id).unwrap();
+    let prims: Vec<_> = shape.segments().iter().map(|s| s.to_primitive()).collect();
+    let length = prims.iter().map(|p| p.length()).sum();
+    let (mut lo, mut hi) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
+    for p in &prims {
+        let (a, b) = p.bounds();
+        lo = (lo.0.min(a.0), lo.1.min(a.1));
+        hi = (hi.0.max(b.0), hi.1.max(b.1));
+    }
+    (length, lo, hi)
+}
+
+fn same_outline(a: (f64, (f64, f64), (f64, f64)), b: (f64, (f64, f64), (f64, f64)), tol: f64) {
+    assert!((a.0 - b.0).abs() < tol, "length {a:?} {b:?}");
+    for (x, y) in [
+        (a.1.0, b.1.0),
+        (a.1.1, b.1.1),
+        (a.2.0, b.2.0),
+        (a.2.1, b.2.1),
+    ] {
+        assert!((x - y).abs() < tol, "box {a:?} {b:?}");
+    }
+}
+
+#[test]
+fn shapes_become_polylines_with_editable_points_keeping_their_outline() {
+    // S1 the turned rectangle, S2 a circle, S3 the triangle (a polyline already).
+    let job = drawn_part();
+    let job = cut_shape_corners(&job, 1, Some(2), Cut::Fillet(10.0)).unwrap();
+    let (job, star) = add_shape(
+        &job,
+        "drawn",
+        Geometry::Polygon {
+            center: [300.0, 50.0],
+            radius: 20.0,
+            sides: 5,
+            angle: 0.0,
+            radii: Vec::new(),
+            inner: Some(8.0),
+        },
+    )
+    .unwrap();
+    let (job, ellipse) = add_shape(
+        &job,
+        "drawn",
+        Geometry::Ellipse {
+            center: [400.0, 50.0],
+            length: 60.0,
+            width: 30.0,
+            angle: 0.3,
+        },
+    )
+    .unwrap();
+    let (job, slot) = add_shape(
+        &job,
+        "drawn",
+        Geometry::Rectangle {
+            center: [500.0, 50.0],
+            length: 60.0,
+            width: 20.0,
+            angle: 0.0,
+            corner_radius: 10.0,
+            radii: Vec::new(),
+        },
+    )
+    .unwrap();
+    for (id, points, tol) in [
+        (1, 4, 1e-6),
+        (2, 4, 1e-6),
+        (star, 10, 1e-6),
+        (slot, 4, 1e-6),
+        (ellipse, 0, 0.05),
+    ] {
+        let edited = editable_points(&job, id).unwrap();
+        let after = edited.drawing.shapes.iter().find(|s| s.id == id).unwrap();
+        let before = job.drawing.shapes.iter().find(|s| s.id == id).unwrap();
+        assert_eq!(after.layer, before.layer);
+        let Geometry::Polyline {
+            closed: true,
+            points: p,
+            ..
+        } = &after.geometry
+        else {
+            panic!("S{id} a closed polyline: {:?}", after.geometry);
+        };
+        if points > 0 {
+            assert_eq!(p.len(), points, "S{id}");
+        }
+        same_outline(outline(&edited, id), outline(&job, id), tol);
+    }
+    // The rectangle's rounded corner stays a radius on the polyline.
+    let edited = editable_points(&job, 1).unwrap();
+    assert!(matches!(
+        geometry(&edited, 1),
+        Geometry::Polyline { radii, .. } if radii.len() == 4 && radii[2] == 10.0
+    ));
+    // A polyline already has points.
+    assert!(editable_points(&job, 3).is_err());
+}

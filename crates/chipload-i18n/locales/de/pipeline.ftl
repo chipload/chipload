@@ -795,3 +795,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } Hälften wurden
 } mit ihrem Spiegelbild zu einer geschlossenen Form verbunden
 pipeline-layer-empty = ein Layer braucht einen Namen
+pipeline-points-already = S{ $id } hat schon Punkte zum Bearbeiten: wählen Sie die Form und ziehen Sie sie, oder nutzen Sie ihr Formular

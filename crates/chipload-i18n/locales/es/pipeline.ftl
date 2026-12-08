@@ -800,3 +800,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } mitades se unieron
 } con su imagen reflejada en una forma cerrada
 pipeline-layer-empty = una capa necesita un nombre
+pipeline-points-already = S{ $id } ya tiene puntos que editar: selecciónela y arrástrelos, o use su formulario

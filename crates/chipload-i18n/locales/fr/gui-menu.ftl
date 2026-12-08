@@ -211,3 +211,7 @@ edit-menu-points-deleted = { $count ->
 }
 edit-menu-points-refused = Impossible de supprimer les points
 edit-menu-started-here = La coupe commence maintenant à ce point.
+edit-menu-make-points = Créer des points modifiables
+edit-menu-make-points-hover = Transforme la forme en polyligne dont vous pouvez déplacer, ajouter et supprimer les points ; elle garde son numéro, ses opérations la coupent toujours
+edit-menu-points-made = S{ $id } est maintenant une polyligne : faites glisser ses points ou modifiez-les dans son formulaire
+edit-menu-points-not-made = Impossible de créer des points modifiables

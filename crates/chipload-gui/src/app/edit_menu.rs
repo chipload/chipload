@@ -99,6 +99,41 @@ impl ChiploadApp {
         }
     }
 
+    /// The selected shape, when it is one drawn rectangle, polygon, circle or ellipse
+    /// whose points *Make editable points* can give (docs/specs/points-and-board-corner.md
+    /// §1).
+    pub(super) fn points_to_make(&self) -> Option<u64> {
+        let id = self.selected_shape()?;
+        let shape = self.shape(id)?;
+        matches!(
+            shape.geometry,
+            chipload_job::Geometry::Rectangle { .. }
+                | chipload_job::Geometry::Polygon { .. }
+                | chipload_job::Geometry::Circle { .. }
+                | chipload_job::Geometry::Ellipse { .. }
+        )
+        .then_some(id)
+    }
+
+    /// Shape `id` as a polyline whose points can be edited; it keeps its number, so the
+    /// operations still cut it.
+    pub(super) fn make_editable_points(&mut self, id: u64) {
+        let Some(edit) = self.edit.as_mut() else {
+            return;
+        };
+        match chipload_pipeline::drawing_edit::editable_points(&edit.job, id) {
+            Ok(job) => {
+                edit.adopt(job);
+                self.drawing_changed(&[id]);
+                self.set_status(t!(self, "edit-menu-points-made", id = id), STATUS_SECONDS);
+            }
+            Err(err) => self.error_report(Report::failed(
+                t!(self, "edit-menu-points-not-made"),
+                err.message(),
+            )),
+        }
+    }
+
     /// The right-click menu's editing items for the selection, and Paste at `at`. True when
     /// one was chosen (the menu closes).
     pub(super) fn edit_menu_items(&mut self, ui: &mut egui::Ui, at: Option<Point>) -> bool {
@@ -188,6 +223,15 @@ impl ChiploadApp {
                 self.move_to_layer(&layer);
                 chosen = true;
             }
+        }
+        if let Some(id) = self.points_to_make()
+            && ui
+                .button(t!(ui, "edit-menu-make-points"))
+                .on_hover_text(t!(ui, "edit-menu-make-points-hover"))
+                .clicked()
+        {
+            self.make_editable_points(id);
+            chosen = true;
         }
         if ui
             .button(t!(ui, "edit-menu-properties"))

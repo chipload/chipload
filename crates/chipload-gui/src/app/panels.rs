@@ -36,6 +36,9 @@ impl ChiploadApp {
             return;
         };
         draft.grab_name |= std::mem::take(&mut self.grab_shape_name);
+        // The points picked or last clicked on the canvas, marked in the point list.
+        let (marked, last) = self.marked_points();
+        ui.data_mut(|d| d.insert_temp(crate::shape_form::marked_points_id(id), (marked, last)));
         let action = ui
             .add_enabled_ui(self.can_draw(), |ui| shape_form(ui, &mut draft))
             .inner;

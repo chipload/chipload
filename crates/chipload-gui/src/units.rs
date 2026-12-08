@@ -61,6 +61,14 @@ pub fn length(value: &mut f64) -> Field<'_> {
     Field::new(value, Kind::Length)
 }
 
+/// Give the keyboard to the field added next, with its value selected so typing replaces
+/// it. egui selects a field's text only when it gains the keyboard before it is drawn, so
+/// this is called just before `ui.add`.
+pub fn focus_next(ui: &mut Ui) {
+    let id = ui.next_auto_id();
+    ui.memory_mut(|m| m.request_focus(id));
+}
+
 /// A feed field.
 pub fn feed(value: &mut f64) -> Field<'_> {
     Field::new(value, Kind::Feed)

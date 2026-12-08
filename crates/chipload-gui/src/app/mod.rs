@@ -364,6 +364,9 @@ struct Drag {
     /// The selected shape's points picked with Ctrl+click, to drag together: the shape's id
     /// and the points' indices (docs/specs/canvas-handling.md §2).
     points: Option<(u64, BTreeSet<usize>)>,
+    /// The point last clicked or dragged on the canvas, marked in the form's point list:
+    /// the shape's id and the point (docs/specs/points-and-board-corner.md §3).
+    marked_point: Option<(u64, usize)>,
     /// Drawn shapes being moved with the mouse (docs/specs/drawing-input.md §3).
     moving: Option<select_drag::MoveDrag>,
     /// A selection box being dragged: where it started and its far corner.

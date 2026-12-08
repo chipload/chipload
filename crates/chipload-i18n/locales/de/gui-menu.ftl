@@ -211,3 +211,7 @@ edit-menu-points-deleted = { $count ->
 }
 edit-menu-points-refused = Die Punkte können nicht gelöscht werden
 edit-menu-started-here = Der Schnitt beginnt jetzt an dem Punkt.
+edit-menu-make-points = Bearbeitbare Punkte erzeugen
+edit-menu-make-points-hover = Die Form wird eine Polylinie, deren Punkte Sie ziehen, hinzufügen und löschen können; sie behält ihre Nummer, ihre Bearbeitungen schneiden sie weiter
+edit-menu-points-made = S{ $id } ist jetzt eine Polylinie: ziehen Sie ihre Punkte oder ändern Sie sie im Formular
+edit-menu-points-not-made = Bearbeitbare Punkte nicht möglich

@@ -792,3 +792,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } halvor fogades
 } ihop med sin spegelbild till en sluten form
 pipeline-layer-empty = ett lager behöver ett namn
+pipeline-points-already = S{ $id } har redan punkter att redigera: markera den och dra dem, eller använd dess formulär

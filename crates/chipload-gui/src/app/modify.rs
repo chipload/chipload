@@ -144,6 +144,8 @@ impl ChiploadApp {
         self.canvas_tools.mirror.from = None;
         self.canvas_tools.scale = super::scale_tool::ScaleSettings::default();
         self.set_tool(ActiveTool::Modify(tool));
+        // Its value ready to type over before the click on a corner.
+        self.canvas_tools.focus_value = matches!(tool, ModifyTool::Fillet | ModifyTool::Chamfer);
         if matches!(
             tool,
             ModifyTool::Array
@@ -1060,6 +1062,14 @@ impl ChiploadApp {
         })
     }
 
+    /// The fillet's or chamfer's field, added next, given the keyboard once after the tool
+    /// started.
+    fn focus_value_field(&mut self, ui: &mut egui::Ui) {
+        if std::mem::take(&mut self.canvas_tools.focus_value) {
+            crate::units::focus_next(ui);
+        }
+    }
+
     /// While the offset tool is active: its corners and how many, on the status bar.
     pub(super) fn offset_fields(&mut self, ui: &mut egui::Ui) {
         match self.modify() {
@@ -1067,6 +1077,7 @@ impl ChiploadApp {
                 ui.label(t!(ui, "modify-fillet-radius"));
                 // 0 makes a rounded corner sharp again (docs/specs/fillet-between-shapes.md
                 // decision 8).
+                self.focus_value_field(ui);
                 ui.add(
                     crate::units::length(&mut self.canvas_tools.fillet_radius)
                         .range(0.0..=f64::MAX),
@@ -1076,6 +1087,7 @@ impl ChiploadApp {
             }
             Some(ModifyTool::Chamfer) => {
                 ui.label(t!(ui, "modify-chamfer-distance"));
+                self.focus_value_field(ui);
                 ui.add(
                     crate::units::length(&mut self.canvas_tools.chamfer_distance)
                         .range(0.001..=f64::MAX),

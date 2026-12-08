@@ -2021,6 +2021,35 @@ fn shapes_move_by_an_anchor_and_change_layer() {
     assert_eq!(empty.status.code(), Some(1));
 }
 
+/// `shape points`: a circle and a rectangle become polylines, keeping their ids
+/// (docs/specs/points-and-board-corner.md §1).
+#[test]
+fn shapes_become_polylines_with_editable_points() {
+    let dir = temp_dir("points");
+    let project = dir.join("part.chipload");
+    std::fs::copy(corpus("jobs/v5/drawn_part.chipload"), &project).unwrap();
+    let p = path(&project);
+    let out = chipload(&["shape", "points", p, "1", "2"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stdout).contains("S1, S2"),
+        "{}",
+        text(&out.stdout)
+    );
+    for k in [0, 1] {
+        let kind = chipload(&["get", p, &format!("drawing.shapes.{k}.kind")]);
+        assert!(
+            text(&kind.stdout).contains("polyline"),
+            "{}",
+            text(&kind.stdout)
+        );
+    }
+    // S3 is a polyline already: refused, nothing written.
+    let again = chipload(&["shape", "points", p, "3"]);
+    assert_eq!(again.status.code(), Some(1));
+    assert!(text(&again.stderr).contains("already has points"));
+}
+
 /// `shape move`, `shape turn` and `shape scale` (docs/specs/drawn-shapes-box.md §2).
 #[test]
 fn move_turn_and_scale_drawn_shapes() {

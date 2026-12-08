@@ -395,3 +395,42 @@ pub fn shown_cutters(job: &Job) -> Vec<chipload_core::primitives::Primitive> {
         .flat_map(|s| s.segments().into_iter().map(|seg| seg.to_primitive()))
         .collect()
 }
+
+/// Drawn shape `id` as a polyline whose points can be edited, keeping its id and layer
+/// (docs/specs/points-and-board-corner.md §1): a rectangle's or polygon's corners with
+/// their radii, a circle's four quadrant points joined by arcs, an ellipse's lines and
+/// arcs. A polyline or spline already has points: refused.
+pub fn editable_points(job: &Job, id: u64) -> Result<Job, PipelineError> {
+    let shape = drawn(job, id)?;
+    let geometry = match &shape.geometry {
+        Geometry::Rectangle { .. } | Geometry::Polygon { .. } => {
+            let poly = corner_poly(&shape.geometry)
+                .ok_or_else(|| refused(Message::new("pipeline-points-already").arg("id", id)))?;
+            Geometry::Polyline {
+                closed: true,
+                points: poly.points.iter().map(|&(x, y)| [x, y]).collect(),
+                bulges: poly.bulges,
+                radii: rounded_corners(&shape.geometry).unwrap_or_default(),
+            }
+        }
+        Geometry::Circle { center, radius } => {
+            let [x, y] = *center;
+            let r = *radius;
+            // A quarter circle's bulge: tan(90° / 4).
+            let quarter = chipload_core::math::tan(std::f64::consts::FRAC_PI_8);
+            Geometry::Polyline {
+                closed: true,
+                points: vec![[x + r, y], [x, y + r], [x - r, y], [x, y - r]],
+                bulges: vec![quarter; 4],
+                radii: Vec::new(),
+            }
+        }
+        Geometry::Ellipse { .. } => super::polyline_of(&super::chain_of(shape)),
+        Geometry::Polyline { .. } | Geometry::Spline { .. } | Geometry::Path { .. } => {
+            return Err(refused(
+                Message::new("pipeline-points-already").arg("id", id),
+            ));
+        }
+    };
+    reshape(job, id, geometry)
+}

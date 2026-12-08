@@ -211,3 +211,7 @@ edit-menu-points-deleted = { $count ->
 }
 edit-menu-points-refused = Kan inte ta bort punkterna
 edit-menu-started-here = Skärningen börjar nu i punkten.
+edit-menu-make-points = Gör punkterna redigerbara
+edit-menu-make-points-hover = Gör formen till en polylinje vars punkter du kan dra, lägga till och ta bort; den behåller sitt nummer, så dess operationer skär den fortfarande
+edit-menu-points-made = S{ $id } är en polylinje nu: dra dess punkter eller ändra dem i formuläret
+edit-menu-points-not-made = Kan inte göra punkterna redigerbara

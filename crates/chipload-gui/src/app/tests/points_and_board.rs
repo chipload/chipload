@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Editable points, the fillet's radius ready to type, the picked point marked in the
+//! list, and the board's corner at the drawing's origin
+//! (docs/specs/points-and-board-corner.md, issue #21).
+use super::*;
+use crate::app::modify::ModifyTool;
+
+fn geometry(app: &ChiploadApp, id: u64) -> &chipload_job::Geometry {
+    &app.edit
+        .as_ref()
+        .unwrap()
+        .job
+        .drawing
+        .shapes
+        .iter()
+        .find(|s| s.id == id)
+        .unwrap()
+        .geometry
+}
+
+#[test]
+fn a_circle_gets_editable_points_in_one_undo_step() {
+    let mut app = drawn_part();
+    // S2 is the circle; S3, the triangle, is a polyline already.
+    app.selection = CanvasSelection::Shapes([3].into());
+    assert_eq!(app.points_to_make(), None);
+    app.selection = CanvasSelection::Shapes([2].into());
+    assert_eq!(app.points_to_make(), Some(2));
+    app.make_editable_points(2);
+    assert!(matches!(
+        geometry(&app, 2),
+        chipload_job::Geometry::Polyline { points, closed: true, .. } if points.len() == 4
+    ));
+    assert_eq!(app.points_to_make(), None, "points already");
+    app.undo();
+    assert!(matches!(
+        geometry(&app, 2),
+        chipload_job::Geometry::Circle { .. }
+    ));
+}
+
+#[test]
+fn the_point_clicked_last_and_those_picked_are_marked() {
+    let mut app = drawn_part();
+    app.selection = CanvasSelection::Shapes([3].into());
+    assert!(app.toggle_point(0));
+    assert_eq!(app.marked_points(), ([0].into(), Some(0)));
+    app.start_handle_drag(Handle::Point(2));
+    assert_eq!(app.marked_points(), ([0, 2].into(), Some(2)));
+    // Another shape selected: nothing marked.
+    app.selection = CanvasSelection::Shapes([1].into());
+    assert_eq!(app.marked_points(), (Default::default(), None));
+}
+
+#[test]
+fn fillet_starts_with_the_keyboard_in_its_radius() {
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(1400.0, 900.0))
+        .build_eframe(|_| drawn_part());
+    harness.run_steps(3);
+    let before = harness.ctx.memory(|m| m.focused());
+    harness.state_mut().start_modify(ModifyTool::Fillet);
+    harness.run_steps(3);
+    let field = harness.ctx.memory(|m| m.focused());
+    assert!(
+        field.is_some() && field != before,
+        "the radius field has the keyboard"
+    );
+    // What is typed goes into it. (The window selects the value on focus; the headless
+    // harness drops a field's selection, a clicked one too, so only the typing is tested.)
+    harness.event(egui::Event::Text("7".into()));
+    harness.run_steps(1);
+    harness.key_press(egui::Key::Enter);
+    harness.run_steps(2);
+    assert_ne!(harness.state().canvas_tools.fillet_radius, 3.0);
+    assert!(!harness.state().canvas_tools.focus_value, "once");
+}
+
+#[test]
+fn the_board_corner_at_the_origin_makes_drawing_coordinates_the_boards() {
+    let mut app = drawn_part();
+    let edit = app.edit.as_mut().unwrap();
+    let mut job = edit.job.clone();
+    job.stock_mut().fit = None;
+    job.stock_mut().origin = chipload_job::StockOrigin::BottomLeft;
+    job.stock_mut().x = 600.0;
+    job.stock_mut().y = 400.0;
+    let ((x0, y0), (x1, y1)) = job.stock_bounds();
+    assert_eq!((x0, y0, x1, y1), (0.0, 0.0, 600.0, 400.0));
+    edit.adopt(job);
+    app.commit();
+}

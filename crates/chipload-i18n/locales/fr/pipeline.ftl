@@ -800,3 +800,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } moitiés ont été jointes
 } à son image en miroir en une forme fermée
 pipeline-layer-empty = un calque a besoin d’un nom
+pipeline-points-already = S{ $id } a déjà des points à modifier : sélectionnez-la et faites-les glisser, ou utilisez son formulaire

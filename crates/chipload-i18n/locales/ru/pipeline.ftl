@@ -638,3 +638,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } половин соединены
 } со своим отражением в замкнутую фигуру
 pipeline-layer-empty = слою нужно имя
+pipeline-points-already = У S{ $id } уже есть точки для правки: выделите её и перетаскивайте их или используйте её форму

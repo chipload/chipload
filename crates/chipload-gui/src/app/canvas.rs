@@ -826,6 +826,15 @@ impl ChiploadApp {
         {
             return;
         }
+        // A point clicked is marked in the form's list.
+        if editing
+            && response.clicked()
+            && let Some(pos) = response.interact_pointer_pos()
+            && let Some(Handle::Point(i)) = on_handle(pos)
+            && let Some(id) = self.selected_shape()
+        {
+            self.drag.marked_point = Some((id, i));
+        }
         // A corner marker opens its menu (docs/specs/dogbone-per-corner.md §6).
         let corner = (editing && response.clicked())
             .then(|| response.interact_pointer_pos())

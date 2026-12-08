@@ -219,9 +219,9 @@ fn position_shown(harness: &Harness<'_, ChiploadApp>) -> bool {
 }
 
 /// The stock's size is one choice of two (docs/specs/job-settings-layout.md §2): the
-/// outline plus a margin, or a fixed size, both centred on the outline (the user,
-/// 2026-10-28). Fixed keeps the size it had. An older project's stock at the drawing origin
-/// keeps its place, with its position shown, until centred.
+/// outline plus a margin, or a fixed size, centred on the outline to start with (the user,
+/// 2026-10-28). Fixed keeps the size it had, and its position is offered: centred, or its
+/// corner at the drawing origin (docs/specs/points-and-board-corner.md §4).
 #[test]
 fn the_stock_size_switches_between_outline_and_margin_and_a_fixed_size() {
     let mut harness = harness("en", WINDOW);
@@ -241,14 +241,21 @@ fn the_stock_size_switches_between_outline_and_margin_and_a_fixed_size() {
         Some(chipload_pipeline::DEFAULT_STOCK_MARGIN)
     );
     assert_eq!(fitted.stock().origin, chipload_job::StockOrigin::Drawing);
-    harness.get_by_label("Fixed size, centred").click();
+    harness.get_by_label("Fixed size").click();
     harness.run_steps(3);
     let fixed = settings(&harness);
     assert_eq!(fixed.stock().fit, None);
     assert_eq!(fixed.stock().origin, chipload_job::StockOrigin::Drawing);
     assert_eq!(fixed.stock_size(), fitted.stock_size());
     assert_eq!(fixed.stock_bounds(), fitted.stock_bounds());
-    assert!(!position_shown(&harness), "centred: no position to choose");
+    use egui_kittest::kittest::NodeT;
+    assert!(
+        harness
+            .query_all_by_role(egui::accesskit::Role::ComboBox)
+            .filter_map(|n| n.accesskit_node().value())
+            .any(|v| v == "centred on the drawing"),
+        "the position offered, centred to start with"
+    );
 }
 
 /// An array tool can always be finished (the user, 2026-10-28): its Create and Cancel are

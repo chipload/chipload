@@ -47,6 +47,7 @@ mod parts;
 mod pattern;
 mod pieces;
 mod placing;
+mod points_and_board;
 mod posts;
 mod prism;
 mod profile_form;

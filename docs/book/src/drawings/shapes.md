@@ -172,7 +172,8 @@ DXF first, [Explode](several.md)).
   cursor is near it; no need to select the shape first, and a selected shape's corners
   come first) to round it with an arc of the
   *Radius* on the status bar, or cut it straight across, the *Distance* back along each
-  side. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
+  side. When the tool starts, its *Radius* (*Distance*) has the keyboard, the value
+  selected: type a new one, then click the corner. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
   Chamfer only cuts corners between two straight sides. A radius too large for the sides
   is refused with the most that fits (two corners on one side share it); a *Radius* of 0
   makes a rounded corner sharp again. A polyline's corner gets that *Radius* (above), so
@@ -329,6 +330,14 @@ holes on, a guide at 45°) and are **never cut**.
   the shape. Or right-click a point of the selected polyline or spline: *Delete point*
   (*Delete 3 points* on one of three picked). A polyline keeps at least 2 points, 3 when
   it is closed; the points table in its form deletes one too.
+- **Editable points on any shape:** a rectangle, polygon, star, circle or ellipse keeps its
+  kind, so its size, corners and radius stay easy to change, and it has no points to drag.
+  Right-click it, *Make editable points*: it becomes a polyline (a rectangle's or polygon's
+  corners with their radii, a circle's four quarter points joined by arcs, an ellipse's
+  lines and arcs). It keeps its number, so its operations still cut it, and its outline is
+  the same. On the command line: `chipload shape points P 1 2`.
+- **Which point:** the point you last clicked or dragged, and those picked, are marked in
+  the points table of the form (their number highlighted), which scrolls to it.
 - **Start the cut here:** right-click a point of the selected polyline or spline, *Start
   the cut here*: every operation that cuts that contour starts there, as if you had
   dragged its [start marker](../operations/profile.md#start-point) onto it.
@@ -392,7 +401,8 @@ holes on, a guide at 45°) and are **never cut**.
 - **Copy and paste:** Ctrl+C and Ctrl+V, and Ctrl+X to cut. *Draw > Paste* puts the copy
   10 mm right and up; Ctrl+V over the canvas pastes at the cursor.
 - **The right-click menu** on selected shapes starts with **Cut**, **Copy**, **Paste**
-  (centred where you right-clicked), **Delete**, **Layer ▸** and **Properties**. *Layer*
+  (centred where you right-clicked), **Delete**, **Layer ▸**, *Make editable points* (on a
+  rectangle, polygon, circle or ellipse) and **Properties**. *Layer*
   lists the drawing's layers, the selection's own ticked: pick one to move the selected
   drawn shapes there, or type a new name in its field and press Enter. On the command line:
   `chipload shape layer P 2 3 --to Engrave`. Right-click empty canvas to paste there.

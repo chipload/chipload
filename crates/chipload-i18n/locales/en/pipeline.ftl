@@ -802,3 +802,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } halves were
 } joined with its mirror image into a closed shape
 pipeline-layer-empty = a layer needs a name
+pipeline-points-already = S{ $id } already has points to edit: select it and drag them, or use its form

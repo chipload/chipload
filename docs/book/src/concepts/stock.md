@@ -15,12 +15,20 @@ The machine, shared by every setup, is under **Machine**.
 |---|---|
 | **Thickness** | first, as every job needs it. Depths count down from the stock top, so set this to the real board. |
 | **Size: Outline + margin** | new projects: the stock is the drawing's outline (its size in brackets) plus the **margin** on every side, centred on it, and follows the drawing as it changes. It grows round the parts' [instances](../drawings/instances.md) too. |
-| **Size: Fixed size, centred** | a size you type, for a board you want to use, centred on the drawing's outline; it starts at the size the stock had. The drawing's size is shown under it, to check the board against. |
+| **Size: Fixed size** | a size you type, for a board you want to use; it starts at the size the stock had. The drawing's size is shown under it, to check the board against. |
+| **Position** (fixed size) | *centred on the drawing* (to start with), or *corner at the drawing origin*: the board's lower-left corner at the drawing's 0,0. |
 
-A project from before 28 October 2026 may have its stock's corner or centre at the drawing's
-origin. It keeps that place, and a list under the size shows it, until you choose
-*centred on the drawing* there. On the command line, `stock.origin` still takes
-`bottom-left` and `center`.
+**Drawing on the board's coordinates.** Work zero decides the G-code's numbers; the
+drawing's own numbers are what you see and type while drawing. With *corner at the drawing
+origin* (and work zero at the stock's bottom-left corner, as new projects have it) they are
+the same: a hole 30 mm in from the board's corner is drawn at 30,30 and cut at X30 Y30. A
+drawing that was centred on the origin then lies partly off the board: move it onto it
+with [Place](../drawings/placement.md). On the command line:
+`chipload set part.chipload stock.fit=null stock.origin=bottom_left`.
+
+A project from before 28 October 2026 may have its stock centred on the drawing's origin
+(`stock.origin = center`); it keeps that place, and *Position* lists it, until you choose
+another.
 
 The **Material** section chooses your own feeds per tool for what you cut
 ([Materials](../library/materials.md)): every operation, and those added later, takes it and

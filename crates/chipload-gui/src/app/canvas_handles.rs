@@ -182,6 +182,9 @@ impl ChiploadApp {
     }
 
     fn start_grab(&mut self, handle: Handle, grab: Point) {
+        if let (Handle::Point(i), Some(id)) = (handle, self.selected_shape()) {
+            self.drag.marked_point = Some((id, i));
+        }
         let Some(shape) = self.selected_shape().and_then(|id| self.shape(id)) else {
             return;
         };
@@ -222,6 +225,18 @@ impl ChiploadApp {
         }
     }
 
+    /// The points of the selected shape to mark in its form's list: those picked and the
+    /// one last clicked (docs/specs/points-and-board-corner.md §3).
+    pub(super) fn marked_points(&self) -> (BTreeSet<usize>, Option<usize>) {
+        let mut marked = self.picked_points();
+        let last = match self.drag.marked_point {
+            Some((id, i)) if Some(id) == self.selected_shape() => Some(i),
+            _ => None,
+        };
+        marked.extend(last);
+        (marked, last)
+    }
+
     /// Point `i` of the selected polyline or spline picked, or left out when it was. False
     /// when no such shape is selected.
     pub(super) fn toggle_point(&mut self, i: usize) -> bool {
@@ -241,6 +256,7 @@ impl ChiploadApp {
         if !picked.remove(&i) {
             picked.insert(i);
         }
+        self.drag.marked_point = Some((id, i));
         self.drag.points = Some((id, picked));
         true
     }

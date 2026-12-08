@@ -500,6 +500,19 @@ pub(crate) enum ShapeAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Turn drawn rectangles, polygons, circles and ellipses into polylines whose points
+    /// can be edited; each keeps its id and layer, so operations still cut it
+    /// (docs/specs/points-and-board-corner.md §1).
+    Points {
+        /// The project (.chipload).
+        project: PathBuf,
+        /// The shape ids (as `inspect` lists them, without the S).
+        #[arg(required = true)]
+        ids: Vec<u64>,
+        /// Where to write the result; default: the project itself.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Join open drawn polylines whose ends are closer than --gap into one, on the same
     /// layer; a chain that comes back to its start closes (docs/specs/explode-and-join.md).
     Join {

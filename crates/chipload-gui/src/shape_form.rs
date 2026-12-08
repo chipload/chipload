@@ -6,6 +6,7 @@ use chipload_core::math;
 use chipload_job::edit::{insert_point_after, remove_point, set_closed};
 use chipload_job::{Geometry, Shape, polyline_segment_count};
 use eframe::egui::{self, Grid, TextEdit};
+use std::collections::BTreeSet;
 
 use crate::i18n::{Lang, t};
 
@@ -662,6 +663,36 @@ fn centre_row(ui: &mut egui::Ui, center: &mut [f64; 2]) {
     ui.end_row();
 }
 
+/// Where the app puts shape `id`'s points to mark in its point list: those picked, and the
+/// one last clicked on the canvas (docs/specs/points-and-board-corner.md §3).
+pub(crate) fn marked_points_id(id: u64) -> egui::Id {
+    egui::Id::new(("shape-points-marked", id))
+}
+
+/// A point's number in the list, on the selection colour when it is marked; the list
+/// scrolls to the point last clicked when that changes.
+fn point_number(ui: &mut egui::Ui, id: u64, i: usize, marked: &(BTreeSet<usize>, Option<usize>)) {
+    let text = format!("{}", i + 1);
+    if !marked.0.contains(&i) {
+        ui.label(text);
+        return;
+    }
+    let colours = &ui.visuals().selection;
+    let label = ui.label(
+        egui::RichText::new(format!(" {text} "))
+            .strong()
+            .color(colours.stroke.color)
+            .background_color(colours.bg_fill),
+    );
+    if marked.1 == Some(i) {
+        let shown = egui::Id::new(("shape-points-scrolled", id));
+        if ui.data(|d| d.get_temp::<usize>(shown)) != Some(i) {
+            label.scroll_to_me(None);
+            ui.data_mut(|d| d.insert_temp(shown, i));
+        }
+    }
+}
+
 /// X, Y per point, the bulge of the segment that follows it, and insert-after and delete
 /// per row (docs/specs/drawing-follow-ups.md section 3).
 fn points_table(ui: &mut egui::Ui, id: u64, geometry: &mut Geometry) {
@@ -704,6 +735,9 @@ fn points_table(ui: &mut egui::Ui, id: u64, geometry: &mut Geometry) {
         Some(r) if r.len() == points.len() => r.to_vec(),
         _ => vec![0.0; points.len()],
     };
+    let marked: (BTreeSet<usize>, Option<usize>) = ui
+        .data(|d| d.get_temp(marked_points_id(id)))
+        .unwrap_or_default();
     Grid::new(("polyline-points", id))
         .num_columns(6)
         .striped(true)
@@ -722,7 +756,7 @@ fn points_table(ui: &mut egui::Ui, id: u64, geometry: &mut Geometry) {
             }
             ui.end_row();
             for (i, point) in points.iter_mut().enumerate() {
-                ui.label(format!("{}", i + 1));
+                point_number(ui, id, i, &marked);
                 ui.add(mm(&mut point[0]).prefix("X "));
                 ui.add(mm(&mut point[1]).prefix("Y "));
                 match bulges

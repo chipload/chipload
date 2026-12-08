@@ -272,17 +272,15 @@ pub(super) fn stock_section(
                     flag(ui.add(mm(&mut job.stock_mut().y)), ui, "stock.y");
                 });
                 ui.end_row();
-                // A stock is centred on the outline (the user, 2026-10-28). An older
-                // project's stock at the drawing's origin keeps its place until changed
-                // here, so its stock and a work zero on it never move unseen.
-                if job.stock().origin != StockOrigin::Drawing {
-                    ui.label("");
-                    ui.horizontal(|ui| {
-                        ui.add_space(ui.spacing().indent);
-                        stock_position_combo(ui, &mut job.stock_mut().origin);
-                    });
-                    ui.end_row();
-                }
+                // Centred on the outline to start with (the user, 2026-10-28); its corner at
+                // the drawing's origin makes the drawing's coordinates the board's
+                // (docs/specs/points-and-board-corner.md §4).
+                ui.label("");
+                ui.horizontal(|ui| {
+                    ui.add_space(ui.spacing().indent);
+                    stock_position_combo(ui, &mut job.stock_mut().origin);
+                });
+                ui.end_row();
                 if let Some(size) = &drawing {
                     ui.label("");
                     ui.horizontal(|ui| {
@@ -297,23 +295,34 @@ pub(super) fn stock_section(
     );
 }
 
-/// Where an older project's fixed-size stock lies relative to the drawing (file:
-/// stock.origin). Not the G-code zero: that's the Zero section (docs/specs/work-zero.md).
+/// Where a fixed-size stock lies relative to the drawing (file: stock.origin): centred on
+/// the drawing, or its corner at the drawing's origin; centred on the origin only listed
+/// for an older project that has it. Not the G-code zero: that's the Zero section
+/// (docs/specs/work-zero.md).
 pub(super) fn stock_position_combo(ui: &mut egui::Ui, origin: &mut StockOrigin) {
     let name = |ui: &egui::Ui, origin: StockOrigin| match origin {
         StockOrigin::BottomLeft => t!(ui, "forms-stock-corner-at-origin"),
         StockOrigin::Center => t!(ui, "forms-stock-centred-on-origin"),
         StockOrigin::Drawing => t!(ui, "forms-stock-centred-on-drawing"),
     };
+    let had_centre = *origin == StockOrigin::Center;
     ComboBox::from_id_salt("origin")
         .selected_text(name(ui, *origin))
         .show_ui(ui, |ui| {
             for choice in [
+                StockOrigin::Drawing,
                 StockOrigin::BottomLeft,
                 StockOrigin::Center,
-                StockOrigin::Drawing,
             ] {
-                ui.selectable_value(origin, choice, name(ui, choice));
+                if choice == StockOrigin::Center && !had_centre {
+                    continue;
+                }
+                let hover = match choice {
+                    StockOrigin::BottomLeft => t!(ui, "forms-stock-corner-at-origin-hover"),
+                    _ => t!(ui, "forms-stock-position"),
+                };
+                ui.selectable_value(origin, choice, name(ui, choice))
+                    .on_hover_text(hover);
             }
         })
         .response

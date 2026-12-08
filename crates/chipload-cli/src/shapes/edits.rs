@@ -192,6 +192,9 @@ impl ShapeAction {
             | ShapeAction::Layer {
                 project, output, ..
             }
+            | ShapeAction::Points {
+                project, output, ..
+            }
             | ShapeAction::Offset {
                 project, output, ..
             }
@@ -640,6 +643,17 @@ fn change_shapes(
                 );
                 (job, vec![text])
             }),
+        ShapeAction::Points { ids, .. } => {
+            let mut job = job.clone();
+            for &id in &ids {
+                job = chipload_pipeline::drawing_edit::editable_points(&job, id)?;
+            }
+            let text = format!(
+                "Shapes {} are polylines now: their points can be edited.",
+                shape_names(&ids)
+            );
+            Ok((job, vec![text]))
+        }
         ShapeAction::Turn {
             ids,
             angle_deg,

@@ -797,3 +797,4 @@ pipeline-mirror-joined = { $count ->
    *[other] { $count } metà sono state unite
 } alla sua immagine speculare in una forma chiusa
 pipeline-layer-empty = un layer ha bisogno di un nome
+pipeline-points-already = S{ $id } ha già punti da modificare: selezionala e trascinali, o usa il suo modulo
