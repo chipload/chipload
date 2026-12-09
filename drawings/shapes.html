@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Drawing shapes - Chipload 0.43.0 user guide</title>
+        <title>Drawing shapes - Chipload 0.44.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b3600ed6.js";
+            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.43.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -353,7 +353,8 @@ with true arcs. On the command line: <code>chipload shape offset P 1 2 --distanc
 cursor is near it; no need to select the shape first, and a selected shape’s corners
 come first) to round it with an arc of the
 <em>Radius</em> on the status bar, or cut it straight across, the <em>Distance</em> back along each
-side. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
+side. When the tool starts, its <em>Radius</em> (<em>Distance</em>) has the keyboard, the value
+selected: type a new one, then click the corner. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
 Chamfer only cuts corners between two straight sides. A radius too large for the sides
 is refused with the most that fits (two corners on one side share it); a <em>Radius</em> of 0
 makes a rounded corner sharp again. A polyline’s corner gets that <em>Radius</em> (above), so
@@ -504,6 +505,14 @@ that leaves no room for one is held back, and the form says why.</li>
 the shape. Or right-click a point of the selected polyline or spline: <em>Delete point</em>
 (<em>Delete 3 points</em> on one of three picked). A polyline keeps at least 2 points, 3 when
 it is closed; the points table in its form deletes one too.</li>
+<li><strong>Editable points on any shape:</strong> a rectangle, polygon, star, circle or ellipse keeps its
+kind, so its size, corners and radius stay easy to change, and it has no points to drag.
+Right-click it, <em>Make editable points</em>: it becomes a polyline (a rectangle’s or polygon’s
+corners with their radii, a circle’s four quarter points joined by arcs, an ellipse’s
+lines and arcs). It keeps its number, so its operations still cut it, and its outline is
+the same. On the command line: <code>chipload shape points P 1 2</code>.</li>
+<li><strong>Which point:</strong> the point you last clicked or dragged, and those picked, are marked in
+the points table of the form (their number highlighted), which scrolls to it.</li>
 <li><strong>Start the cut here:</strong> right-click a point of the selected polyline or spline, <em>Start
 the cut here</em>: every operation that cuts that contour starts there, as if you had
 dragged its <a href="../operations/profile.html#start-point">start marker</a> onto it.</li>
@@ -573,7 +582,8 @@ start without a name.</li>
 <li><strong>Copy and paste:</strong> Ctrl+C and Ctrl+V, and Ctrl+X to cut. <em>Draw &gt; Paste</em> puts the copy
 10 mm right and up; Ctrl+V over the canvas pastes at the cursor.</li>
 <li><strong>The right-click menu</strong> on selected shapes starts with <strong>Cut</strong>, <strong>Copy</strong>, <strong>Paste</strong>
-(centred where you right-clicked), <strong>Delete</strong>, <strong>Layer ▸</strong> and <strong>Properties</strong>. <em>Layer</em>
+(centred where you right-clicked), <strong>Delete</strong>, <strong>Layer ▸</strong>, <em>Make editable points</em> (on a
+rectangle, polygon, circle or ellipse) and <strong>Properties</strong>. <em>Layer</em>
 lists the drawing’s layers, the selection’s own ticked: pick one to move the selected
 drawn shapes there, or type a new name in its field and press Enter. On the command line:
 <code>chipload shape layer P 2 3 --to Engrave</code>. Right-click empty canvas to paste there.</li>

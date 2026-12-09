@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chipload 0.43.0 user guide</title>
+        <title>Chipload 0.44.0 user guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b3600ed6.js";
+            window.path_to_searchindex_js = "searchindex-29fa04d6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.43.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -976,14 +976,21 @@ the cursor in the thickness.</li>
 <tbody>
 <tr><td><strong>Thickness</strong></td><td>first, as every job needs it. Depths count down from the stock top, so set this to the real board.</td></tr>
 <tr><td><strong>Size: Outline + margin</strong></td><td>new projects: the stock is the drawing’s outline (its size in brackets) plus the <strong>margin</strong> on every side, centred on it, and follows the drawing as it changes. It grows round the parts’ <a href="#instances">instances</a> too.</td></tr>
-<tr><td><strong>Size: Fixed size, centred</strong></td><td>a size you type, for a board you want to use, centred on the drawing’s outline; it starts at the size the stock had. The drawing’s size is shown under it, to check the board against.</td></tr>
+<tr><td><strong>Size: Fixed size</strong></td><td>a size you type, for a board you want to use; it starts at the size the stock had. The drawing’s size is shown under it, to check the board against.</td></tr>
+<tr><td><strong>Position</strong> (fixed size)</td><td><em>centred on the drawing</em> (to start with), or <em>corner at the drawing origin</em>: the board’s lower-left corner at the drawing’s 0,0.</td></tr>
 </tbody>
 </table>
 </div>
-<p>A project from before 28 October 2026 may have its stock’s corner or centre at the drawing’s
-origin. It keeps that place, and a list under the size shows it, until you choose
-<em>centred on the drawing</em> there. On the command line, <code>stock.origin</code> still takes
-<code>bottom-left</code> and <code>center</code>.</p>
+<p><strong>Drawing on the board’s coordinates.</strong> Work zero decides the G-code’s numbers; the
+drawing’s own numbers are what you see and type while drawing. With <em>corner at the drawing
+origin</em> (and work zero at the stock’s bottom-left corner, as new projects have it) they are
+the same: a hole 30 mm in from the board’s corner is drawn at 30,30 and cut at X30 Y30. A
+drawing that was centred on the origin then lies partly off the board: move it onto it
+with <a href="#placing-the-drawing">Place</a>. On the command line:
+<code>chipload set part.chipload stock.fit=null stock.origin=bottom_left</code>.</p>
+<p>A project from before 28 October 2026 may have its stock centred on the drawing’s origin
+(<code>stock.origin = center</code>); it keeps that place, and <em>Position</em> lists it, until you choose
+another.</p>
 <p>The <strong>Material</strong> section chooses your own feeds per tool for what you cut
 (<a href="#materials">Materials</a>): every operation, and those added later, takes it and
 its values. It never changes the stock.</p>
@@ -1690,7 +1697,8 @@ with true arcs. On the command line: <code>chipload shape offset P 1 2 --distanc
 cursor is near it; no need to select the shape first, and a selected shape’s corners
 come first) to round it with an arc of the
 <em>Radius</em> on the status bar, or cut it straight across, the <em>Distance</em> back along each
-side. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
+side. When the tool starts, its <em>Radius</em> (<em>Distance</em>) has the keyboard, the value
+selected: type a new one, then click the corner. Shift+click does every corner. Fillet rounds any corner, beside an arc too;
 Chamfer only cuts corners between two straight sides. A radius too large for the sides
 is refused with the most that fits (two corners on one side share it); a <em>Radius</em> of 0
 makes a rounded corner sharp again. A polyline’s corner gets that <em>Radius</em> (above), so
@@ -1841,6 +1849,14 @@ that leaves no room for one is held back, and the form says why.</li>
 the shape. Or right-click a point of the selected polyline or spline: <em>Delete point</em>
 (<em>Delete 3 points</em> on one of three picked). A polyline keeps at least 2 points, 3 when
 it is closed; the points table in its form deletes one too.</li>
+<li><strong>Editable points on any shape:</strong> a rectangle, polygon, star, circle or ellipse keeps its
+kind, so its size, corners and radius stay easy to change, and it has no points to drag.
+Right-click it, <em>Make editable points</em>: it becomes a polyline (a rectangle’s or polygon’s
+corners with their radii, a circle’s four quarter points joined by arcs, an ellipse’s
+lines and arcs). It keeps its number, so its operations still cut it, and its outline is
+the same. On the command line: <code>chipload shape points P 1 2</code>.</li>
+<li><strong>Which point:</strong> the point you last clicked or dragged, and those picked, are marked in
+the points table of the form (their number highlighted), which scrolls to it.</li>
 <li><strong>Start the cut here:</strong> right-click a point of the selected polyline or spline, <em>Start
 the cut here</em>: every operation that cuts that contour starts there, as if you had
 dragged its <a href="#start-point">start marker</a> onto it.</li>
@@ -1910,7 +1926,8 @@ start without a name.</li>
 <li><strong>Copy and paste:</strong> Ctrl+C and Ctrl+V, and Ctrl+X to cut. <em>Draw &gt; Paste</em> puts the copy
 10 mm right and up; Ctrl+V over the canvas pastes at the cursor.</li>
 <li><strong>The right-click menu</strong> on selected shapes starts with <strong>Cut</strong>, <strong>Copy</strong>, <strong>Paste</strong>
-(centred where you right-clicked), <strong>Delete</strong>, <strong>Layer ▸</strong> and <strong>Properties</strong>. <em>Layer</em>
+(centred where you right-clicked), <strong>Delete</strong>, <strong>Layer ▸</strong>, <em>Make editable points</em> (on a
+rectangle, polygon, circle or ellipse) and <strong>Properties</strong>. <em>Layer</em>
 lists the drawing’s layers, the selection’s own ticked: pick one to move the selected
 drawn shapes there, or type a new name in its field and press Enter. On the command line:
 <code>chipload shape layer P 2 3 --to Engrave</code>. Right-click empty canvas to paste there.</li>
@@ -3533,6 +3550,9 @@ stock</em>, or with other shapes (Ctrl+click them).</li>
 <li><strong>Ungroup:</strong> right-click &gt; <strong>Ungroup</strong>, or <strong>Ctrl+Shift+G</strong>. <strong>Del</strong> deletes the group
 with its shapes and texts. Properties shows its name, which you can change, what it
 holds, and <em>Ungroup</em>.</li>
+<li><strong>Made for you:</strong> a text picked together with drawn shapes (Ctrl+click) becomes a group
+when you make an operation from them, so the operation follows the text; the status bar
+names the group.</li>
 <li><strong>Copy and paste:</strong> a whole group of drawn shapes pastes as a new group.</li>
 </ul>
 <h2 id="cutting-a-group"><a class="header" href="#cutting-a-group">Cutting a group</a></h2>
@@ -4452,7 +4472,12 @@ a V-bit without one is refused.</p>
 </table>
 </div>
 <p>Regions work as in pockets: an outline minus the selected contours inside it (the inside of
-an O stays standing). Open contours are skipped.</p>
+an O stays standing). Open contours are skipped. <strong>Raised letters:</strong> select a text together
+with an outline round it (an ellipse, a frame) and the region is the outline minus the
+letters: the letters stand, their edges carved at the bit’s angle, and with a floor pass the
+ground between them is cleared flat. A text picked together with drawn shapes becomes a
+<a href="#groups">group</a> when the operation is made, so the carving follows the text
+when you change it.</p>
 <h2 id="passes"><a class="header" href="#passes">Passes</a></h2>
 <p>A V groove gets wider as it gets deeper: twice as deep removes four times as much. Passes
 of the same depth get heavier and heavier, the last one the hardest on the bit and the
@@ -4525,14 +4550,24 @@ concerns. It isn’t a warning, since an outline carving can be just what you wa
 floor at the end depth, kept clear of the sloped walls. It belongs to the V-carve, as a rest
 pass belongs to its pocket: it takes the V-carve’s shapes and depths, has its own tool,
 feeds, step down and stepover, and is cut first, so the end mill takes the bulk and the
-V-bit only cuts the walls. Where the end mill can’t reach (corners of the floor, parts
-narrower than it), the V-bit cleans up along the centre line at the end depth.</p>
+V-bit only cuts the walls. V-carves next to each other in the cut order, in one part and
+with the same V-bit, have all their floor passes cut first, larger end mills first, so the
+tools change once, not once per V-carve. An operation with the same end mill just before
+them (a pocket, the cut-out) joins the floor passes without another tool change.</p>
+<p>Where the end mill can’t reach (corners of the floor, parts narrower than it), the V-bit
+clears the floor itself: in rings at the end depth, so close together that no more than
+0.05 mm stands between two (0.3 mm apart for a 90° bit with a 0.2 mm tip; a pointed bit
+needs closer rings), and along the centre line into the corners. The floor comes out flat
+except in corners sharper than the bit’s tip. The V-bit is slow at this, so the plan says
+how much it cuts:</p>
+<pre><code class="language-text">note: Operation 1 (Sign): contours #2, #4: the V-bit clears the floor the end mill leaves in rings 0.258 mm apart, 341 mm of cutting
+</code></pre>
 <p>In the window, right-click the V-carve in the Browser: <strong>Add floor pass ▸</strong> lists the
 project’s end mills, then your library’s. The floor pass is a leaf under the V-carve; click
 it for its settings.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/vcarve-floor.png" alt="A sign carved with walls and a floor pass, the floor pass open"><span class="img-wrapper"><img src="images/vcarve-floor.png" alt="A sign carved with walls and a floor pass, the floor pass open"></span></label></p>
-<p>If the end mill is too wide for part of the floor, the plan says how much it clears and the
-largest end mill that would clear it all, and names the end mills in your library that do
+<p>If the end mill is too wide for part of the floor, the plan also says how much it clears and
+the largest end mill that would clear it all, and names the end mills in your library that do
 (in the floor pass’s settings too, under its tool):</p>
 <pre><code class="language-text">note: Operation 1 (Logo): contours #2, #4: with the 6 mm end mill, 85 % of the floor is cleared; one of at most 0.9 mm would clear all of it
 Operation 1: end mills in your library that clear the floor: 0.8 mm flat (0.8 mm)
@@ -4603,10 +4638,9 @@ its end depth. Both select the same shapes, so editing the artwork changes both.
 <li>the glue gap is under 0.5 mm, or less than 2 mm of board is left under the channel;</li>
 <li>the pocket ignores kinks;</li>
 <li>there is no floor pass;</li>
-<li>a floor pass’s end mill doesn’t reach all of the floor, and what it leaves stands more
-than 0.2 mm above the plug’s face (in the pocket) or above the outline level (in the
-plug’s channel). A smaller end mill for the floor pass clears it. The pocket gets this
-warning too.</li>
+<li>something on the floor stands more than 0.2 mm above the plug’s face (in the pocket) or
+above the outline level (in the plug’s channel), in corners sharper than the V-bit’s tip.
+The pocket gets this warning too.</li>
 </ul>
 <p>A flat-tipped V-bit is fine. A note says how far from a sharp corner plug and pocket fall
 short of meeting: 0.14 mm for a 0.2 mm tip at a right angle, which the glue and the clamp
@@ -7681,6 +7715,22 @@ reaches the assistant only once you save.</li>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;IDS&gt;</code></td><td>The shape ids (as <code>inspect</code> lists them, without the S)</td></tr>
 <tr><td><code>--to &lt;TO&gt;</code></td><td>The layer they go to; a new name makes a new layer. Required.</td></tr>
+<tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="chipload-shape-points"><a class="header" href="#chipload-shape-points"><code>chipload shape points</code></a></h3>
+<p>Turn drawn rectangles, polygons, circles and ellipses into polylines whose points can be edited; each keeps its id and layer, so operations still cut it (docs/specs/points-and-board-corner.md §1)</p>
+<pre><code class="language-text">chipload shape points &lt;PROJECT&gt; &lt;IDS&gt;... [OPTIONS]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
+<tr><td><code>&lt;IDS&gt;</code></td><td>The shape ids (as <code>inspect</code> lists them, without the S)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>

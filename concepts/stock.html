@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Stock and work zero - Chipload 0.43.0 user guide</title>
+        <title>Stock and work zero - Chipload 0.44.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b3600ed6.js";
+            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.43.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -196,14 +196,21 @@ the cursor in the thickness.</li>
 <tbody>
 <tr><td><strong>Thickness</strong></td><td>first, as every job needs it. Depths count down from the stock top, so set this to the real board.</td></tr>
 <tr><td><strong>Size: Outline + margin</strong></td><td>new projects: the stock is the drawing’s outline (its size in brackets) plus the <strong>margin</strong> on every side, centred on it, and follows the drawing as it changes. It grows round the parts’ <a href="../drawings/instances.html">instances</a> too.</td></tr>
-<tr><td><strong>Size: Fixed size, centred</strong></td><td>a size you type, for a board you want to use, centred on the drawing’s outline; it starts at the size the stock had. The drawing’s size is shown under it, to check the board against.</td></tr>
+<tr><td><strong>Size: Fixed size</strong></td><td>a size you type, for a board you want to use; it starts at the size the stock had. The drawing’s size is shown under it, to check the board against.</td></tr>
+<tr><td><strong>Position</strong> (fixed size)</td><td><em>centred on the drawing</em> (to start with), or <em>corner at the drawing origin</em>: the board’s lower-left corner at the drawing’s 0,0.</td></tr>
 </tbody>
 </table>
 </div>
-<p>A project from before 28 October 2026 may have its stock’s corner or centre at the drawing’s
-origin. It keeps that place, and a list under the size shows it, until you choose
-<em>centred on the drawing</em> there. On the command line, <code>stock.origin</code> still takes
-<code>bottom-left</code> and <code>center</code>.</p>
+<p><strong>Drawing on the board’s coordinates.</strong> Work zero decides the G-code’s numbers; the
+drawing’s own numbers are what you see and type while drawing. With <em>corner at the drawing
+origin</em> (and work zero at the stock’s bottom-left corner, as new projects have it) they are
+the same: a hole 30 mm in from the board’s corner is drawn at 30,30 and cut at X30 Y30. A
+drawing that was centred on the origin then lies partly off the board: move it onto it
+with <a href="../drawings/placement.html">Place</a>. On the command line:
+<code>chipload set part.chipload stock.fit=null stock.origin=bottom_left</code>.</p>
+<p>A project from before 28 October 2026 may have its stock centred on the drawing’s origin
+(<code>stock.origin = center</code>); it keeps that place, and <em>Position</em> lists it, until you choose
+another.</p>
 <p>The <strong>Material</strong> section chooses your own feeds per tool for what you cut
 (<a href="../library/materials.html">Materials</a>): every operation, and those added later, takes it and
 its values. It never changes the stock.</p>

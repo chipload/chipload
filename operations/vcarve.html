@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>V-carve - Chipload 0.43.0 user guide</title>
+        <title>V-carve - Chipload 0.44.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b3600ed6.js";
+            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.43.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -209,7 +209,12 @@ a V-bit without one is refused.</p>
 </table>
 </div>
 <p>Regions work as in pockets: an outline minus the selected contours inside it (the inside of
-an O stays standing). Open contours are skipped.</p>
+an O stays standing). Open contours are skipped. <strong>Raised letters:</strong> select a text together
+with an outline round it (an ellipse, a frame) and the region is the outline minus the
+letters: the letters stand, their edges carved at the bit’s angle, and with a floor pass the
+ground between them is cleared flat. A text picked together with drawn shapes becomes a
+<a href="../drawings/groups.html">group</a> when the operation is made, so the carving follows the text
+when you change it.</p>
 <h2 id="passes"><a class="header" href="#passes">Passes</a></h2>
 <p>A V groove gets wider as it gets deeper: twice as deep removes four times as much. Passes
 of the same depth get heavier and heavier, the last one the hardest on the bit and the
@@ -282,14 +287,24 @@ concerns. It isn’t a warning, since an outline carving can be just what you wa
 floor at the end depth, kept clear of the sloped walls. It belongs to the V-carve, as a rest
 pass belongs to its pocket: it takes the V-carve’s shapes and depths, has its own tool,
 feeds, step down and stepover, and is cut first, so the end mill takes the bulk and the
-V-bit only cuts the walls. Where the end mill can’t reach (corners of the floor, parts
-narrower than it), the V-bit cleans up along the centre line at the end depth.</p>
+V-bit only cuts the walls. V-carves next to each other in the cut order, in one part and
+with the same V-bit, have all their floor passes cut first, larger end mills first, so the
+tools change once, not once per V-carve. An operation with the same end mill just before
+them (a pocket, the cut-out) joins the floor passes without another tool change.</p>
+<p>Where the end mill can’t reach (corners of the floor, parts narrower than it), the V-bit
+clears the floor itself: in rings at the end depth, so close together that no more than
+0.05 mm stands between two (0.3 mm apart for a 90° bit with a 0.2 mm tip; a pointed bit
+needs closer rings), and along the centre line into the corners. The floor comes out flat
+except in corners sharper than the bit’s tip. The V-bit is slow at this, so the plan says
+how much it cuts:</p>
+<pre><code class="language-text">note: Operation 1 (Sign): contours #2, #4: the V-bit clears the floor the end mill leaves in rings 0.258 mm apart, 341 mm of cutting
+</code></pre>
 <p>In the window, right-click the V-carve in the Browser: <strong>Add floor pass ▸</strong> lists the
 project’s end mills, then your library’s. The floor pass is a leaf under the V-carve; click
 it for its settings.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/vcarve-floor.png" alt="A sign carved with walls and a floor pass, the floor pass open"><span class="img-wrapper"><img src="../images/vcarve-floor.png" alt="A sign carved with walls and a floor pass, the floor pass open"></span></label></p>
-<p>If the end mill is too wide for part of the floor, the plan says how much it clears and the
-largest end mill that would clear it all, and names the end mills in your library that do
+<p>If the end mill is too wide for part of the floor, the plan also says how much it clears and
+the largest end mill that would clear it all, and names the end mills in your library that do
 (in the floor pass’s settings too, under its tool):</p>
 <pre><code class="language-text">note: Operation 1 (Logo): contours #2, #4: with the 6 mm end mill, 85 % of the floor is cleared; one of at most 0.9 mm would clear all of it
 Operation 1: end mills in your library that clear the floor: 0.8 mm flat (0.8 mm)
@@ -360,10 +375,9 @@ its end depth. Both select the same shapes, so editing the artwork changes both.
 <li>the glue gap is under 0.5 mm, or less than 2 mm of board is left under the channel;</li>
 <li>the pocket ignores kinks;</li>
 <li>there is no floor pass;</li>
-<li>a floor pass’s end mill doesn’t reach all of the floor, and what it leaves stands more
-than 0.2 mm above the plug’s face (in the pocket) or above the outline level (in the
-plug’s channel). A smaller end mill for the floor pass clears it. The pocket gets this
-warning too.</li>
+<li>something on the floor stands more than 0.2 mm above the plug’s face (in the pocket) or
+above the outline level (in the plug’s channel), in corners sharper than the V-bit’s tip.
+The pocket gets this warning too.</li>
 </ul>
 <p>A flat-tipped V-bit is fine. A note says how far from a sharp corner plug and pocket fall
 short of meeting: 0.14 mm for a 0.2 mm tip at a right angle, which the glue and the clamp
