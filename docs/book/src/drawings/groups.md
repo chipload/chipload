@@ -31,6 +31,9 @@ Inserting a library entry of more than one shape or text makes a group named aft
 - **Ungroup:** right-click > **Ungroup**, or **Ctrl+Shift+G**. **Del** deletes the group
   with its shapes and texts. Properties shows its name, which you can change, what it
   holds, and *Ungroup*.
+- **Made for you:** a text picked together with drawn shapes (Ctrl+click) becomes a group
+  when you make an operation from them, so the operation follows the text; the status bar
+  names the group.
 - **Copy and paste:** a whole group of drawn shapes pastes as a new group.
 
 ## Cutting a group

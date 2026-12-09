@@ -86,7 +86,7 @@ impl ChiploadApp {
             .iter()
             .find(|s| s.uid == uid)?
             .clone();
-        let selection = self.op_selection();
+        let selection = self.selection_for_op()?;
         let lang = self.prefs.language;
         let tools = self.user.library.tools.clone();
         let edit = self.edit.as_mut()?;

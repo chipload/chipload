@@ -82,7 +82,9 @@ impl ChiploadApp {
     pub(super) fn make_inlay(&mut self, settings: &InlaySettings) -> bool {
         self.commit();
         self.reload_library();
-        let selection = self.op_selection();
+        let Some(selection) = self.selection_for_op() else {
+            return false;
+        };
         let library = self.library().map(|l| l.tools.clone());
         let lang = self.prefs.language;
         let Some(edit) = self.edit.as_ref() else {

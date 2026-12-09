@@ -25,3 +25,7 @@ editor-summary-no-geometry = ingen geometri
 # selection" is the button that gives the operation the selected shapes.
 editor-choose-side = välj konturfräsningens sida (insida, utsida eller på linjen)
 editor-no-geometry = ingen geometri: markera konturer och välj sedan Använd markering
+editing-grouped-for-op = Texten och formerna som valdes tillsammans grupperas som { $name }, så att operationen följer texten när den ändras
+editing-traced-with-others = En bilds spårade former kan inte skäras tillsammans med andra former: markera bara bilden, eller bara de andra formerna
+editing-group-refused = Kan inte gruppera formerna för operationen
+editing-op-refused = Operationen lades inte till: projektet skulle inte kunna sparas med dess former

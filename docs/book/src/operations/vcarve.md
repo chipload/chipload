@@ -28,7 +28,12 @@ a V-bit without one is refused.
 | **Feed**, **Plunge feed** | moves steeper than 45° use the plunge feed |
 
 Regions work as in pockets: an outline minus the selected contours inside it (the inside of
-an O stays standing). Open contours are skipped.
+an O stays standing). Open contours are skipped. **Raised letters:** select a text together
+with an outline round it (an ellipse, a frame) and the region is the outline minus the
+letters: the letters stand, their edges carved at the bit's angle, and with a floor pass the
+ground between them is cleared flat. A text picked together with drawn shapes becomes a
+[group](../drawings/groups.md) when the operation is made, so the carving follows the text
+when you change it.
 
 ## Passes
 
@@ -114,7 +119,10 @@ To clear the floor flat, give the V-carve a **floor pass**: an end mill that cle
 floor at the end depth, kept clear of the sloped walls. It belongs to the V-carve, as a rest
 pass belongs to its pocket: it takes the V-carve's shapes and depths, has its own tool,
 feeds, step down and stepover, and is cut first, so the end mill takes the bulk and the
-V-bit only cuts the walls. Where the end mill can't reach (corners of the floor, parts
+V-bit only cuts the walls. V-carves next to each other in the cut order, in one part and
+with the same V-bit, have all their floor passes cut first, larger end mills first, so the
+tools change once, not once per V-carve. An operation with the same end mill just before
+them (a pocket, the cut-out) joins the floor passes without another tool change. Where the end mill can't reach (corners of the floor, parts
 narrower than it), the V-bit cleans up along the centre line at the end depth.
 
 In the window, right-click the V-carve in the Browser: **Add floor pass ▸** lists the

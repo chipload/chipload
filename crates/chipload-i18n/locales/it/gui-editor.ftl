@@ -25,3 +25,7 @@ editor-summary-no-geometry = nessuna geometria
 # selection" is the button that gives the operation the selected shapes.
 editor-choose-side = scegli il lato della contornatura (interno, esterno o sulla linea)
 editor-no-geometry = nessuna geometria: seleziona i contorni, poi Usa selezione
+editing-grouped-for-op = Il testo e le forme scelti insieme sono raggruppati come { $name }, così la lavorazione segue il testo quando cambia
+editing-traced-with-others = Le forme ricalcate di un'immagine non possono essere lavorate insieme ad altre forme: seleziona solo l'immagine, o solo le altre forme
+editing-group-refused = Impossibile raggruppare le forme per la lavorazione
+editing-op-refused = La lavorazione non è stata aggiunta: il progetto non potrebbe essere salvato con le sue forme

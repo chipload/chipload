@@ -25,3 +25,7 @@ editor-summary-no-geometry = sin geometría
 # selection" is the button that gives the operation the selected shapes.
 editor-choose-side = elige el lado del contorneado (interior, exterior o sobre la línea)
 editor-no-geometry = sin geometría: selecciona contornos y luego Usar selección
+editing-grouped-for-op = El texto y las formas elegidos juntos se agrupan como { $name }, para que la operación siga al texto cuando cambie
+editing-traced-with-others = Las formas trazadas de una imagen no se pueden cortar junto con otras formas: seleccione solo la imagen, o solo las otras formas
+editing-group-refused = No se pueden agrupar las formas para la operación
+editing-op-refused = La operación no se añadió: el proyecto no podría guardarse con sus formas

@@ -21,6 +21,78 @@ impl ChiploadApp {
             .unwrap_or_else(|| self.selection.clone())
     }
 
+    /// The canvas selection an operation is made from or given
+    /// (docs/specs/texts-with-shapes.md). A text's letters picked with other drawn shapes can't be named
+    /// by their ids, which change when the text is made again: they are grouped first, the
+    /// group then selected, the text's letters not picked left out. A picture's traced
+    /// shapes with others are refused, with the reason. None: refused (reported).
+    pub(super) fn selection_for_op(&mut self) -> Option<CanvasSelection> {
+        let selection = self.op_selection();
+        let CanvasSelection::Shapes(ids) = &selection else {
+            return Some(selection);
+        };
+        let edit = self.edit.as_ref()?;
+        let drawing = &edit.job.drawing;
+        let mut texts = BTreeSet::new();
+        let mut traced = false;
+        for id in ids {
+            let Some(shape) = drawing.shapes.iter().find(|s| s.id == *id) else {
+                continue;
+            };
+            match (shape.text(), shape.image()) {
+                (Some(text), _) => {
+                    texts.insert(text);
+                }
+                (None, Some(_)) => traced = true,
+                (None, None) => {}
+            }
+        }
+        if traced {
+            self.error(vec![t!(self, "editing-traced-with-others")]);
+            return None;
+        }
+        if texts.is_empty() {
+            return Some(selection);
+        }
+        let picked: Vec<u64> = ids.iter().copied().collect();
+        let made = chipload_pipeline::groups::Members::of(&edit.job, &picked, &[])
+            .and_then(|members| chipload_pipeline::groups::group(&edit.job, &members, None));
+        let (job, group) = match made {
+            Ok(made) => made,
+            Err(err) => {
+                let text = self.say(&err.message());
+                self.error(vec![t!(self, "editing-group-refused"), text]);
+                return None;
+            }
+        };
+        // The texts' letters that weren't picked stay out of the operation.
+        let left_out: BTreeSet<u64> = job
+            .drawing
+            .shapes
+            .iter()
+            .filter(|s| s.text().is_some_and(|t| texts.contains(&t)) && !ids.contains(&s.id))
+            .map(|s| s.id)
+            .collect();
+        let name = job
+            .drawing
+            .groups
+            .iter()
+            .find(|g| g.id == group)
+            .map(|g| g.name.clone())
+            .unwrap_or_default();
+        self.edit.as_mut()?.adopt(job);
+        self.drawing_changed(&picked);
+        self.selection = CanvasSelection::Whole {
+            of: chipload_job::Source::Group(group),
+            left_out,
+        };
+        self.set_status(
+            t!(self, "editing-grouped-for-op", name = name),
+            STATUS_SECONDS,
+        );
+        Some(self.selection.clone())
+    }
+
     /// The contour ids the canvas selection covers.
     pub fn selected_ids(&self) -> BTreeSet<usize> {
         self.selection
@@ -30,7 +102,7 @@ impl ChiploadApp {
     /// Add the operations of `kind` for the current canvas selection (one, or two for a
     /// profile of outlines with their holes; docs/specs/styles.md §2) and select the first.
     pub fn add_operation(&mut self, kind: OpKind) -> Option<usize> {
-        let selection = self.op_selection();
+        let selection = self.selection_for_op()?;
         // A surface without shapes is the whole board: the setup's
         // (docs/specs/surface-levels.md §5).
         if kind == OpKind::Surface && matches!(&selection, CanvasSelection::Nothing)
@@ -42,8 +114,31 @@ impl ChiploadApp {
         let library = self.library().map(|l| l.tools.clone());
         let lang = self.prefs.language;
         let edit = self.edit.as_mut()?;
+        let before = edit.clone();
         let (index, messages) =
             edit.add_with(kind, &selection, &self.contours, library.as_ref(), &lang);
+        // Never an operation naming shapes whose ids change (a text's letters, a picture's
+        // traced shapes): the project couldn't be saved with it, and no choice of the
+        // user's would fix it. (One still to be given its shapes is fine.)
+        let added = edit.job.operations.len() - before.job.operations.len();
+        let refused: Vec<String> = edit
+            .job
+            .validate()
+            .into_iter()
+            .filter(|p| matches!(p.text_message.id, "job-select-letter" | "job-select-traced"))
+            .filter(|p| {
+                (index..index + added)
+                    .any(|k| p.path.starts_with(&format!("operations.{k}.select")))
+            })
+            .map(|p| self.say(&p.text_message))
+            .collect();
+        if !refused.is_empty() {
+            *self.edit.as_mut()? = before;
+            let mut lines = vec![t!(self, "editing-op-refused")];
+            lines.extend(refused);
+            self.error(lines);
+            return None;
+        }
         self.focus = Focus::Op(index);
         self.commit();
         if !messages.is_empty() {
@@ -233,7 +328,9 @@ impl ChiploadApp {
 
     /// Give the selected operation the current canvas selection as its geometry.
     pub fn use_selection(&mut self) {
-        let selection = self.op_selection();
+        let Some(selection) = self.selection_for_op() else {
+            return;
+        };
         if let (Focus::Op(i), Some(edit)) = (self.focus, self.edit.as_mut()) {
             edit.set_geometry(i, &selection, &self.contours);
             self.error_ops.remove(&i);

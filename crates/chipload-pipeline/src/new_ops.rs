@@ -611,10 +611,15 @@ fn profile_sides(job: &Job, part: u64, select: &Selector, contours: &[Contour]) 
         (true, true) => Sides::Unknown,
         (true, false) => Sides::One(Side::Outside),
         (false, true) => Sides::One(Side::Inside),
-        (false, false) => match (shapes_selector(&holes), shapes_selector(&outlines)) {
-            (Some(holes), Some(outlines)) => Sides::Split { holes, outlines },
-            _ => Sides::Unknown,
-        },
+        (false, false) => {
+            // A text's letters or a picture's traced shapes can't be named: one profile,
+            // its side the user's (docs/specs/texts-with-shapes.md §2).
+            let named = |c: &[&Contour]| shapes_selector(&job.drawing, c);
+            match (named(&holes), named(&outlines)) {
+                (Some(holes), Some(outlines)) => Sides::Split { holes, outlines },
+                _ => Sides::Unknown,
+            }
+        }
     }
 }
 
@@ -669,14 +674,22 @@ fn depth_without(inner: &Contour, contours: &[Contour], passed: &BTreeSet<usize>
         .count()
 }
 
-/// A selector of these contours' shapes; None when one has a part without a shape id (a
-/// traced picture's or a text's), which can't be named.
-fn shapes_selector(contours: &[&Contour]) -> Option<Selector> {
+/// A selector of these contours' shapes; None when one has a part that can't be named by
+/// its id: without one, or a text's letter or a picture's traced shape, whose ids change
+/// when they are made again.
+fn shapes_selector(drawing: &chipload_job::Drawing, contours: &[&Contour]) -> Option<Selector> {
     let mut shapes: Vec<u64> = Vec::new();
     let mut seen = BTreeSet::new();
     for contour in contours {
         for part in &contour.parts {
             let id = part.segment.shape?;
+            let renewed = drawing
+                .shapes
+                .iter()
+                .any(|s| s.id == id && (s.text().is_some() || s.image().is_some()));
+            if renewed {
+                return None;
+            }
             if seen.insert(id) {
                 shapes.push(id);
             }

@@ -25,3 +25,7 @@ editor-summary-no-geometry = no geometry
 # selection" is the button that gives the operation the selected shapes.
 editor-choose-side = choose the profile side (inside, outside or on)
 editor-no-geometry = no geometry: select contours, then Use selection
+editing-grouped-for-op = The text and shapes picked together are grouped as { $name }, so the operation follows the text when it changes
+editing-traced-with-others = A picture's traced shapes can't be cut together with other shapes: select the picture alone, or only the other shapes
+editing-group-refused = Can't group the shapes for the operation
+editing-op-refused = The operation wasn't added: the project couldn't be saved with its shapes

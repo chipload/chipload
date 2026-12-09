@@ -2050,6 +2050,33 @@ fn shapes_become_polylines_with_editable_points() {
     assert!(text(&again.stderr).contains("already has points"));
 }
 
+/// A profile of a text with holes is one profile that follows the text, and a command
+/// never writes a project that wouldn't load (docs/specs/texts-with-shapes.md §2, §3).
+#[test]
+fn a_texts_profiles_follow_it_and_a_bad_project_is_never_written() {
+    let dir = temp_dir("text-profiles");
+    let project = dir.join("part.chipload");
+    let p = path(&project);
+    let ok = |args: &[&str]| {
+        let out = chipload(args);
+        assert!(out.status.success(), "{args:?}: {}", text(&out.stderr));
+        text(&out.stdout)
+    };
+    ok(&["new", "-o", p]);
+    ok(&["text", "add", p, "A", "--height", "20"]);
+    // An "A" has a hole: its letters can't be named, so one profile, its side to choose.
+    let added = ok(&["op", "add", p, "profile", "--text", "1"]);
+    assert!(added.contains("Added operation 1"), "{added}");
+    assert!(!added.contains("Added operation 2"), "{added}");
+    let ops = ok(&["get", p, "operations"]);
+    assert_eq!(ops.matches("\"text\": 1").count(), 1, "{ops}");
+    let before = std::fs::read(&project).unwrap();
+    // No group 7: refused, the file as it was.
+    let bad = chipload(&["op", "add", p, "profile", "--group", "7"]);
+    assert_eq!(bad.status.code(), Some(1));
+    assert_eq!(std::fs::read(&project).unwrap(), before);
+}
+
 /// `shape move`, `shape turn` and `shape scale` (docs/specs/drawn-shapes-box.md §2).
 #[test]
 fn move_turn_and_scale_drawn_shapes() {

@@ -25,3 +25,7 @@ editor-summary-no-geometry = aucune géométrie
 # selection" is the button that gives the operation the selected shapes.
 editor-choose-side = choisissez le côté du contour (intérieur, extérieur ou sur la ligne)
 editor-no-geometry = aucune géométrie : sélectionnez des contours, puis Prendre la sélection
+editing-grouped-for-op = Le texte et les formes choisis ensemble sont groupés sous { $name }, pour que l'opération suive le texte quand il change
+editing-traced-with-others = Les formes tracées d'une image ne peuvent pas être usinées avec d'autres formes : sélectionnez l'image seule, ou seulement les autres formes
+editing-group-refused = Impossible de grouper les formes pour l'opération
+editing-op-refused = L'opération n'a pas été ajoutée : le projet ne pourrait pas être enregistré avec ses formes

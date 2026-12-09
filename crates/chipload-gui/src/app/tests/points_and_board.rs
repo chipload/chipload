@@ -90,3 +90,45 @@ fn the_board_corner_at_the_origin_makes_drawing_coordinates_the_boards() {
     edit.adopt(job);
     app.commit();
 }
+
+/// Issue #24: a text's letters picked with a drawn shape (Ctrl+click on a selected text)
+/// become a group when an operation is made, so the project still saves.
+#[test]
+fn a_text_picked_with_a_shape_is_grouped_for_the_operation() {
+    let mut app = drawn_part();
+    let text = app.place_text_at((20.0, 30.0)).unwrap();
+    let letters: Vec<u64> = app
+        .edit
+        .as_ref()
+        .unwrap()
+        .job
+        .drawing
+        .shapes
+        .iter()
+        .filter(|s| s.text() == Some(text))
+        .map(|s| s.id)
+        .collect();
+    assert!(letters.len() > 1);
+    // All letters but the first, and the rectangle S1.
+    let mut picked: std::collections::BTreeSet<u64> = letters[1..].iter().copied().collect();
+    picked.insert(1);
+    app.selection = CanvasSelection::Shapes(picked);
+    let index = app.add_operation(OpKind::Vcarve).expect("added");
+    let job = &app.edit.as_ref().unwrap().job;
+    assert!(job.validate().is_empty(), "{:?}", job.validate());
+    let group = job.drawing.groups.last().expect("a group");
+    assert_eq!(group.shapes, [1]);
+    assert_eq!(group.texts, [text]);
+    let select = job.operations[index].select();
+    assert_eq!(select.group(), Some(group.id));
+    assert_eq!(
+        select.exclude,
+        [letters[0]],
+        "the letter not picked left out"
+    );
+    // One undo step takes the operation and the group away.
+    app.undo();
+    let job = &app.edit.as_ref().unwrap().job;
+    assert!(job.drawing.groups.is_empty());
+    assert_eq!(job.operations.len(), 2);
+}

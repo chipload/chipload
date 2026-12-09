@@ -152,6 +152,16 @@ pub(crate) fn save_project(
     for note in notes {
         out.line(note.english());
     }
+    // Never a file that wouldn't load again: the command is refused instead.
+    let mut loaded = job.clone();
+    loaded.follow_thickness();
+    let problems = loaded.validate().into_iter().map(|p| p.text_message);
+    if let Some(problems) = chipload_job::problem::semicolons(problems) {
+        return Err(chipload_job::JobError::Invalid {
+            path: target.display().to_string(),
+            reason: problems.into(),
+        });
+    }
     save_job(&job, target)
 }
 
