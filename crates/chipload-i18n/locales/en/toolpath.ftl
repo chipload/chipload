@@ -182,6 +182,7 @@ toolpath-vcarve-floor-left-bit = contours { $contours }: wider than the V-bit ({
 toolpath-vcarve-floor-left = contours { $contours }: wider than a carve at most { $cap } deep reaches ({ $wide } at the surface): the V-bit cuts the walls, and the floor between them is left at the surface. Add a floor pass with an end mill to clear it
 toolpath-vcarve-floor-cleared = contours { $contours }: with the { $diameter } end mill, { $cleared } % of the floor is cleared; one of at most { $largest } would clear all of it
 toolpath-vcarve-floor-cleared-none = contours { $contours }: with the { $diameter } end mill, { $cleared } % of the floor is cleared; parts of it are too narrow for any end mill
+toolpath-vcarve-floor-rings = contours { $contours }: the V-bit clears the floor the end mill leaves in rings { $step } apart, { $length } of cutting
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = contours { $contours }: { $narrow } of centre line is narrower than the tip ({ $tip }) and isn't carved
 toolpath-plug-too-deep = an inlay plug at most { $deepest } deep fits V-bit { $tool }, got { $got }

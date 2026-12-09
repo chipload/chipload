@@ -122,8 +122,18 @@ feeds, step down and stepover, and is cut first, so the end mill takes the bulk 
 V-bit only cuts the walls. V-carves next to each other in the cut order, in one part and
 with the same V-bit, have all their floor passes cut first, larger end mills first, so the
 tools change once, not once per V-carve. An operation with the same end mill just before
-them (a pocket, the cut-out) joins the floor passes without another tool change. Where the end mill can't reach (corners of the floor, parts
-narrower than it), the V-bit cleans up along the centre line at the end depth.
+them (a pocket, the cut-out) joins the floor passes without another tool change.
+
+Where the end mill can't reach (corners of the floor, parts narrower than it), the V-bit
+clears the floor itself: in rings at the end depth, so close together that no more than
+0.05 mm stands between two (0.3 mm apart for a 90° bit with a 0.2 mm tip; a pointed bit
+needs closer rings), and along the centre line into the corners. The floor comes out flat
+except in corners sharper than the bit's tip. The V-bit is slow at this, so the plan says
+how much it cuts:
+
+```text
+note: Operation 1 (Sign): contours #2, #4: the V-bit clears the floor the end mill leaves in rings 0.258 mm apart, 341 mm of cutting
+```
 
 In the window, right-click the V-carve in the Browser: **Add floor pass ▸** lists the
 project's end mills, then your library's. The floor pass is a leaf under the V-carve; click
@@ -131,8 +141,8 @@ it for its settings.
 
 ![A sign carved with walls and a floor pass, the floor pass open](../images/vcarve-floor.png)
 
-If the end mill is too wide for part of the floor, the plan says how much it clears and the
-largest end mill that would clear it all, and names the end mills in your library that do
+If the end mill is too wide for part of the floor, the plan also says how much it clears and
+the largest end mill that would clear it all, and names the end mills in your library that do
 (in the floor pass's settings too, under its tool):
 
 ```text
@@ -212,10 +222,9 @@ The plug's checks warn when:
 - the glue gap is under 0.5 mm, or less than 2 mm of board is left under the channel;
 - the pocket ignores kinks;
 - there is no floor pass;
-- a floor pass's end mill doesn't reach all of the floor, and what it leaves stands more
-  than 0.2 mm above the plug's face (in the pocket) or above the outline level (in the
-  plug's channel). A smaller end mill for the floor pass clears it. The pocket gets this
-  warning too.
+- something on the floor stands more than 0.2 mm above the plug's face (in the pocket) or
+  above the outline level (in the plug's channel), in corners sharper than the V-bit's tip.
+  The pocket gets this warning too.
 
 A flat-tipped V-bit is fine. A note says how far from a sharp corner plug and pocket fall
 short of meeting: 0.14 mm for a 0.2 mm tip at a right angle, which the glue and the clamp

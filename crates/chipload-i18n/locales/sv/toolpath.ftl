@@ -181,6 +181,7 @@ toolpath-vcarve-floor-left-bit = konturer { $contours }: bredare än V-fräsen (
 toolpath-vcarve-floor-left = konturer { $contours }: bredare än ett snitt som är högst { $cap } djupt når ({ $wide } i ytan): V-fräsen skär väggarna, och botten mellan dem står kvar i ytan. Lägg till ett bottenpass med en pinnfräs för att rensa den
 toolpath-vcarve-floor-cleared = konturer { $contours }: med pinnfräsen på { $diameter } rensas { $cleared } % av botten; en på högst { $largest } skulle rensa hela
 toolpath-vcarve-floor-cleared-none = konturer { $contours }: med pinnfräsen på { $diameter } rensas { $cleared } % av botten; delar av den är för smala för alla pinnfräsar
+toolpath-vcarve-floor-rings = konturer { $contours }: V-fräsen rensar botten som pinnfräsen lämnar i ringar { $step } isär, { $length } fräsning
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = konturerna { $contours }: { $narrow } av mittlinjen är smalare än spetsen ({ $tip }) och graveras inte
 toolpath-plug-too-deep = en inläggningsplugg passar V-fräs { $tool } högst { $deepest } djupt, fick { $got }

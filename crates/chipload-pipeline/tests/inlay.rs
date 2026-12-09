@@ -470,15 +470,14 @@ fn the_plug_warns_about_what_would_spoil_the_fit() {
         warnings.iter().any(|w| w.contains("without a floor pass")),
         "{warnings:#?}"
     );
-    // A floor pass that leaves part of a narrow floor standing above the plug's face: the
+    // A floor pass that left part of a narrow floor standing above the plug's face until
+    // the V-bit cleared what it leaves in rings (docs/specs/vcarve-floor-cleanup.md): the
     // case the property test below found, a 45° bit and a face 1 mm down in a pocket 1.5 mm
-    // deep.
+    // deep. Now nothing stands there.
     let (star, _) = polygon_inlay(&[6.0, 6.0, 6.0, 20.07, 6.0], 0.0, true, 45.0, 1.0, 0.5, 1.5);
     let warnings = pocket_warnings(&star);
     assert!(
-        warnings
-            .iter()
-            .any(|w| w.contains("above the plug's face (1 mm)")),
+        !warnings.iter().any(|w| w.contains("above the plug's face")),
         "{warnings:#?}"
     );
     // A flat tip: how far from a right-angled corner the fit falls short.

@@ -53,6 +53,10 @@ pub const Z_NOISE_MM: f64 = 1e-9;
 /// it (docs/specs/vcarve-wide-strokes.md §4.1, decision 6): without a height, no round end
 /// mill ever clears a sharp corner, so the largest that clears it all would be 0.
 pub const FLOOR_LEFT_MM: f64 = 0.2;
+/// With a floor pass, the V-bit clears what the end mill leaves of the floor in rings so
+/// close that the ridge between two stands no more than this (docs/specs/vcarve-floor-cleanup.md
+/// §2, decision 1): less than a light sanding takes.
+pub const FLOOR_RIDGE_MM: f64 = 0.05;
 /// And what stands there counts only when it is at least this share of the region's floor:
 /// the specks a round end mill leaves in sharp corners of the floor are less, and a note for
 /// them would come with nearly every carving (2026-10-30, "not obtrusive").

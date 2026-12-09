@@ -113,6 +113,7 @@ toolpath-vcarve-floor-left-bit = контуры { $contours }: шире, чем 
 toolpath-vcarve-floor-left = контуры { $contours }: шире, чем позволяет гравировка глубиной не более { $cap } ({ $wide } на поверхности): V-образная фреза обрабатывает стенки, а дно между ними остаётся на исходной поверхности. Добавьте обработку дна концевой фрезой
 toolpath-vcarve-floor-cleared = контуры { $contours }: концевая фреза { $diameter } выбирает { $cleared } % дна; фреза не больше { $largest } выбрала бы всё
 toolpath-vcarve-floor-cleared-none = контуры { $contours }: концевая фреза { $diameter } выбирает { $cleared } % дна; часть участков слишком узка для любой концевой фрезы
+toolpath-vcarve-floor-rings = контуры { $contours }: V-фреза выбирает дно, оставленное концевой фрезой, кольцами через { $step }, { $length } резания
 toolpath-vcarve-narrow = контуры { $contours }: участок средней линии длиной { $narrow } уже вершины ({ $tip }) и не гравируется
 toolpath-plug-too-deep = вставка инкрустации с V-фрезой { $tool } может быть не глубже { $deepest }, получено { $got }
 toolpath-plug-copies = вставка инкрустации фрезерует всю заготовку, поэтому у её детали не может быть экземпляров

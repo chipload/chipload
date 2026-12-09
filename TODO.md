@@ -68,11 +68,12 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    (a line-ending setting in post configs if CRLF matters).
 0. **Issue #24 (Tom, 2026-12-08):** V-carve between letters and an outline (raised letters):
    it works with a group. ~~The text Ctrl+clicked with an ellipse named letters by id~~ fixed
-   2026-12-09 (docs/specs/texts-with-shapes.md: grouped for the operation, profiles of a
-   whole source split by leaving out, CLI never writes a project that won't load, the window
-   never adds an unsaveable operation). Floor passes of a V-carve run already go together
-   (guide says so now). **Next:** the V-bit clearing what the floor pass leaves without
-   ridges, spec docs/specs/vcarve-floor-cleanup.md, **draft for the user's review**.
+   2026-12-09 (docs/specs/texts-with-shapes.md: grouped for the operation, a profile of
+   letters or traced shapes one profile with its side to choose, CLI never writes a project
+   that won't load, the window never adds an unsaveable operation). Floor passes of a
+   V-carve run already go together (guide says so now). The V-bit clears what the floor
+   pass leaves in rings 0.05 mm ridge apart (docs/specs/vcarve-floor-cleanup.md, built
+   2026-12-09, not pushed); Tom to try.
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.

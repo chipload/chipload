@@ -183,6 +183,19 @@ pub(super) fn plan_vcarve_op(
                 .arg("depth", Value::mm(op.start_depth + carved)),
         );
     }
+    // What the V-bit's rings over the floor cost (docs/specs/vcarve-floor-cleanup.md
+    // decision 4): every pass cuts them.
+    for cleanup in &plan.cleanups {
+        facts.push(
+            Message::new("toolpath-vcarve-floor-rings")
+                .arg("contours", cleanup.contours.as_str())
+                .arg("step", Value::mm(cleanup.step))
+                .arg(
+                    "length",
+                    Value::Distance(cleanup.length * levels.len() as f64),
+                ),
+        );
+    }
     let moves = vcarve_moves(
         &plan.area_walks(),
         &levels,

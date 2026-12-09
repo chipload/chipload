@@ -181,6 +181,7 @@ toolpath-vcarve-floor-left-bit = contornos { $contours }: más anchos de lo que 
 toolpath-vcarve-floor-left = contornos { $contours }: más anchos de lo que alcanza un tallado de { $cap } de profundidad como máximo ({ $wide } en la superficie): la fresa en V corta las paredes y el fondo entre ellas queda en la superficie. Añade una pasada de fondo con una fresa plana para vaciarlo
 toolpath-vcarve-floor-cleared = contornos { $contours }: con la fresa plana de { $diameter } se vacía el { $cleared } % del fondo; una de { $largest } como máximo lo vaciaría entero
 toolpath-vcarve-floor-cleared-none = contornos { $contours }: con la fresa plana de { $diameter } se vacía el { $cleared } % del fondo; algunas partes son demasiado estrechas para cualquier fresa plana
+toolpath-vcarve-floor-rings = contornos { $contours }: la fresa en V vacía el fondo que deja la fresa plana en anillos separados { $step }, { $length } de corte
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = contornos { $contours }: { $narrow } de línea central son más estrechos que la punta ({ $tip }) y no se tallan
 toolpath-plug-too-deep = un tapón de incrustación cabe como mucho { $deepest } de profundidad con la fresa en V { $tool }, es { $got }

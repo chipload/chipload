@@ -12,7 +12,9 @@ use chipload_core::chain::Contour;
 use chipload_core::math;
 use chipload_core::order::Ordered;
 use chipload_core::primitives::distance;
-use chipload_core::tolerances::{CHAIN_TOL_MM, DEPTH_TOL_MM, FLOOR_LEFT_SHARE, VCARVE_TOL_MM};
+use chipload_core::tolerances::{
+    CHAIN_TOL_MM, DEPTH_TOL_MM, FLOOR_LEFT_SHARE, FLOOR_RIDGE_MM, VCARVE_TOL_MM,
+};
 use chipload_i18n::{Digits, Message, Value};
 
 use crate::ToolpathError;
@@ -114,6 +116,30 @@ pub struct VcarvePlan {
     /// for a wide stroke without a floor pass, the floor's depth less the highest leftover
     /// with one. None when every floor is cleared (docs/specs/vcarve-inlay.md §12).
     pub floor_top: Option<f64>,
+    /// With a floor pass: each wide region's floor the V-bit clears in rings where the end
+    /// mill doesn't reach (docs/specs/vcarve-floor-cleanup.md).
+    pub cleanups: Vec<FloorCleanup>,
+}
+
+/// The V-bit's rings over a region's floor where its end mill doesn't reach.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FloorCleanup {
+    /// The region's contours, as "#3, #4".
+    pub contours: String,
+    /// How long the rings are together, mm, in one pass.
+    pub length: f64,
+    /// How far apart they are, mm.
+    pub step: f64,
+}
+
+/// One region's cuts, before they are put in order.
+struct Carved {
+    axis: Graph,
+    /// The walls of a wide stroke at the cap.
+    walls: Vec<CarvePath>,
+    /// The rings over the floor its floor pass leaves, at the cap.
+    rings: Vec<CarvePath>,
+    outline: Outline,
 }
 
 /// A region's floor that its floor pass leaves partly standing.
@@ -166,7 +192,11 @@ pub fn plan_vcarve_at(
     let cap = max_depth.min(bit.deepest());
     let cap_radius = bit.radius_at(cap);
     // Each area's centre line and walls, cut nearest first after the loop.
-    let mut regions: Vec<(Graph, Vec<CarvePath>)> = Vec::new();
+    let mut regions: Vec<Carved> = Vec::new();
+    let mut cleanups = Vec::new();
+    // The rings over a floor: so close that the ridge between two stands no higher than
+    // FLOOR_RIDGE_MM (docs/specs/vcarve-floor-cleanup.md §3).
+    let step = bit.tip_diameter + 2.0 * FLOOR_RIDGE_MM * bit.slope();
     let mut notes = Vec::new();
     let mut floors = Vec::new();
     let mut floor_left_ids: Vec<usize> = Vec::new();
@@ -175,6 +205,7 @@ pub fn plan_vcarve_at(
     let mut standing = |top: f64| floor_top = Some(floor_top.map_or(top, |t: f64| t.min(top)));
     for region in build_region(contours)? {
         let mut walls = Vec::new();
+        let mut rings = Vec::new();
         let ids = ids_text(&region.contour_ids);
         let outline = Outline::new(&region.area);
         let mut axis = medial_axis(&region.area, &outline, &ids, "V-carve", VCARVE_TOL_MM)?;
@@ -208,8 +239,27 @@ pub fn plan_vcarve_at(
                     let cleanup =
                         |at: &crate::floor::Reach| full.chords_where(reach, |p| !at.reaches(p));
                     let cleaned = cleanup(&reached);
-                    let high =
-                        floor.highest_left(&reached, &axis.radius_chords(), cap, cap + below);
+                    // And in rings over the floor the end mill leaves, overlapping what it
+                    // cuts by the tip's radius (docs/specs/vcarve-floor-cleanup.md §3).
+                    let tip_radius = bit.tip_diameter / 2.0;
+                    let clear = floor.left_areas(radius, tip_radius)?;
+                    let most = radius + tip_radius;
+                    rings = cleanup_rings(
+                        &clear, &outline, cap_radius, cap, tip_radius, step, most, &ids,
+                    )?;
+                    let length: f64 = rings.iter().map(|r| path_length(&r.points)).sum();
+                    if length > 0.0 {
+                        cleanups.push(FloorCleanup {
+                            contours: ids.clone(),
+                            length,
+                            step,
+                        });
+                    }
+                    let mut carved = axis.radius_chords();
+                    for ring in &rings {
+                        carved.extend(ring.points.windows(2).map(|w| (w[0], w[1], cap_radius)));
+                    }
+                    let high = floor.highest_left(&reached, &carved, cap, cap + below);
                     if high > DEPTH_TOL_MM {
                         standing(cap - high);
                     }
@@ -243,7 +293,12 @@ pub fn plan_vcarve_at(
                     .arg("tip", fixed3(bit.tip_diameter)),
             );
         }
-        regions.push((axis, walls));
+        regions.push(Carved {
+            axis,
+            walls,
+            rings,
+            outline,
+        });
     }
     // One note for every wide region: the cap and the width are the operation's.
     floor_left_ids.sort_unstable();
@@ -258,7 +313,7 @@ pub fn plan_vcarve_at(
             .arg("cap", fixed3(cap))
             .arg("wide", fixed3(2.0 * cap_radius))
     });
-    let (paths, walks, areas) = areas_in_order(regions, bit, cap, start);
+    let (paths, walks, areas) = areas_in_order(regions, bit, cap, start, cap_radius);
     let deepest = paths
         .iter()
         .flat_map(|p| p.depths.iter().copied())
@@ -273,6 +328,7 @@ pub fn plan_vcarve_at(
         wide,
         floors,
         floor_top,
+        cleanups,
     };
     if below > 0.0 {
         plan.lower(below);
@@ -282,13 +338,17 @@ pub fn plan_vcarve_at(
 
 /// The areas' cuts and walks in cut order, and how many walks each area has: the area
 /// nearest the tool first (`area_gap`; equally near, the first), its centre line walked
-/// from where the tool is, then its walls nearest first; the next area from where that one
-/// ends.
+/// from where the tool is, then its walls nearest first, then the rings over its floor,
+/// nearest first, each joined to the one before at the cap where they are no farther than
+/// `LINK_ALONG_MM` apart and the cone stays within the outline (`radius` from it) between
+/// them: the floor there is cut to the cap anyway, so the link cuts nothing it shouldn't;
+/// the next area from where that one ends.
 fn areas_in_order(
-    mut regions: Vec<(Graph, Vec<CarvePath>)>,
+    mut regions: Vec<Carved>,
     bit: &VBit,
     cap: f64,
     start: Point,
+    radius: f64,
 ) -> (Vec<CarvePath>, Vec<CarvePath>, Vec<usize>) {
     let mut paths = Vec::new();
     let mut walks = Vec::new();
@@ -300,12 +360,17 @@ fn areas_in_order(
             regions
                 .iter()
                 .enumerate()
-                .map(|(i, (graph, walls))| (i, area_gap(graph, walls, here))),
+                .map(|(i, c)| (i, area_gap(&c.axis, &c.walls, &c.rings, here))),
         )
         .into_iter()
         .next()
         .unwrap_or(0);
-        let (graph, walls) = regions.remove(pick);
+        let Carved {
+            axis: graph,
+            walls,
+            rings,
+            outline,
+        } = regions.remove(pick);
         let before = walks.len();
         for mut walked in graph.walk(at) {
             start_loop_shallowest(&mut walked);
@@ -328,6 +393,14 @@ fn areas_in_order(
         let walls = nearest_first(walls, &mut at);
         paths.extend(walls.iter().cloned());
         walks.extend(walls);
+        let rings = linked(
+            nearest_first(rings, &mut at),
+            &outline,
+            radius,
+            LINK_ALONG_MM,
+        );
+        paths.extend(rings.iter().cloned());
+        walks.extend(rings);
         if walks.len() > before {
             areas.push(walks.len() - before);
         }
@@ -360,8 +433,8 @@ fn start_loop_shallowest(walk: &mut Vec<(Point, f64)>) {
 }
 
 /// How far an area is from `at`: to its centre line's nearest node with an edge, or its
-/// walls' nearest point.
-fn area_gap(graph: &Graph, walls: &[CarvePath], at: Point) -> f64 {
+/// walls' or rings' nearest point.
+fn area_gap(graph: &Graph, walls: &[CarvePath], rings: &[CarvePath], at: Point) -> f64 {
     let degrees = graph.degrees();
     let nodes = graph
         .nodes
@@ -369,7 +442,10 @@ fn area_gap(graph: &Graph, walls: &[CarvePath], at: Point) -> f64 {
         .zip(&degrees)
         .filter(|&(_, &d)| d > 0)
         .map(|(&p, _)| p);
-    let wall_points = walls.iter().flat_map(|w| w.points.iter().copied());
+    let wall_points = walls
+        .iter()
+        .chain(rings)
+        .flat_map(|w| w.points.iter().copied());
     nodes
         .chain(wall_points)
         .map(|p| distance(at, p))
@@ -746,8 +822,61 @@ fn wall_rings(
     depth: f64,
     ids: &str,
 ) -> Result<Vec<CarvePath>, ToolpathError> {
+    closed_rings(&area.shrunk(radius)?, outline, radius, depth, ids)
+}
+
+/// The rings over the floor a floor pass leaves (docs/specs/vcarve-floor-cleanup.md §3):
+/// each of the `clear` areas shrunk by the tip's radius, then by a `step` more and more
+/// until nothing is left, at `depth`, checked as the walls are (`radius`: the cut's radius
+/// at the surface). No area is wider than `most` from its edge, so the steps end there.
+#[allow(clippy::too_many_arguments)]
+fn cleanup_rings(
+    clear: &[Area],
+    outline: &Outline,
+    radius: f64,
+    depth: f64,
+    tip_radius: f64,
+    step: f64,
+    most: f64,
+    ids: &str,
+) -> Result<Vec<CarvePath>, ToolpathError> {
     let mut rings = Vec::new();
-    for inner in area.shrunk(radius)? {
+    if step <= 0.0 {
+        return Ok(rings);
+    }
+    for area in clear {
+        let mut k = 0.0;
+        loop {
+            let inset = tip_radius + k * step;
+            if inset > most + step {
+                break;
+            }
+            let inner = if inset > 0.0 {
+                area.shrunk(inset)?
+            } else {
+                vec![area.clone()]
+            };
+            if inner.is_empty() {
+                break;
+            }
+            rings.extend(closed_rings(&inner, outline, radius, depth, ids)?);
+            k += 1.0;
+        }
+    }
+    Ok(rings)
+}
+
+/// Each loop of `areas` a closed path at `depth`, every point and the middle of every chord
+/// checked to keep the cone (`radius` wide at the surface) inside the outline.
+fn closed_rings(
+    areas: &[Area],
+    outline: &Outline,
+    radius: f64,
+    depth: f64,
+    ids: &str,
+) -> Result<Vec<CarvePath>, ToolpathError> {
+    let mut rings = Vec::new();
+    for inner in areas {
         for pline in std::iter::once(&inner.outer).chain(&inner.holes) {
             let mut points = fine_ring(pline, VCARVE_TOL_MM);
             let Some(&first) = points.first() else {
@@ -771,6 +900,47 @@ fn wall_rings(
         }
     }
     Ok(rings)
+}
+
+/// `rings` (closed, in cut order) each joined to the one before where it starts at most
+/// `gap` from where that ends and the cone stays within the outline between them: at
+/// least `radius` from it, everywhere along the straight link.
+fn linked(rings: Vec<CarvePath>, outline: &Outline, radius: f64, gap: f64) -> Vec<CarvePath> {
+    let mut joined: Vec<CarvePath> = Vec::new();
+    for ring in rings {
+        if let Some(last) = joined.last_mut()
+            && let (Some(&a), Some(&b)) = (last.points.last(), ring.points.first())
+            && distance(a, b) <= gap
+            && clear_between(a, b, outline, radius)
+        {
+            last.points.extend(ring.points);
+            last.depths.extend(ring.depths);
+            continue;
+        }
+        joined.push(ring);
+    }
+    joined
+}
+
+/// Whether the straight line from `a` to `b` stays at least `radius` from the outline, to
+/// the tolerance, checked at every tolerance's length along it.
+fn clear_between(a: Point, b: Point, outline: &Outline, radius: f64) -> bool {
+    let n = (distance(a, b) / VCARVE_TOL_MM).ceil().max(1.0);
+    let mut i = 0.0;
+    while i <= n {
+        let t = i / n;
+        let p = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+        if outline.distance(p) + VCARVE_TOL_MM < radius {
+            return false;
+        }
+        i += 1.0;
+    }
+    true
+}
+
+/// How long a path is along its points, mm.
+fn path_length(points: &[Point]) -> f64 {
+    points.windows(2).map(|w| distance(w[0], w[1])).sum()
 }
 
 /// The closed `rings` in cut order: each the nearest to where the tool is (`at`), started at

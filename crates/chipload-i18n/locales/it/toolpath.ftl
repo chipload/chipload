@@ -181,6 +181,7 @@ toolpath-vcarve-floor-left-bit = contorni { $contours }: più larghi di quanto r
 toolpath-vcarve-floor-left = contorni { $contours }: più larghi di quanto raggiunga un'incisione profonda al massimo { $cap } ({ $wide } in superficie): la fresa a V taglia le pareti e il fondo tra di esse resta in superficie. Aggiungi una passata di fondo con una fresa piatta per svuotarlo
 toolpath-vcarve-floor-cleared = contorni { $contours }: con la fresa piatta da { $diameter } si svuota il { $cleared } % del fondo; una da al massimo { $largest } lo svuoterebbe tutto
 toolpath-vcarve-floor-cleared-none = contorni { $contours }: con la fresa piatta da { $diameter } si svuota il { $cleared } % del fondo; alcune parti sono troppo strette per qualsiasi fresa piatta
+toolpath-vcarve-floor-rings = contorni { $contours }: la fresa a V svuota il fondo lasciato dalla fresa piatta in anelli distanti { $step }, { $length } di taglio
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = contorni { $contours }: { $narrow } di linea mediana sono più stretti della punta ({ $tip }) e non vengono incisi
 toolpath-plug-too-deep = un tassello d’intarsio è al massimo profondo { $deepest } con la fresa a V { $tool }, trovato { $got }

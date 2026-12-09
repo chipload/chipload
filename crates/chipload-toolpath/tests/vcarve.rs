@@ -438,6 +438,79 @@ fn a_floor_pass_that_fits_leaves_nothing_and_one_too_wide_gets_a_hint() {
     );
 }
 
+/// How high the floor stands at `p` above the cap, mm: the V-bit's cuts alone (the end mill
+/// reaches nothing in these tests), each leaving the cone's flank beyond its tip, sampled
+/// every 0.02 mm along the paths. Written separately from the planner.
+fn standing_at(plan: &VcarvePlan, bit: &VBit, cap: f64, p: Point) -> f64 {
+    let tip = bit.tip_diameter / 2.0;
+    let slope = math::tan(bit.angle / 2.0);
+    let mut deepest = 0.0f64;
+    for path in &plan.paths {
+        for (w, d) in path.points.windows(2).zip(&path.depths) {
+            let len = ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt();
+            let n = (len / 0.02).ceil().max(1.0) as usize;
+            for i in 0..=n {
+                let t = i as f64 / n as f64;
+                let q = (
+                    w[0].0 + (w[1].0 - w[0].0) * t,
+                    w[0].1 + (w[1].1 - w[0].1) * t,
+                );
+                let off = ((p.0 - q.0).powi(2) + (p.1 - q.1).powi(2)).sqrt();
+                deepest = deepest.max(d - (off - tip).max(0.0) / slope);
+            }
+        }
+    }
+    (cap - deepest).max(0.0)
+}
+
+#[test]
+fn a_floor_too_narrow_for_the_end_mill_is_cleared_flat_by_rings() {
+    // 40 x 10, a 90° bit with a 0.2 mm tip at most 2 deep: the floor is 36.2 x 6.2, too
+    // narrow for a 12 mm end mill. The V-bit clears it in rings 0.3 mm apart
+    // (vcarve-floor-cleanup.md §3), so nothing stands more than 0.05 mm
+    // (FLOOR_RIDGE_MM) on it.
+    let shape = [common::rect(7, 0.0, 0.0, 40.0, 10.0)];
+    let bit = bit(90.0, 0.2);
+    let refs: Vec<&Contour> = shape.iter().collect();
+    let plan = plan_vcarve(&refs, &bit, 2.0, (0.0, 0.0), Some(6.0), 0.0).unwrap();
+    assert_eq!(plan.cleanups.len(), 1, "{:?}", plan.cleanups);
+    assert_eq!(plan.cleanups[0].contours, "#7");
+    assert!((plan.cleanups[0].step - 0.3).abs() < 1e-9);
+    assert_no_gouge(&shape, &plan, &bit);
+    // The floor, a little in from its edges and out of its corners.
+    let mut worst = (0.0, (0.0, 0.0));
+    let mut y = 2.1;
+    while y <= 7.9 {
+        let mut x = 2.1;
+        while x <= 37.9 {
+            let high = standing_at(&plan, &bit, 2.0, (x, y));
+            if high > worst.0 {
+                worst = (high, (x, y));
+            }
+            x += 0.07;
+        }
+        y += 0.07;
+    }
+    assert!(
+        worst.0 <= 0.05 + 0.005,
+        "{:.3} stands at {:?}",
+        worst.0,
+        worst.1
+    );
+    // Without the floor pass the floor is left as it was: no rings.
+    assert!(carve(&shape, &bit, 2.0).cleanups.is_empty());
+}
+
+#[test]
+fn a_floor_the_end_mill_clears_gets_no_rings() {
+    // A round floor: an end mill sweeps all of it.
+    let shape = [common::circle_id(3, (0.0, 0.0), 10.0)];
+    let bit = bit(90.0, 0.2);
+    let refs: Vec<&Contour> = shape.iter().collect();
+    let plan = plan_vcarve(&refs, &bit, 2.0, (0.0, 0.0), Some(3.0), 0.0).unwrap();
+    assert!(plan.cleanups.is_empty(), "{:?}", plan.cleanups);
+}
+
 #[test]
 fn the_bit_limits_the_depth_too() {
     // A 90° bit 6 mm across carves at most 3 mm deep.
@@ -581,6 +654,24 @@ proptest! {
         let bit = bit(angle, 0.0);
         let (a, b) = (cleared(&shape, &bit, 0.8, small), cleared(&shape, &bit, 0.8, small + more));
         prop_assert!(a >= b - 0.02, "{} mm clears {}, {} mm clears {}", small, a, small + more, b);
+    }
+
+    /// With a floor pass whose end mill doesn't fit everywhere: the V-bit's rings over the
+    /// floor never gouge the outline (vcarve-floor-cleanup.md §5).
+    #[test]
+    fn rings_over_a_floor_never_gouge(
+        points in 3usize..7,
+        outer in 8.0f64..14.0,
+        ratio in 0.4f64..0.7,
+        angle in 60.0f64..100.0,
+        tip in 0.0f64..0.4,
+        radius in 0.5f64..4.0,
+    ) {
+        let shape = [star(points, outer, outer * ratio, 0.3)];
+        let bit = bit(angle, tip);
+        let refs: Vec<&Contour> = shape.iter().collect();
+        let plan = plan_vcarve(&refs, &bit, 0.8, (0.0, 0.0), Some(radius), 0.0).unwrap();
+        assert_no_gouge(&shape, &plan, &bit);
     }
 
     /// Too wide for the depth: walls, no gouge, and everything within the walls' reach

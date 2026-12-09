@@ -181,6 +181,7 @@ toolpath-vcarve-floor-left-bit = Konturen { $contours }: breiter, als der V-Frä
 toolpath-vcarve-floor-left = Konturen { $contours }: breiter, als ein höchstens { $cap } tiefer Schnitt reicht ({ $wide } an der Oberfläche): der V-Fräser schneidet die Wände, der Boden dazwischen bleibt an der Oberfläche stehen. Fügen Sie einen Bodendurchgang mit einem Schaftfräser hinzu, um ihn auszuräumen
 toolpath-vcarve-floor-cleared = Konturen { $contours }: mit dem Schaftfräser { $diameter } wird { $cleared } % des Bodens ausgeräumt; einer von höchstens { $largest } würde ihn ganz ausräumen
 toolpath-vcarve-floor-cleared-none = Konturen { $contours }: mit dem Schaftfräser { $diameter } wird { $cleared } % des Bodens ausgeräumt; Teile davon sind für jeden Schaftfräser zu schmal
+toolpath-vcarve-floor-rings = Konturen { $contours }: der V-Fräser räumt den Boden, den der Schaftfräser stehen lässt, in Ringen im Abstand von { $step } aus, { $length } Fräsweg
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = Konturen { $contours }: { $narrow } Mittellinie sind schmaler als die Spitze ({ $tip }) und werden nicht graviert
 toolpath-plug-too-deep = ein Intarsien-Stopfen passt zu V-Fräser { $tool } bis { $deepest } tief, ist { $got }

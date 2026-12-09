@@ -100,6 +100,8 @@ information, never as a limit.
   drops, kept where they run through left material). That clears the corners of the floor
   along their bisectors and the narrow ends where a wide stroke tapers into a narrow one,
   the places no round tool reaches.
+  Since 2026-12-09 the V-bit also clears the floor left in rings, flat to 0.05 mm
+  (docs/specs/vcarve-floor-cleanup.md).
 - **What counts as left:** material still standing more than `FLOOR_LEFT_MM` (decision 6:
   0.2 mm) above the floor after both: the V-bit's walls and clean-up slope up from the floor
   at its angle, so a leftover point x stands about its distance to the nearest V cut ÷ t.

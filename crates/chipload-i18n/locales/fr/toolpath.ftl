@@ -181,6 +181,7 @@ toolpath-vcarve-floor-left-bit = contours { $contours } : plus larges que ce qu'
 toolpath-vcarve-floor-left = contours { $contours } : plus larges que ce qu'atteint une gravure d'au plus { $cap } de profondeur ({ $wide } en surface) : la fraise en V taille les flancs, et le fond entre eux reste à la surface. Ajoutez une passe de fond avec une fraise droite pour le dégager
 toolpath-vcarve-floor-cleared = contours { $contours } : avec la fraise droite de { $diameter }, { $cleared } % du fond est dégagé ; une d'au plus { $largest } le dégagerait entièrement
 toolpath-vcarve-floor-cleared-none = contours { $contours } : avec la fraise droite de { $diameter }, { $cleared } % du fond est dégagé ; certaines parties sont trop étroites pour toute fraise droite
+toolpath-vcarve-floor-rings = contours { $contours } : la fraise en V dégage le fond que laisse la fraise droite en anneaux espacés de { $step }, { $length } de coupe
 # $narrow is a length of centre line, $tip the V-bit's tip diameter.
 toolpath-vcarve-narrow = contours { $contours } : { $narrow } de ligne médiane sont plus étroits que la pointe ({ $tip }) et ne sont pas gravés
 toolpath-plug-too-deep = un bouchon de marqueterie tient au plus { $deepest } de profondeur avec la fraise en V { $tool }, reçu { $got }

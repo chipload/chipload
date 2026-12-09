@@ -113,6 +113,20 @@ impl Floor {
         })
     }
 
+    /// What an end mill of `radius` leaves of the floor, grown by `grow` and kept inside the
+    /// floor: where the V-bit clears it in rings (docs/specs/vcarve-floor-cleanup.md §3).
+    /// Every point of it lies within `radius` + `grow` of the floor's edge: farther in, the
+    /// end mill fits around it.
+    pub(crate) fn left_areas(&self, radius: f64, grow: f64) -> Result<Vec<Area>, ToolpathError> {
+        let mut clear = Vec::new();
+        for area in &self.areas {
+            let level0 = area.shrunk(radius)?;
+            let left = crate::left::left_by(area, &level0, radius)?;
+            clear.extend(crate::left::rest_areas(area, &left, grow)?);
+        }
+        Ok(clear)
+    }
+
     /// The share of the floor (0 to 1) left standing more than `FLOOR_LEFT_MM` after the
     /// end mill (`reach`) and the V-bit along the walls and along `cleanup`, the centre line
     /// it cuts at the floor's depth.
