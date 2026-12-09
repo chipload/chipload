@@ -4,6 +4,31 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
+## Release 0.44.0 (draft notes, remove after publishing)
+
+Paste above the generated download text, then `---`.
+
+```markdown
+## Chipload 0.44.0 "Flat floors"
+
+Madaa's second round in #21 and Tom's raised letters in #24. Thank you both!
+
+### V-carving
+- **Flat floors after a floor pass:** where the floor pass's end mill doesn't fit (floor strips narrower than it, corners), the V-bit now clears the floor itself, in rings so close that no more than 0.05 mm stands between two. Before, it cut only along the centre line and left ridges beside it. The plan says how much the V-bit cuts this way; a smaller end mill for the floor pass is still quicker when you have one.
+- **Raised letters:** a text picked together with a shape round it (Ctrl+click) is grouped for the new operation, so a V-carve between the letters and an outline just works, and the project always saves. Before, such an operation named the text's letters and the project couldn't be saved.
+
+### Editing
+- **Make editable points:** right-click a rectangle, polygon, circle or ellipse to turn it into a polyline with the same outline, whose points you can move one by one. Corner radii stay radii. On the command line: `shape points P 3`.
+- **Fillet and Chamfer** start with their radius or distance selected: type the value and press Enter.
+- **The picked point is marked** in the shape's point list, which scrolls to it.
+
+### Stock
+- **Corner at the drawing origin:** a fixed-size board can sit with its corner at the drawing's 0,0, so the drawing's coordinates are the board's. Centred on the drawing stays the default. On the command line: `chipload set P stock.origin=bottom_left`.
+
+### Safety
+- The command line never writes a project that wouldn't load again.
+```
+
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
