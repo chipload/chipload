@@ -11,7 +11,7 @@ use std::path::Path;
 
 use chipload_i18n::Message;
 use chipload_job::{OpRef, Spindle, Tool, ToolChange, Units};
-use chipload_toolpath::arcs::merge_arcs;
+use chipload_toolpath::arcs::merge_arcs_with;
 use chipload_toolpath::model::{MoveKind, Program};
 use minijinja::syntax::SyntaxConfig;
 use minijinja::value::Serde;
@@ -22,16 +22,17 @@ use serde::{Deserialize, Serialize};
 pub const CURRENT_VERSION: i64 = 1;
 
 /// Built-in posts: (name, config TOML).
-const BUILTIN_POSTS: [(&str, &str); 5] = [
+const BUILTIN_POSTS: [(&str, &str); 6] = [
     ("grbl", include_str!("../posts/grbl.toml")),
     ("linuxcnc", include_str!("../posts/linuxcnc.toml")),
     ("mach3", include_str!("../posts/mach3.toml")),
     ("masso", include_str!("../posts/masso.toml")),
     ("acorn", include_str!("../posts/acorn.toml")),
+    ("richauto", include_str!("../posts/richauto.toml")),
 ];
 
 /// Templates a built-in config may name: (file name, source).
-const TEMPLATES: [(&str, &str); 5] = [
+const TEMPLATES: [(&str, &str); 6] = [
     ("grbl.nc.j2", include_str!("../templates/grbl.nc.j2")),
     (
         "linuxcnc.ngc.j2",
@@ -40,6 +41,10 @@ const TEMPLATES: [(&str, &str); 5] = [
     ("mach3.tap.j2", include_str!("../templates/mach3.tap.j2")),
     ("masso.nc.j2", include_str!("../templates/masso.nc.j2")),
     ("acorn.cnc.j2", include_str!("../templates/acorn.cnc.j2")),
+    (
+        "richauto.nc.j2",
+        include_str!("../templates/richauto.nc.j2"),
+    ),
 ];
 
 /// Template steps a render may take per move, on top of [`RENDER_FUEL_BASE`]: a template
@@ -98,6 +103,10 @@ fn default_units() -> Vec<Units> {
     vec![Units::Mm]
 }
 
+fn default_true() -> bool {
+    true
+}
+
 fn default_extension() -> String {
     ".nc".to_string()
 }
@@ -138,6 +147,12 @@ pub struct PostConfig {
     // Spec: docs/specs/arc-output.md.
     #[serde(default)]
     pub arcs: bool,
+    /// With `arcs`: also write arcs that go down or up (G2/G3 with Z, a helix); false writes
+    /// those as short lines and keeps flat arcs, for a controller that moves Z on lines
+    /// only. Missing: true.
+    // Spec: docs/specs/richauto-post.md.
+    #[serde(default = "default_true")]
+    pub helical_arcs: bool,
     /// How the template can write a job with several tools: `files` (one program per tool),
     /// and `program` (one file with tool changes) if the template writes them. Missing:
     /// files only.
@@ -765,7 +780,7 @@ fn written(program: &Program, config: &PostConfig, out: Output) -> Result<Progra
     // Chords of known arcs become G2/G3 only if the post writes arcs; otherwise the tags are
     // ignored and the output is the chords, as before.
     let merged = if config.arcs {
-        merge_arcs(program).map_err(|e| PostError::Render(e.message()))?
+        merge_arcs_with(program, config.helical_arcs).map_err(|e| PostError::Render(e.message()))?
     } else {
         program.clone()
     };

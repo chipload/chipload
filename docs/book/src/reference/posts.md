@@ -13,6 +13,7 @@ A post-processor is a small TOML file (`name.toml`) and a Jinja template (`name.
 | `decimals` | integer | no | Decimals for coordinates and feeds in mm. Missing: 3. |
 | `dwell_unit` | [DwellUnit](#dwellunit) | no | The unit of the dwell's P: `s` (seconds) or `ms` (milliseconds, MASSO). Missing: seconds (docs/specs/more-posts.md §4). |
 | `file_extension` | string | no | The G-code file's extension, e.g. `.nc`. Missing: `.nc`. |
+| `helical_arcs` | boolean | no | With `arcs`: also write arcs that go down or up (G2/G3 with Z, a helix); false writes those as short lines and keeps flat arcs, for a controller that moves Z on lines only. Missing: true. |
 | `inch_decimals` | integer | no | Decimals for coordinates and feeds in inches. Missing: 4. |
 | `name` | string | yes | The post's display name, e.g. "GRBL". |
 | `note` | string or null | no | A word for the operator, shown on the setup sheet, e.g. that the post isn't tested on a real controller yet. Missing: none. |
@@ -53,3 +54,4 @@ One of: `"mm"`, `"inch"`.
 | `mach3` | `.tap` | 3 | G2/G3 | 3 | files | Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first. |
 | `masso` | `.nc` | 3 | G2/G3 | 3 | files | Not yet tested on a real MASSO machine: check the program and air-cut first. |
 | `acorn` | `.cnc` | 3 | G2/G3 | 3 | files | Not yet tested on a real Centroid machine: check the program and air-cut first. |
+| `richauto` | `.nc` | 3 | G2/G3 | 3 | files | Not yet tested on a real RichAuto controller: check the program and air-cut first. |

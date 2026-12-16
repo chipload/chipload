@@ -1,0 +1,20 @@
+# RichAuto DSP handheld controllers (A11, A11E and the like). Persisted format: see
+# crates/chipload-post/src/lib.rs (ADR 0003, 0007); docs/specs/richauto-post.md.
+schema_version = 1
+name = "RichAuto"
+controllers = ["RichAuto A11", "RichAuto A11E"]
+template = "richauto.nc.j2"
+decimals = 3
+inch_decimals = 4
+# G21 and G20: the template writes {{ units_word }} (docs/specs/inch-units.md §4.2)
+units = ["mm", "inch"]
+file_extension = ".nc"
+spindle_dwell_s = 3
+# Flat arcs as G2/G3; an arc that also goes down or up (a ramp's helix) as short lines:
+# the A11 doesn't move Z on an arc (issue #21, a tester's air cuts).
+arcs = true
+helical_arcs = false
+# One file per tool: load each on the controller in turn.
+tool_changes = ["files"]
+# Shown on the setup sheet (the template says the same in each program).
+note = "Not yet tested on a real RichAuto controller: check the program and air-cut first."

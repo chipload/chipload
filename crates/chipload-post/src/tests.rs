@@ -58,7 +58,7 @@ fn posts_not_tested_on_a_machine_say_so_in_their_note() {
     for name in ["grbl", "linuxcnc"] {
         assert_eq!(load_builtin_post(name).unwrap().note, None, "{name}");
     }
-    for name in ["mach3", "masso", "acorn"] {
+    for name in ["mach3", "masso", "acorn", "richauto"] {
         let note = load_builtin_post(name).unwrap().note.unwrap();
         assert!(note.starts_with("Not yet tested on a real"), "{note}");
     }

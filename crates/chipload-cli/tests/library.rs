@@ -760,6 +760,7 @@ fn a_user_post_is_listed_copied_into_the_project_and_kept_there() {
         "  mach3 (built in): Mach3, Mach4",
         "  masso (built in): MASSO G2, MASSO G3",
         "  acorn (built in): Centroid Acorn, Centroid CNC12",
+        "  richauto (built in): RichAuto A11, RichAuto A11E",
         "  shop (yours)",
     ] {
         assert!(listed.lines().any(|l| l == line), "{line}\n{listed}");

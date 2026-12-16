@@ -1,7 +1,7 @@
 # Post-processors
 
 A post-processor turns Chipload's toolpath into the G-code dialect your controller reads.
-Five are built in:
+Six are built in:
 
 | Post | For | Files | Tool changes |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Five are built in:
 | `mach3` | Mach3 and Mach4 | `.tap` | one file per tool |
 | `masso` | MASSO G2 and G3 | `.nc` | one file per tool |
 | `acorn` | Centroid Acorn and other CNC12 controls | `.cnc` | one file per tool |
+| `richauto` | RichAuto A11 and A11E handheld controllers | `.nc` | one file per tool |
 
 `chipload post list` names the controllers each post is for, and so does the *Post* list
 in the app.
@@ -27,7 +28,9 @@ Every post writes arcs as G2/G3, mm and absolute coordinates, and waits 3 s afte
 the spindle. Each writes its controller's own dialect, from the controller's own manual:
 MASSO's wait is written in milliseconds (`G4 P3000`), as MASSO reads it; the Centroid post
 comments with `;`; neither writes G91.1, since both read I and J from the arc's start
-anyway. The [post-processor reference](reference/posts.md) lists every post's
+anyway. The RichAuto post writes an arc that also goes down (a profile's ramp, a pocket's
+helix) as short straight moves, since the A11 doesn't move Z on an arc; flat arcs stay
+G2/G3. The [post-processor reference](reference/posts.md) lists every post's
 settings.
 
 ## Choosing the post
@@ -49,10 +52,12 @@ A post is two files in the `posts` folder of your [settings folder](install.md#y
 The easiest start is a copy of a built-in post, from the `crates/chipload-post/posts/` and
 `templates/` folders of the source. Rules:
 - **Names:** a post can't take a built-in name (`grbl`, `linuxcnc`, `mach3`, `masso`,
-  `acorn`).
+  `acorn`, `richauto`).
 - **Controllers and the wait:** `controllers = ["My router"]` names what the post is for,
   shown by `post list`; `dwell_unit = "ms"` writes the spindle's wait in milliseconds, for
-  a controller whose G4 reads P that way (seconds otherwise).
+  a controller whose G4 reads P that way (seconds otherwise); `helical_arcs = false`
+  writes arcs that go down or up as short lines, for a controller that moves Z on lines
+  only.
 - **Copied into the project:** a project that uses your post keeps its own copy of both
   files, so it gives the same G-code on another computer or after you change the files.
   When your files differ from the project's copy, the app shows **Update** next to the Post

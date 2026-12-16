@@ -134,6 +134,13 @@ fn swept(c: Point, a: Point, b: Point) -> f64 {
 /// per radian all along: a helix, docs/specs/helix-and-leads.md part C); a helical piece
 /// ends at its last chord's Z.
 pub fn merge_arcs(program: &Program) -> Result<Program, ToolpathError> {
+    merge_arcs_with(program, true)
+}
+
+/// [`merge_arcs`], helical runs too only if `helical`: without, chords that go down or up
+/// stay lines and only flat runs become arcs, for a controller that moves Z on lines only
+/// (docs/specs/richauto-post.md).
+pub fn merge_arcs_with(program: &Program, helical_arcs: bool) -> Result<Program, ToolpathError> {
     let mut out = Vec::with_capacity(program.moves.len());
     let moves = &program.moves;
     let (mut x, mut y, mut z): (Option<f64>, Option<f64>, Option<f64>) = (None, None, None);
@@ -143,7 +150,7 @@ pub fn merge_arcs(program: &Program) -> Result<Program, ToolpathError> {
         let start = x.zip(y);
         let helical = m.z.is_some();
         if let (Some(circle), Some(start), MoveKind::Feed) = (m.circle, start, m.kind)
-            && (!helical || z.is_some())
+            && (!helical || (helical_arcs && z.is_some()))
         {
             // The run: consecutive chords of the same circle, same feed, same direction, and
             // (helical) the same descent per radian.

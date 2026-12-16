@@ -75,8 +75,7 @@ Madaa's second round in #21 and Tom's raised letters in #24. Thank you both!
 
 0. **Left from issues #19 and #20** (all else shipped in 0.42.0):
    - words along the sign wizard's oval frame (text-along-shape.md decision 7), later;
-   - the A11E post-processor (#20): waits for Madaa's manual page and a test of the
-     mach3/grbl post;
+   - ~~the A11E post-processor (#20)~~: the `richauto` post, 2026-12-16 (#21);
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
 0. **Issue #21, second round (Madaa, 2026-12-07):** ~~built~~ 2026-12-08
@@ -90,7 +89,11 @@ Madaa's second round in #21 and Tom's raised letters in #24. Thank you both!
    has CRLF line ends, no comments, no G4, a short header, and (despite its name) no arcs.
    2026-12-09: four test files from his own program (richauto-tests.zip: CRLF; + no
    comments; + no G4; + short header) for him to air-cut in order; then a `richauto` post
-   (a line-ending setting in post configs if CRLF matters).
+   (a line-ending setting in post configs if CRLF matters). 2026-12-10 his air cuts: no
+   change; his new reference ramps with G1 Z and has flat G2 only: the A11 doesn't move Z
+   on an arc. ~~`richauto` post~~ built 2026-12-16 (docs/specs/richauto-post.md:
+   `helical_arcs = false` writes ramps as lines); Madaa to air-cut it. Then: pausing a
+   program to a restart point on the A11 (his GRBL program exited instead).
 0. **Issue #24 (Tom, 2026-12-08):** V-carve between letters and an outline (raised letters):
    it works with a group. ~~The text Ctrl+clicked with an ellipse named letters by id~~ fixed
    2026-12-09 (docs/specs/texts-with-shapes.md: grouped for the operation, a profile of

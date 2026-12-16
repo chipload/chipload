@@ -9,7 +9,7 @@ use chipload_core::chain::Contour;
 use chipload_core::primitives::distance;
 use chipload_job::migrations::migrate;
 use chipload_job::{Job, parse_job};
-use chipload_toolpath::arcs::merge_arcs;
+use chipload_toolpath::arcs::{merge_arcs, merge_arcs_with};
 use chipload_toolpath::model::{Move, MoveKind};
 use chipload_toolpath::{Plan, plan_job};
 use serde_json::{Value, json};
@@ -237,4 +237,29 @@ fn the_helix_is_written_as_helical_arcs_of_at_most_half_a_turn() {
             assert!(b.2 < a.2, "goes down");
         }
     }
+}
+
+#[test]
+fn without_helical_arcs_the_helix_stays_lines_and_flat_arcs_are_kept() {
+    // For a controller that moves Z on lines only (docs/specs/richauto-post.md).
+    let plan = plan_job(&job(pocket(rings(), helix(1.5))), &rect(60.0, 40.0)).unwrap();
+    let with = merge_arcs(&plan.program).unwrap();
+    let without = merge_arcs_with(&plan.program, false).unwrap();
+    let arc = |m: &&Move| matches!(m.kind, MoveKind::ArcCw | MoveKind::ArcCcw);
+    assert!(without.moves.iter().filter(arc).all(|m| m.z.is_none()));
+    // The flat arcs (the rings' rounded corners) are the same as with helical arcs.
+    let flat = |p: &chipload_toolpath::model::Program| {
+        p.moves
+            .iter()
+            .filter(arc)
+            .filter(|m| m.z.is_none())
+            .copied()
+            .collect::<Vec<Move>>()
+    };
+    assert!(!flat(&without).is_empty());
+    assert_eq!(flat(&with), flat(&without));
+    // The helix's chords go down as before: the same end, more moves.
+    let end = |p: &chipload_toolpath::model::Program| positions(&p.moves).last().copied();
+    assert_eq!(end(&with), end(&without));
+    assert!(without.moves.len() > with.moves.len());
 }
