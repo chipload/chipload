@@ -73,8 +73,9 @@ pub enum Geometry {
         radius: f64,
     },
     /// `length` along the local X axis, `width` along local Y, rotated by `angle` (radians,
-    /// CCW) about `center`; its corners rounded by `corner_radius` (0: sharp), at most half
-    /// the shorter side (docs/specs/rectangle-corner-radius.md).
+    /// CCW) about `center`; its corners rounded by `corner_radius` (0: sharp; negative:
+    /// coves, since schema 45), at most half the shorter side
+    /// (docs/specs/rectangle-corner-radius.md, coves-segments-anchors.md).
     Rectangle {
         center: [f64; 2],
         length: f64,
@@ -94,8 +95,9 @@ pub enum Geometry {
         points: Vec<[f64; 2]>,
         bulges: Vec<f64>,
         /// A radius at each point, rounding the corner there with a tangent arc, the point
-        /// staying at the sharp corner (docs/specs/polyline-radii.md); 0 sharp. Empty: all
-        /// sharp.
+        /// staying at the sharp corner (docs/specs/polyline-radii.md); 0 sharp. Negative, since
+        /// schema 45: a cove, the corner cut away by an arc of that size centred on it, between
+        /// straight sides (docs/specs/coves-segments-anchors.md). Empty: all sharp.
         radii: Vec<f64>,
     },
     /// A regular polygon: `sides` corners on the circle of `radius` about `center`, the first
@@ -106,7 +108,7 @@ pub enum Geometry {
         sides: u32,
         angle: f64,
         /// A radius at each corner from the first, rounding it with a tangent arc
-        /// (docs/specs/polyline-radii.md §4a); empty: all sharp. On a star, its points and
+        /// (docs/specs/polyline-radii.md §4a), or negative a cove; empty: all sharp. On a star, its points and
         /// inner corners alternate.
         radii: Vec<f64>,
         /// A star (docs/specs/star.md): an inner corner between each two points, this far
@@ -259,13 +261,16 @@ impl Shape {
                 let (hl, hw) = (length / 2.0, width / 2.0);
                 let place =
                     |x: f64, y: f64| [center[0] + x * cos - y * sin, center[1] + x * sin + y * cos];
+                // Counter-clockwise from the (-length/2, -width/2) corner.
+                let corners: Vec<[f64; 2]> = [(-hl, -hw), (hl, -hw), (hl, hw), (-hl, hw)]
+                    .iter()
+                    .map(|&(x, y)| place(x, y))
+                    .collect();
                 if *corner_radius == 0.0 {
-                    // Counter-clockwise from the (-length/2, -width/2) corner.
-                    let corners: Vec<[f64; 2]> = [(-hl, -hw), (hl, -hw), (hl, hw), (-hl, hw)]
-                        .iter()
-                        .map(|&(x, y)| place(x, y))
-                        .collect();
                     lines_through(&corners, true)
+                } else if *corner_radius < 0.0 {
+                    // Coves (docs/specs/coves-segments-anchors.md §1.2).
+                    rounded_polyline_segments(&corners, &[0.0; 4], &[*corner_radius; 4], true)
                 } else {
                     rounded_rectangle(hl, hw, *corner_radius, *angle, place)
                 }
@@ -368,8 +373,10 @@ pub fn spline_segments(points: &[[f64; 2]], closed: bool) -> Vec<PathSegment> {
 }
 
 /// The problems with a polyline's corner radii (docs/specs/polyline-radii.md §2): one per
-/// point, each a finite number 0 or more, and only at corners (beside an arc too, since
-/// schema 43: docs/specs/fillet-between-shapes.md §4) that have room for them.
+/// point, each a finite number, and only at corners (beside an arc too, since schema 43:
+/// docs/specs/fillet-between-shapes.md §4) that have room for them. A negative one is a
+/// cove, between two straight sides only (since schema 45:
+/// docs/specs/coves-segments-anchors.md §1).
 fn radius_problems(
     closed: bool,
     points: &[[f64; 2]],
@@ -391,12 +398,11 @@ fn radius_problems(
     }
     let mut ok = true;
     for (k, &r) in radii.iter().enumerate() {
-        if !(r.is_finite() && r >= 0.0) {
+        if !r.is_finite() {
             ok = false;
             problems.push(Problem::at(
                 format!("radii.{k}"),
-                Message::new("job-must-be-0-or-more")
-                    .arg("got", Value::Length(r, Digits::Shortest)),
+                Message::new("job-must-be-finite"),
             ));
         }
     }
@@ -417,6 +423,12 @@ fn radius_problems(
             RadiusError::TooLarge { at, most } => (
                 at,
                 Message::new("job-radius-too-large")
+                    .arg("most", Value::Length(most, Digits::Shortest)),
+            ),
+            RadiusError::CoveBesideArc(k) => (k, Message::new("job-cove-beside-arc")),
+            RadiusError::CoveTooLarge { at, most } => (
+                at,
+                Message::new("job-cove-too-large")
                     .arg("most", Value::Length(most, Digits::Shortest)),
             ),
         };
@@ -1198,20 +1210,21 @@ pub fn shape_problems(geometry: &Geometry) -> Vec<Problem> {
             positive("length", *length);
             positive("width", *width);
             let most = length.min(*width) / 2.0;
-            if !corner_radius.is_finite() || *corner_radius < 0.0 {
+            // Negative: coves of that size (docs/specs/coves-segments-anchors.md §1.2).
+            let size = corner_radius.abs();
+            if !corner_radius.is_finite() {
                 problems.push(Problem::at(
                     "corner_radius",
-                    Message::new("job-must-be-0-or-more")
-                        .arg("got", Value::Length(*corner_radius, Digits::Shortest)),
+                    Message::new("job-must-be-finite"),
                 ));
-            } else if *corner_radius > 0.0 && *corner_radius < CHAIN_TOL_MM {
+            } else if size > 0.0 && size < CHAIN_TOL_MM {
                 problems.push(Problem::at(
                     "corner_radius",
                     Message::new("job-corner-radius-tiny")
                         .arg("least", Value::Length(CHAIN_TOL_MM, Digits::Shortest))
                         .arg("got", Value::Length(*corner_radius, Digits::Shortest)),
                 ));
-            } else if *corner_radius > most {
+            } else if size > most {
                 problems.push(Problem::at(
                     "corner_radius",
                     Message::new("job-corner-radius-too-large")

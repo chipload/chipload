@@ -208,7 +208,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     } else {
                         let mut r = radii.first().copied().unwrap_or(0.0);
                         ui.label(t!(ui, "shape-form-corner-radius"));
-                        ui.add(mm(&mut r).range(0.0..=f64::MAX))
+                        ui.add(mm(&mut r))
                             .on_hover_text(t!(ui, "shape-form-corner-radius-column-hover"));
                         ui.end_row();
                         if r == 0.0 {
@@ -662,15 +662,16 @@ pub fn polyline_help(lang: &impl Lang) -> String {
     t!(lang, "shape-form-polyline-help")
 }
 
-/// The rectangle's corner radius, from 0 (sharp) to half its shorter side `most`, with a
-/// reset back to sharp (docs/specs/rectangle-corner-radius.md §5).
+/// The rectangle's corner radius, from 0 (sharp) to half its shorter side `most`, or as
+/// far below 0 for coves (docs/specs/coves-segments-anchors.md §1.3), with a reset back to
+/// sharp (docs/specs/rectangle-corner-radius.md §5).
 fn corner_radius_row(ui: &mut egui::Ui, corner_radius: &mut f64, most: f64) {
     ui.label(t!(ui, "shape-form-corner-radius"));
     ui.horizontal(|ui| {
         // A radius that no longer fits is left as it is, to be flagged, not shrunk.
         ui.add(
             mm(corner_radius)
-                .range(0.0..=most.max(0.0))
+                .range(-most.max(0.0)..=most.max(0.0))
                 .clamp_existing_to_range(false),
         )
         .on_hover_text(t!(ui, "shape-form-corner-radius-hover"));
@@ -713,7 +714,8 @@ fn corner_fields_row(ui: &mut egui::Ui, radii: &mut [f64]) {
     ui.horizontal_wrapped(|ui| {
         for (k, r) in radii.iter_mut().enumerate() {
             ui.label(format!("{}", k + 1));
-            ui.add(mm(r).range(0.0..=f64::MAX));
+            ui.add(mm(r))
+                .on_hover_text(t!(ui, "shape-form-corner-radius-column-hover"));
         }
     });
     ui.end_row();
@@ -844,7 +846,8 @@ fn points_table(ui: &mut egui::Ui, id: u64, geometry: &mut Geometry) {
                 }
                 match corners.get(i).copied().flatten() {
                     Some(true) => {
-                        ui.add(mm(&mut rounds[i]).range(0.0..=f64::MAX));
+                        ui.add(mm(&mut rounds[i]))
+                            .on_hover_text(t!(ui, "shape-form-corner-radius-column-hover"));
                     }
                     Some(false) => {
                         ui.add_enabled(false, egui::Label::new("–"))

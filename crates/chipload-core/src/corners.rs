@@ -4,12 +4,14 @@
 //! radius r is cut by the arc of radius r tangent to both its sides. Between two straight
 //! sides it touches each r · tan(θ / 2) back from the corner, θ the angle the path turns
 //! there; beside an arc it is the round of [`round`], the arc cut back along its own circle.
+//! A negative radius is a cove (docs/specs/coves-segments-anchors.md §1): the corner cut
+//! away by the arc of that size centred on it, between two straight sides only.
 
 pub mod round;
 
 use crate::Point;
 use crate::math;
-use crate::primitives::{Arc, Line, Primitive, distance};
+use crate::primitives::{Arc, Line, Primitive, distance, signed_area};
 use crate::tolerances::{ANGLE_TOL_RAD, CHAIN_TOL_MM};
 use round::{Curve, most_that_fits, nearest_round};
 use std::f64::consts::PI;
@@ -123,6 +125,14 @@ impl Path<'_> {
         (turn.abs() > ANGLE_TOL_RAD && turn.abs() < PI - ANGLE_TOL_RAD).then_some(turn)
     }
 
+    /// Whether point `k` is a corner between two straight sides, where a cove can be.
+    pub fn can_cove(&self, k: usize) -> bool {
+        self.turn(k).is_some()
+            && self
+                .sides(k)
+                .is_some_and(|(before, after)| self.straight(before) && self.straight(after))
+    }
+
     /// The round of radius `r` at point `k`; None where there is no corner or no round
     /// touches both sides within them.
     fn corner(&self, k: usize, r: f64) -> Option<Corner> {
@@ -184,13 +194,78 @@ impl Path<'_> {
         })
     }
 
-    /// How far back along each side the round of radius `r` at point `k` reaches; 0 where
-    /// there is none.
-    fn setbacks(&self, k: usize, r: f64) -> (f64, f64) {
-        if r <= 0.0 {
-            return (0.0, 0.0);
+    /// Whether the shape's inside is left of its travel: a closed path's by its
+    /// orientation (counter-clockwise: left), an open one's the side it turns to at a
+    /// corner turning by `turn`.
+    fn inside_left(&self, turn: f64) -> bool {
+        if !self.closed {
+            return turn > 0.0;
         }
-        self.corner(k, r)
+        // The ring through the points, each arc side's bulge counted by its middle.
+        let mut ring = Vec::with_capacity(2 * self.n());
+        for i in 0..self.n() {
+            ring.push(self.points[i]);
+            if let Some(Primitive::Arc(arc)) = self.segment(i)
+                && !self.straight(i)
+            {
+                ring.push(arc.point_at(arc.start_angle + arc.sweep / 2.0));
+            }
+        }
+        signed_area(&ring) >= 0.0
+    }
+
+    /// The cove of size `r` (> 0) at point `k`: the arc of radius `r` centred on the
+    /// corner, from `r` back along the incoming side to `r` along the outgoing one, round
+    /// through the shape's inside. None beside an arc side, or where there is no corner.
+    fn cove(&self, k: usize, r: f64) -> Option<Corner> {
+        let turn = self.turn(k)?;
+        if !self.can_cove(k) {
+            return None;
+        }
+        let n = self.n();
+        let p = self.points[k];
+        let toward = |q: Point| {
+            let len = distance(p, q);
+            (p.0 + (q.0 - p.0) / len * r, p.1 + (q.1 - p.1) / len * r)
+        };
+        let (in_at, out_at) = (
+            toward(self.points[(k + n - 1) % n]),
+            toward(self.points[(k + 1) % n]),
+        );
+        // Inside on the left: clockwise round the corner through the inside angle, π less
+        // the turn (a convex corner less than a half turn, a concave one more).
+        let left = if self.inside_left(turn) { 1.0 } else { -1.0 };
+        let sweep = -left * (PI - left * turn);
+        Some(Corner {
+            in_at,
+            out_at,
+            back_in: r,
+            back_out: r,
+            arc: (r >= CHAIN_TOL_MM).then_some(Arc {
+                center: p,
+                radius: r,
+                start_angle: math::atan2(in_at.1 - p.1, in_at.0 - p.0),
+                sweep,
+            }),
+        })
+    }
+
+    /// The round (`r` > 0) or cove (`r` < 0) at point `k`; None for 0 or where neither
+    /// is.
+    fn cut(&self, k: usize, r: f64) -> Option<Corner> {
+        if r > 0.0 {
+            self.corner(k, r)
+        } else if r < 0.0 {
+            self.cove(k, -r)
+        } else {
+            None
+        }
+    }
+
+    /// How far back along each side the round or cove of radius `r` at point `k` reaches;
+    /// 0 where there is none.
+    fn setbacks(&self, k: usize, r: f64) -> (f64, f64) {
+        self.cut(k, r)
             .map_or((0.0, 0.0), |c| (c.back_in, c.back_out))
     }
 }
@@ -242,6 +317,22 @@ pub enum RadiusError {
     /// The radius at point `k` needs more of a side than there is (or no round of it
     /// touches both); the most that fits, with the other corners' radii as they are.
     TooLarge { at: usize, most: f64 },
+    /// The cove (negative radius) at point `k` is beside an arc side: a cove needs two
+    /// straight sides.
+    CoveBesideArc(usize),
+    /// The cove at point `k` needs more of a side than there is; the largest size that
+    /// fits (a positive number), with the other corners as they are.
+    CoveTooLarge { at: usize, most: f64 },
+}
+
+impl RadiusError {
+    /// The point the problem is at.
+    pub fn at(&self) -> usize {
+        match *self {
+            RadiusError::End(k) | RadiusError::NotACorner(k) | RadiusError::CoveBesideArc(k) => k,
+            RadiusError::TooLarge { at, .. } | RadiusError::CoveTooLarge { at, .. } => at,
+        }
+    }
 }
 
 /// The problems with `radii` (one per point, 0 sharp) on `path`, point by point.
@@ -254,6 +345,16 @@ pub fn check(path: Path, radii: &[f64]) -> Vec<RadiusError> {
         match (path.sides(k), path.turn(k)) {
             (None, _) => problems.push(RadiusError::End(k)),
             (Some(_), None) => problems.push(RadiusError::NotACorner(k)),
+            (Some((before, after)), Some(_)) if r < 0.0 => {
+                if !(path.straight(before) && path.straight(after)) {
+                    problems.push(RadiusError::CoveBesideArc(k));
+                    continue;
+                }
+                let most = most_cove(path, radii, k);
+                if -r > most + CHAIN_TOL_MM {
+                    problems.push(RadiusError::CoveTooLarge { at: k, most });
+                }
+            }
             (Some(_), Some(_)) => {
                 let most = most_radius(path, radii, k);
                 if r > most + CHAIN_TOL_MM {
@@ -265,6 +366,31 @@ pub fn check(path: Path, radii: &[f64]) -> Vec<RadiusError> {
     problems
 }
 
+/// What the neighbouring corners of point `k` leave of its incoming and outgoing sides.
+fn room(path: Path, radii: &[f64], k: usize, (before, after): (usize, usize)) -> (f64, f64) {
+    let n = path.n();
+    let other = |i: usize| radii.get(i % n).copied().unwrap_or(0.0);
+    let (prev, next) = ((k + n - 1) % n, (k + 1) % n);
+    let length = |segment: usize| path.segment(segment).map_or(0.0, |s| s.length());
+    (
+        length(before) - path.setbacks(prev, other(prev)).1,
+        length(after) - path.setbacks(next, other(next)).0,
+    )
+}
+
+/// The largest cove corner `k` can take (a positive size), the other corners keeping
+/// theirs; 0 where it can have none (an end, no corner, an arc side).
+pub fn most_cove(path: Path, radii: &[f64], k: usize) -> f64 {
+    let (Some(sides), Some(_)) = (path.sides(k), path.turn(k)) else {
+        return 0.0;
+    };
+    if !(path.straight(sides.0) && path.straight(sides.1)) {
+        return 0.0;
+    }
+    let (before, after) = room(path, radii, k, sides);
+    before.min(after).max(0.0)
+}
+
 /// The largest radius corner `k` can take, the other corners keeping theirs: on each of
 /// its sides, what the other corner leaves. Between straight sides it is worked out
 /// directly; beside an arc it is searched for (fillet-between-shapes.md §2).
@@ -272,13 +398,9 @@ pub fn most_radius(path: Path, radii: &[f64], k: usize) -> f64 {
     let (Some((before, after)), Some(turn)) = (path.sides(k), path.turn(k)) else {
         return 0.0;
     };
-    let n = path.n();
-    let other = |i: usize| radii.get(i % n).copied().unwrap_or(0.0);
-    let (prev, next) = ((k + n - 1) % n, (k + 1) % n);
     let length = |segment: usize| path.segment(segment).map_or(0.0, |s| s.length());
     // What the neighbours leave of each side.
-    let room_before = length(before) - path.setbacks(prev, other(prev)).1;
-    let room_after = length(after) - path.setbacks(next, other(next)).0;
+    let (room_before, room_after) = room(path, radii, k, (before, after));
     if path.straight(before) && path.straight(after) {
         let tan = math::tan(turn.abs() / 2.0);
         return room_before.min(room_after).max(0.0) / tan;
@@ -291,19 +413,14 @@ pub fn most_radius(path: Path, radii: &[f64], k: usize) -> f64 {
     most_that_fits(length(before).max(length(after)), fits)
 }
 
-/// `path` as lines and arcs, each corner with a radius in `radii` rounded (one per point;
-/// empty or all 0: none). A radius where there is no corner, or no round fits, is left
+/// `path` as lines and arcs, each corner with a radius in `radii` rounded, or coved where
+/// it is negative (one per point; empty or all 0: none). A radius where there is no corner, or no round fits, is left
 /// out; one too large is cut as asked (validation refuses it first).
 pub fn segments(path: Path, radii: &[f64]) -> Vec<Primitive> {
     let n = path.n();
     let count = path.segment_count();
     let radius = |k: usize| radii.get(k).copied().unwrap_or(0.0);
-    let corners: Vec<Option<Corner>> = (0..n)
-        .map(|k| {
-            let r = radius(k);
-            (r > 0.0).then(|| path.corner(k, r)).flatten()
-        })
-        .collect();
+    let corners: Vec<Option<Corner>> = (0..n).map(|k| path.cut(k, radius(k))).collect();
     let mut out = Vec::new();
     for i in 0..count {
         let j = (i + 1) % n;
@@ -516,6 +633,103 @@ mod tests {
         // Both ends of the arc side rounded share it.
         let shared = most_radius(path, &[0.0, 0.0, most, 0.0], 1);
         assert!(shared < most, "{shared} < {most}");
+    }
+
+    #[test]
+    fn a_cove_is_the_arc_round_the_corner_through_the_inside() {
+        // docs/specs/coves-segments-anchors.md §1.
+        let path = Path {
+            points: &SQUARE,
+            bulges: &[0.0; 4],
+            closed: true,
+        };
+        let segs = segments(path, &[0.0, -5.0, 0.0, 0.0]);
+        assert_eq!(segs.len(), 5);
+        let Primitive::Arc(cove) = segs[1] else {
+            panic!("the cove at (100, 0)");
+        };
+        assert!(close(cove.center, (100.0, 0.0)) && (cove.radius - 5.0).abs() < 1e-9);
+        assert!(close(segs[0].end(), (95.0, 0.0)) && close(segs[1].end(), (100.0, 5.0)));
+        // A quarter turn clockwise, through the square's inside.
+        assert!((cove.sweep + FRAC_PI_2).abs() < 1e-9, "{}", cove.sweep);
+        let mid = cove.point_at(cove.start_angle + cove.sweep / 2.0);
+        assert!(mid.0 < 100.0 && mid.1 > 0.0);
+        for pair in segs.windows(2) {
+            assert!(close(pair[0].end(), pair[1].start()));
+        }
+        // The same square drawn clockwise: the cove still bows inwards.
+        let cw: Vec<Point> = SQUARE.iter().rev().copied().collect();
+        let path = Path {
+            points: &cw,
+            bulges: &[0.0; 4],
+            closed: true,
+        };
+        let Primitive::Arc(cove) = segments(path, &[0.0, 0.0, -5.0, 0.0])[2] else {
+            panic!("the cove at (100, 0)");
+        };
+        assert!(close(cove.center, (100.0, 0.0)) && (cove.sweep - FRAC_PI_2).abs() < 1e-9);
+        let mid = cove.point_at(cove.start_angle + cove.sweep / 2.0);
+        assert!(mid.0 < 100.0 && mid.1 > 0.0);
+    }
+
+    #[test]
+    fn a_cove_at_a_concave_corner_goes_round_three_quarters() {
+        // An L, counter-clockwise: its inner corner (50, 50) turns right.
+        let l = [
+            (0.0, 0.0),
+            (100.0, 0.0),
+            (100.0, 50.0),
+            (50.0, 50.0),
+            (50.0, 100.0),
+            (0.0, 100.0),
+        ];
+        let path = Path {
+            points: &l,
+            bulges: &[0.0; 6],
+            closed: true,
+        };
+        let segs = segments(path, &[0.0, 0.0, 0.0, -10.0, 0.0, 0.0]);
+        let Primitive::Arc(cove) = segs[3] else {
+            panic!("the cove at (50, 50)");
+        };
+        assert!(
+            (cove.sweep + 3.0 * FRAC_PI_2).abs() < 1e-9,
+            "{}",
+            cove.sweep
+        );
+        assert!(close(segs[3].start(), (60.0, 50.0)) && close(segs[3].end(), (50.0, 60.0)));
+    }
+
+    #[test]
+    fn coves_are_checked_for_room_and_refused_beside_arcs() {
+        let closed = Path {
+            points: &SQUARE,
+            bulges: &[0.0; 4],
+            closed: true,
+        };
+        // The 60 side: a cove of 30 at each end fits, a fillet of 30 beside a cove of 31
+        // doesn't.
+        assert!(check(closed, &[0.0, -30.0, -30.0, 0.0]).is_empty());
+        assert!(check(closed, &[0.0, -30.0, 30.0, 0.0]).is_empty());
+        assert_eq!(
+            check(closed, &[0.0, -31.0, -30.0, 0.0]),
+            [
+                RadiusError::CoveTooLarge { at: 1, most: 30.0 },
+                RadiusError::CoveTooLarge { at: 2, most: 29.0 }
+            ]
+        );
+        assert!((most_cove(closed, &[0.0, 0.0, 10.0, 0.0], 1) - 50.0).abs() < 1e-9);
+        let (points, bulges) = bracket();
+        let bracket = Path {
+            points: &points,
+            bulges: &bulges,
+            closed: true,
+        };
+        assert_eq!(
+            check(bracket, &[0.0, -2.0, 0.0, 0.0]),
+            [RadiusError::CoveBesideArc(1)]
+        );
+        assert!(check(bracket, &[-2.0, 0.0, 0.0, 0.0]).is_empty());
     }
 
     #[test]

@@ -250,8 +250,9 @@ pub(crate) enum ShapeAction {
         /// The shape id (as `inspect` lists it, without the S).
         id: u64,
         /// The radius, mm (or with a unit); 0 makes a corner sharp, or two shapes meet in
-        /// one.
-        #[arg(value_parser = crate::lengths::length, long)]
+        /// one. Negative: a cove, the corner cut away by an arc of that size centred on it
+        /// (between straight sides; docs/specs/coves-segments-anchors.md).
+        #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true)]
         radius: f64,
         /// Only this corner: its point's number, from 0 (default: every corner).
         #[arg(long, conflicts_with = "with")]
@@ -648,8 +649,8 @@ pub(crate) struct ShapeValues {
     #[arg(long, allow_hyphen_values = true)]
     angle_deg: Option<f64>,
     /// The radius of the rectangle's corners, at most half its shorter side (default 0:
-    /// sharp).
-    #[arg(value_parser = crate::lengths::length, long)]
+    /// sharp); negative: coves of that size.
+    #[arg(value_parser = crate::lengths::length, long, allow_hyphen_values = true)]
     corner_radius: Option<f64>,
     /// Polyline points, or the points a spline passes through: "X,Y X,Y ...".
     #[arg(long, allow_hyphen_values = true)]
@@ -669,7 +670,8 @@ pub(crate) struct ShapeValues {
     /// Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends
     /// 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a
     /// polygon's one per corner from its first. Each corner is rounded by an arc tangent to
-    /// both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md).
+    /// both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md);
+    /// negative: a cove, an arc of that size centred on the corner, between straight sides.
     #[arg(long, allow_hyphen_values = true)]
     radii: Option<String>,
     /// The polyline or spline doesn't return to its first point.

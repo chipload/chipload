@@ -1076,12 +1076,10 @@ impl ChiploadApp {
             Some(ModifyTool::Fillet) => {
                 ui.label(t!(ui, "modify-fillet-radius"));
                 // 0 makes a rounded corner sharp again (docs/specs/fillet-between-shapes.md
-                // decision 8).
+                // decision 8); below 0 a cove (docs/specs/coves-segments-anchors.md §1.3).
                 self.focus_value_field(ui);
-                ui.add(
-                    crate::units::length(&mut self.canvas_tools.fillet_radius)
-                        .range(0.0..=f64::MAX),
-                );
+                ui.add(crate::units::length(&mut self.canvas_tools.fillet_radius))
+                    .on_hover_text(t!(ui, "modify-fillet-radius-hover"));
                 ui.separator();
                 return;
             }

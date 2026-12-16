@@ -25,7 +25,7 @@ shape-form-delete-hover = Operations that use it are flagged until their geometr
 shape-form-polyline-help = On the canvas: drag a square to move a point (Shift: 15° steps) · Ctrl+click squares to pick several, then drag one to move them together · drag a line (or its round middle handle) to move that segment · Ctrl+drag it to insert a new point there · Shift+drag it to bend the segment into an arc (bulge) · the dashed box round it moves, turns and scales it · Alt: no snapping
 
 shape-form-corner-radius = Corner radius
-shape-form-corner-radius-hover = Rounds all four corners; at most half the shorter side
+shape-form-corner-radius-hover = Rounds all four corners; at most half the shorter side. Negative: coves, each corner cut away by an arc centred on it
 # A button that sets the corner radius back to 0.
 shape-form-reset = Reset
 shape-form-sharp-corners = Sharp corners
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Where the first corner points, counter-clockwis
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Ellipse S{ $id }
 shape-form-corner-radius-column = Radius
-shape-form-corner-radius-column-hover = A radius at a corner rounds it with an arc tangent to both sides; the point stays at the sharp corner. 0: sharp
+shape-form-corner-radius-column-hover = A radius at a corner rounds it with an arc tangent to both sides; the point stays at the sharp corner. 0: sharp. Negative: a cove, the corner cut away by an arc of that size centred on it (between straight sides)
 shape-form-corner-radius-none = No corner to round here: the sides meet smoothly, or run straight on or straight back
 shape-form-corners = Corners
 shape-form-each-corner = Each corner

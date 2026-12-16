@@ -393,4 +393,6 @@ job-radii-count = un raggio per punto: { $wanted }, ricevuti { $got }
 job-radius-at-end = l'estremità di una polilinea aperta non ha un angolo da arrotondare
 job-radius-not-a-corner = i suoi lati si raccordano senza spigolo, o proseguono dritti o tornano indietro: nessun angolo da arrotondare
 job-radius-too-large = è troppo grande per i lati accanto: al massimo { $most }
+job-cove-beside-arc = un guscio richiede due lati dritti: un lato di questo angolo è un arco (un raggio positivo lo arrotonda)
+job-cove-too-large = è un guscio troppo grande per i lati accanto: al massimo { $most } di profondità
 job-radii-and-corner-radius = indica un raggio per tutti gli angoli oppure un raggio per angolo (allora il raggio d'angolo è 0)

@@ -44,7 +44,7 @@ use chipload_i18n::{Digits, Message, Value};
 use serde::{Deserialize, Serialize};
 
 /// The schema version this code reads and writes.
-pub const CURRENT_VERSION: i64 = 44;
+pub const CURRENT_VERSION: i64 = 45;
 
 /// The most depth passes a V-carve takes (docs/specs/v-carve.md decision 12).
 pub const MAX_VCARVE_PASSES: u32 = 100;
@@ -246,10 +246,36 @@ mod tests {
     }
 
     #[test]
+    fn a_negative_corner_radius_coves_every_corner() {
+        let coved = shape(rounded(8.0, 4.0, 0.0, -1.0)).segments();
+        assert_eq!(coved.len(), 8);
+        assert!(joined(&coved));
+        // Each cove is centred on its corner.
+        let centres: Vec<[f64; 2]> = coved
+            .iter()
+            .filter_map(|s| match s {
+                PathSegment::Arc(a) => Some(a.center),
+                PathSegment::Line(_) => None,
+            })
+            .collect();
+        assert_eq!(centres.len(), 4);
+        assert!(centres.contains(&[14.0, 22.0]), "{centres:?}");
+    }
+
+    #[test]
     fn a_corner_radius_is_at_most_half_the_shorter_side() {
         let ok = |r: f64| shape_problems(&rounded(8.0, 4.0, 0.0, r)).is_empty();
         assert!(ok(0.0) && ok(1.0) && ok(2.0) && ok(CHAIN_TOL_MM));
-        for bad in [2.0001, -1.0, f64::NAN, f64::INFINITY, CHAIN_TOL_MM / 2.0] {
+        // Negative: coves, the same sizes (docs/specs/coves-segments-anchors.md §1.2).
+        assert!(ok(-1.0) && ok(-2.0));
+        for bad in [
+            2.0001,
+            -2.0001,
+            f64::NAN,
+            f64::INFINITY,
+            CHAIN_TOL_MM / 2.0,
+            -CHAIN_TOL_MM / 2.0,
+        ] {
             assert!(!ok(bad), "{bad}");
         }
         let problems = shape_problems(&rounded(8.0, 4.0, 0.0, 3.0));

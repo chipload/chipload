@@ -90,7 +90,7 @@ pub fn stretched(geometry: &Geometry, about: [f64; 2], fx: f64, fy: f64) -> Opti
                     radii: radii.clone(),
                 });
             }
-            let radii = if radii.is_empty() && *corner_radius > 0.0 {
+            let radii = if radii.is_empty() && *corner_radius != 0.0 {
                 vec![*corner_radius; 4]
             } else {
                 radii.clone()

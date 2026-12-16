@@ -25,7 +25,7 @@ shape-form-delete-hover = Bearbeitungen, die sie verwenden, werden markiert, bis
 shape-form-polyline-help = Auf der Zeichenfläche: ein Quadrat ziehen verschiebt einen Punkt (Shift: 15°-Schritte) · Strg+Klick auf Quadrate wählt mehrere, eines ziehen verschiebt sie zusammen · eine Linie (oder ihren runden Mittelgriff) ziehen verschiebt dieses Segment · Strg+Ziehen fügt dort einen neuen Punkt ein · Shift+Ziehen biegt das Segment zu einem Bogen (Wölbung) · der gestrichelte Rahmen verschiebt, dreht und skaliert sie · Alt: ohne Fang
 
 shape-form-corner-radius = Eckenradius
-shape-form-corner-radius-hover = Rundet alle vier Ecken; höchstens die Hälfte der kürzeren Seite
+shape-form-corner-radius-hover = Rundet alle vier Ecken; höchstens die Hälfte der kürzeren Seite. Negativ: Hohlkehlen, jede Ecke von einem Bogen um sie herausgeschnitten
 # A button that sets the corner radius back to 0.
 shape-form-reset = Zurücksetzen
 shape-form-sharp-corners = Scharfe Ecken
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Wohin die erste Ecke zeigt, gegen den Uhrzeiger
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Ellipse S{ $id }
 shape-form-corner-radius-column = Radius
-shape-form-corner-radius-column-hover = Ein Radius an einer Ecke rundet sie mit einem Bogen, der beide Seiten berührt; der Punkt bleibt an der spitzen Ecke. 0: spitz
+shape-form-corner-radius-column-hover = Ein Radius an einer Ecke rundet sie mit einem Bogen, der beide Seiten berührt; der Punkt bleibt an der spitzen Ecke. 0: spitz. Negativ: eine Hohlkehle, die Ecke von einem Bogen dieser Größe um sie herausgeschnitten (zwischen geraden Seiten)
 shape-form-corner-radius-none = Keine Ecke zum Runden: die Seiten gehen glatt ineinander über oder laufen gerade weiter oder zurück
 shape-form-corners = Ecken
 shape-form-each-corner = Jede Ecke

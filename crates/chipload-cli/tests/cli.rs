@@ -4553,3 +4553,61 @@ fn a_segment_of_a_polyline_is_deleted_from_the_command_line() {
             .success()
     );
 }
+
+#[test]
+fn coves_are_negative_radii_on_the_command_line() {
+    // docs/specs/coves-segments-anchors.md §1.3.
+    let dir = temp_dir("coves");
+    let project = dir.join("p.chipload");
+    std::fs::copy(corpus("jobs/v30/polygon.chipload"), &project).unwrap();
+    let p = path(&project);
+    let out = chipload(&[
+        "--json",
+        "shape",
+        "add",
+        p,
+        "polyline",
+        "--points",
+        "0,0 50,0 50,30 0,30",
+        "--radii",
+        "0 -4 6 0",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let value: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let index = value["ids"][0].as_u64().unwrap() - 1;
+    let id = value["ids"][0].as_u64().unwrap().to_string();
+    let get = || {
+        let out = chipload(&["get", p, &format!("drawing.shapes.{index}.radii")]);
+        text(&out.stdout).split_whitespace().collect::<String>()
+    };
+    assert_eq!(get(), "[0.0,-4.0,6.0,0.0]");
+    let out = chipload(&["shape", "fillet", p, &id, "--radius", "-3", "--corner", "0"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert_eq!(get(), "[-3.0,-4.0,6.0,0.0]");
+    // Too deep for its corner's sides: the most that corner can take.
+    let out = chipload(&[
+        "shape", "fillet", p, &id, "--radius", "-50", "--corner", "3",
+    ]);
+    assert!(!out.status.success());
+    assert!(
+        text(&out.stderr).contains("at most 27"),
+        "{}",
+        text(&out.stderr)
+    );
+    // A rectangle's corner radius, negative.
+    let out = chipload(&[
+        "shape",
+        "add",
+        p,
+        "rectangle",
+        "--center",
+        "0,0",
+        "--length",
+        "60",
+        "--width",
+        "40",
+        "--corner-radius",
+        "-5",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+}

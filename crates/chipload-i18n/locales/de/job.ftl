@@ -393,4 +393,6 @@ job-radii-count = ein Radius pro Punkt: { $wanted }, erhalten { $got }
 job-radius-at-end = das Ende einer offenen Polylinie hat keine Ecke zum Runden
 job-radius-not-a-corner = die Seiten gehen glatt ineinander über oder laufen gerade weiter oder zurück: keine Ecke zum Runden
 job-radius-too-large = ist zu groß für die Seiten daneben: höchstens { $most }
+job-cove-beside-arc = eine Hohlkehle braucht zwei gerade Seiten: eine Seite dieser Ecke ist ein Bogen (ein positiver Radius rundet sie)
+job-cove-too-large = ist als Hohlkehle zu groß für die Seiten daneben: höchstens { $most } tief
 job-radii-and-corner-radius = entweder einen Eckenradius für alle Ecken angeben oder einen Radius pro Ecke (dann ist der Eckenradius 0)

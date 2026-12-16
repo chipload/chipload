@@ -393,4 +393,6 @@ job-radii-count = en radie per punkt: { $wanted }, fick { $got }
 job-radius-at-end = änden på en öppen polylinje har inget hörn att runda
 job-radius-not-a-corner = sidorna möts mjukt, eller fortsätter rakt fram eller rakt tillbaka: inget hörn att runda
 job-radius-too-large = är för stor för sidorna bredvid: högst { $most }
+job-cove-beside-arc = en hålkäl behöver två raka sidor: en sida av hörnet är en båge (en positiv radie rundar det)
+job-cove-too-large = är en för stor hålkäl för sidorna bredvid: högst { $most } djup
 job-radii-and-corner-radius = ange antingen en hörnradie för alla hörn eller en radie per hörn (då är hörnradien 0)

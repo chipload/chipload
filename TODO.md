@@ -82,8 +82,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    Snap button, View menu; Linux desktops take Alt+click). Next: the small drawing items,
    spec docs/specs/coves-segments-anchors.md approved (the user: "go ahead as
    recommended"): ~~the anchor picker in every form, its hidden third row~~ built;
-   ~~#25 Delete segment~~ built; left: #28 cove corners as negative radii (schema 45);
-   then the simulation's detail in the window (#28: the 4-million-cell cap gives
+   ~~#25 Delete segment~~ built; ~~#28 cove corners as negative radii (schema 45)~~
+   built; all local, not pushed; replies to #25/#28 when pushed. Then the simulation's detail in the window (#28: the 4-million-cell cap gives
    2 mm cells on a 1500 × 3000 board). #26 (import any G-code to simulate) declined as
    out of scope (CAMotics does it). #23 Chinese: waits for TonyCandy's PR (DCO).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_

@@ -1201,3 +1201,46 @@ fn deleting_a_segment_is_refused_where_nothing_would_be_left_or_none_is() {
     let not = delete_segment(&drawn_part(), circle, 0).unwrap_err();
     assert!(not.message().english().contains("editable points"));
 }
+
+#[test]
+fn a_negative_fillet_makes_coves() {
+    // docs/specs/coves-segments-anchors.md §1.3. S1: the turned 120 x 80 rectangle.
+    let job = drawn_part();
+    let one = cut_shape_corners(&job, 1, Some(2), Cut::Fillet(-10.0)).unwrap();
+    assert!(matches!(
+        geometry(&one, 1),
+        Geometry::Rectangle { radii, .. } if radii == &[0.0, 0.0, -10.0, 0.0]
+    ));
+    let all = cut_shape_corners(&job, 1, None, Cut::Fillet(-6.0)).unwrap();
+    assert!(matches!(
+        geometry(&all, 1),
+        Geometry::Rectangle { corner_radius, radii, .. } if *corner_radius == -6.0 && radii.is_empty()
+    ));
+    // Too deep: refused with the size that fits.
+    let err = cut_shape_corners(&job, 1, Some(0), Cut::Fillet(-90.0)).unwrap_err();
+    assert!(
+        err.message().english().contains("cove is too large")
+            && err.message().english().contains("at most 80"),
+        "{}",
+        err.message().english()
+    );
+    // A polyline beside an arc: every corner means the corners between straight sides;
+    // the corner beside the arc alone is refused.
+    let bracket = with_polyline(
+        true,
+        vec![[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0]],
+        vec![0.0, 0.5, 0.0, 0.0],
+        Vec::new(),
+    );
+    let coved = cut_shape_corners(&bracket, 9, None, Cut::Fillet(-3.0)).unwrap();
+    assert!(matches!(
+        geometry(&coved, 9),
+        Geometry::Polyline { radii, .. } if radii == &[-3.0, 0.0, 0.0, -3.0]
+    ));
+    let err = cut_shape_corners(&bracket, 9, Some(1), Cut::Fillet(-3.0)).unwrap_err();
+    assert!(
+        err.message().english().contains("beside an arc"),
+        "{}",
+        err.message().english()
+    );
+}

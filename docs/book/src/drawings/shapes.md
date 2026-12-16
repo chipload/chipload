@@ -186,6 +186,16 @@ DXF first, [Explode](several.md)).
   leaves rounded corners as they are.
   `chipload shape fillet P 3 --radius 2 [--corner 0]`, `chipload shape chamfer P 3
   --distance 1`.
+- **Coves:** a negative *Radius* in Fillet cuts the corner away inwards instead: an arc of
+  that size centred on the corner, from that far back along one side to as far along the
+  other, round through the shape (a "ticket" corner; at an inner corner it goes three
+  quarters round). Shift+click coves every corner between two straight sides; a cove needs
+  straight sides, so a corner beside an arc is refused. Every radius field takes a
+  negative value the same way (a rectangle's *Corner radius*, *Each corner*, a polyline's
+  *Radius* column), and so does the command line: `chipload shape fillet P 3 --radius -5`,
+  `--corner-radius -5`, `--radii "0 -5 0 -5"`. A cove is an inside corner for the tool
+  outside the shape: a cutter larger than the cove can't reach into it, and the
+  simulation shows what it leaves.
 - **Fillet between two shapes:** two open drawn polylines (lines and arcs too) that meet,
   cross or fall short are joined by a round: each is trimmed or extended to it, on the
   part you pick, and they join into one polyline as after a Trim when they're on one

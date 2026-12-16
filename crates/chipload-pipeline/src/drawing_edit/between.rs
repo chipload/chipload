@@ -94,6 +94,10 @@ pub fn fillet_between(
     let size = match how {
         Between::Fillet(r) | Between::Chamfer(r) => r,
     };
+    // A cove is made at one shape's corner (docs/specs/coves-segments-anchors.md §1.1).
+    if matches!(how, Between::Fillet(r) if r < 0.0) {
+        return Err(refused(Message::new("pipeline-between-cove")));
+    }
     if !(size.is_finite() && size >= 0.0) {
         return Err(refused(Message::new("pipeline-corner-size")));
     }

@@ -25,7 +25,7 @@ shape-form-delete-hover = Las operaciones que la usan quedan marcadas hasta que 
 shape-form-polyline-help = En el lienzo: arrastra un cuadrado para mover un punto (Shift: pasos de 15°) · Ctrl+clic en cuadrados elige varios; arrastra uno para moverlos juntos · arrastra una línea (o su tirador redondo central) para mover ese segmento · Ctrl+arrastrar inserta ahí un punto nuevo · Shift+arrastrar curva el segmento en un arco (curvatura) · el cuadro discontinuo la mueve, la gira y la escala · Alt: sin ajuste
 
 shape-form-corner-radius = Radio de esquina
-shape-form-corner-radius-hover = Redondea las cuatro esquinas; como máximo la mitad del lado más corto
+shape-form-corner-radius-hover = Redondea las cuatro esquinas; como máximo la mitad del lado más corto. Negativo: mediacañas, cada esquina recortada por un arco centrado en ella
 # A button that sets the corner radius back to 0.
 shape-form-reset = Restablecer
 shape-form-sharp-corners = Esquinas vivas
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Hacia dónde apunta el primer vértice, en sent
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Elipse S{ $id }
 shape-form-corner-radius-column = Radio
-shape-form-corner-radius-column-hover = Un radio en una esquina la redondea con un arco tangente a ambos lados; el punto queda en la esquina viva. 0: viva
+shape-form-corner-radius-column-hover = Un radio en una esquina la redondea con un arco tangente a ambos lados; el punto queda en la esquina viva. 0: viva. Negativo: una mediacaña, la esquina recortada por un arco de ese tamaño centrado en ella (entre lados rectos)
 shape-form-corner-radius-none = Aquí no hay esquina que redondear: los lados se unen sin esquina, o siguen rectos o vuelven atrás
 shape-form-corners = Esquinas
 shape-form-each-corner = Cada esquina

@@ -1398,3 +1398,24 @@ fn the_circle_and_ellipse_share_a_ribbon_button() {
         "the way it was drawn last"
     );
 }
+
+#[test]
+fn a_negative_fillet_radius_coves_a_corner() {
+    // docs/specs/coves-segments-anchors.md §1.3: the triangle's corner, a 2 mm cove.
+    use super::modify::ModifyTool;
+    let mut app = drawn_part();
+    app.view.scale = 10.0;
+    app.start_modify(ModifyTool::Fillet);
+    app.canvas_tools.fillet_radius = -2.0;
+    app.modify_click(None, (110.2, 65.1), false, (false, false));
+    let shape = app.shape(3).unwrap();
+    let Geometry::Polyline { radii, .. } = &shape.geometry else {
+        panic!("the triangle, a polyline");
+    };
+    assert_eq!(radii.as_slice(), &[-2.0, 0.0, 0.0]);
+    // The cove's arc is centred on the corner.
+    assert!(shape.segments().iter().any(|s| matches!(
+        s,
+        chipload_job::PathSegment::Arc(a) if a.center == [110.0, 65.0] && (a.radius - 2.0).abs() < 1e-9
+    )));
+}

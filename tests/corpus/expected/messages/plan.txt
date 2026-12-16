@@ -1925,6 +1925,24 @@ Chip load (at the cutting feed):
 Planned … moves.
 --- stderr
 
+$ chipload plan tests/corpus/jobs/v45/coves.chipload
+exit 0
+--- stdout
+note: Operation 2 (Profile 1): cuts through, 0.500 mm into the spoilboard
+Operation 1: a ring starts at (-14.472, -6.633) (default)
+Operation 2: a ring starts at (-63.000, -48.000) (default)
+Estimated time: 6 min 33 s (cutting 6 min 27 s, rapids 3 s, spindle 3 s)
+Cut outline: 162.000 × 102.000 mm (X -81.000 … 81.000, Y -51.000 … 51.000, the tool included): the smallest stock that holds the job.
+  Operation 1 (Pocket 1): 2 min 19 s; cutting 3.4 m, plunging 12 mm, rapids 209 mm, 6 lifts
+  Operation 2 (Profile 1): 4 min 11 s; cutting 6.3 m, plunging 1 mm, rapids 73 mm, 1 lift
+  In all: cutting 9.6 m, plunging 13 mm, rapids 281 mm, 7 lifts.
+  At the programmed feeds (rapids at 5000 mm/min, assumed: set the machine's max feed for a better estimate); acceleration and corners make the real time longer.
+Chip load (at the cutting feed):
+  Operation 1 (Pocket 1): set the tool's flutes to see the chip load
+  Operation 2 (Profile 1): set the tool's flutes to see the chip load
+Planned … moves.
+--- stderr
+
 $ chipload plan tests/corpus/jobs/v5/drawn_part.chipload
 exit 0
 --- stdout

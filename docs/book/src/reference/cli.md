@@ -760,12 +760,12 @@ chipload shape add <PROJECT> <KIND> [OPTIONS]
 | `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
 | `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |
-| `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp) |
+| `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp); negative: coves of that size. |
 | `--points <POINTS>` | Polyline points, or the points a spline passes through: "X,Y X,Y ...". |
 | `--bulges <BULGES>` | Polyline bulges "B B ...", one per segment: tan(sweep / 4) as in DXF, 0 straight, 1 a counter-clockwise half circle, -1 clockwise (default: all straight); t: an arc going on smoothly from the segment before it (docs/specs/polyline-tangent-arcs.md) |
 | `--start-deg <START_DEG>` | An arc slot's start, degrees counter-clockwise from +X. |
 | `--end-deg <END_DEG>` | An arc slot's end, degrees: past the start goes counter-clockwise, before it clockwise. |
-| `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md) |
+| `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides. |
 | `--open` | The polyline or spline doesn't return to its first point. |
 | `--closed` | The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it) |
 | `--layer <LAYER>` |  |
@@ -795,12 +795,12 @@ chipload shape set <PROJECT> <ID> [OPTIONS]
 | `--length <LENGTH>` | Along the rectangle's or ellipse's own X axis. |
 | `--width <WIDTH>` | Along the rectangle's or ellipse's own Y axis. |
 | `--angle-deg <ANGLE_DEG>` | Rotation about the centre (a polygon: its first corner's angle from +X), degrees, counter-clockwise. |
-| `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp) |
+| `--corner-radius <CORNER_RADIUS>` | The radius of the rectangle's corners, at most half its shorter side (default 0: sharp); negative: coves of that size. |
 | `--points <POINTS>` | Polyline points, or the points a spline passes through: "X,Y X,Y ...". |
 | `--bulges <BULGES>` | Polyline bulges "B B ...", one per segment: tan(sweep / 4) as in DXF, 0 straight, 1 a counter-clockwise half circle, -1 clockwise (default: all straight); t: an arc going on smoothly from the segment before it (docs/specs/polyline-tangent-arcs.md) |
 | `--start-deg <START_DEG>` | An arc slot's start, degrees counter-clockwise from +X. |
 | `--end-deg <END_DEG>` | An arc slot's end, degrees: past the start goes counter-clockwise, before it clockwise. |
-| `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md) |
+| `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides. |
 | `--open` | The polyline or spline doesn't return to its first point. |
 | `--closed` | The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it) |
 | `--layer <LAYER>` |  |
@@ -958,7 +958,7 @@ chipload shape fillet <PROJECT> <ID> [OPTIONS]
 |---|---|
 | `<PROJECT>` | The project (.chipload) |
 | `<ID>` | The shape id (as `inspect` lists it, without the S) |
-| `--radius <RADIUS>` | The radius, mm (or with a unit); 0 makes a corner sharp, or two shapes meet in one. Required. |
+| `--radius <RADIUS>` | The radius, mm (or with a unit); 0 makes a corner sharp, or two shapes meet in one. Negative: a cove, the corner cut away by an arc of that size centred on it (between straight sides; docs/specs/coves-segments-anchors.md) Required. |
 | `--corner <CORNER>` | Only this corner: its point's number, from 0 (default: every corner) |
 | `--with <WITH>` | The second shape: a round between the two. |
 | `--keep <KEEP>` | With --with, twice: a point near the part of each shape to keep, "X,Y", in the shapes' order. Repeatable. |

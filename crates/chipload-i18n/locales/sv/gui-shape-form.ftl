@@ -25,7 +25,7 @@ shape-form-delete-hover = Operationer som använder den flaggas tills deras geom
 shape-form-polyline-help = På ritytan: dra en fyrkant för att flytta en punkt (Shift: 15°-steg) · Ctrl+klicka på fyrkanter för att välja flera, dra en för att flytta dem tillsammans · dra en linje (eller dess runda mitthandtag) för att flytta det segmentet · Ctrl+dra för att infoga en ny punkt där · Shift+dra för att böja segmentet till en båge (bukt) · den streckade rutan flyttar, vrider och skalar den · Alt: ingen fästning
 
 shape-form-corner-radius = Hörnradie
-shape-form-corner-radius-hover = Rundar alla fyra hörnen; högst halva den kortare sidan
+shape-form-corner-radius-hover = Rundar alla fyra hörnen; högst halva den kortare sidan. Negativ: hålkälar, varje hörn bortskuret av en båge med centrum i hörnet
 # A button that sets the corner radius back to 0.
 shape-form-reset = Återställ
 shape-form-sharp-corners = Skarpa hörn
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Dit första hörnet pekar, moturs från +X
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Ellips S{ $id }
 shape-form-corner-radius-column = Radie
-shape-form-corner-radius-column-hover = En radie i ett hörn rundar det med en båge som tangerar båda sidorna; punkten ligger kvar i det skarpa hörnet. 0: skarpt
+shape-form-corner-radius-column-hover = En radie i ett hörn rundar det med en båge som tangerar båda sidorna; punkten ligger kvar i det skarpa hörnet. 0: skarpt. Negativ: en hålkäl, hörnet bortskuret av en båge av den storleken med centrum i hörnet (mellan raka sidor)
 shape-form-corner-radius-none = Inget hörn att runda här: sidorna möts mjukt, eller fortsätter rakt fram eller rakt tillbaka
 shape-form-corners = Hörn
 shape-form-each-corner = Varje hörn

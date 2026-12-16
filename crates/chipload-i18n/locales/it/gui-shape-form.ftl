@@ -25,7 +25,7 @@ shape-form-delete-hover = Le lavorazioni che la usano vengono segnalate finché 
 shape-form-polyline-help = Nell'area di disegno: trascina un quadrato per spostare un punto (Shift: passi di 15°) · Ctrl+clic sui quadrati ne sceglie diversi, trascinane uno per spostarli insieme · trascina una linea (o la sua maniglia tonda centrale) per spostare quel segmento · Ctrl+trascina per inserirvi un nuovo punto · Shift+trascina per curvare il segmento in un arco (bulge) · il riquadro tratteggiato la sposta, la ruota e la scala · Alt: niente aggancio
 
 shape-form-corner-radius = Raggio angoli
-shape-form-corner-radius-hover = Arrotonda tutti e quattro gli angoli; al massimo metà del lato più corto
+shape-form-corner-radius-hover = Arrotonda tutti e quattro gli angoli; al massimo metà del lato più corto. Negativo: gusci, ogni angolo tolto da un arco centrato su di esso
 # A button that sets the corner radius back to 0.
 shape-form-reset = Ripristina
 shape-form-sharp-corners = Angoli vivi
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Dove punta il primo vertice, in senso antiorari
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Ellisse S{ $id }
 shape-form-corner-radius-column = Raggio
-shape-form-corner-radius-column-hover = Un raggio a un angolo lo arrotonda con un arco tangente a entrambi i lati; il punto resta all'angolo vivo. 0: vivo
+shape-form-corner-radius-column-hover = Un raggio a un angolo lo arrotonda con un arco tangente a entrambi i lati; il punto resta all'angolo vivo. 0: vivo. Negativo: un guscio, l'angolo tolto da un arco di quella misura centrato su di esso (tra lati dritti)
 shape-form-corner-radius-none = Nessun angolo da arrotondare qui: i lati si raccordano senza spigolo, o proseguono dritti o tornano indietro
 shape-form-corners = Angoli
 shape-form-each-corner = Ogni angolo

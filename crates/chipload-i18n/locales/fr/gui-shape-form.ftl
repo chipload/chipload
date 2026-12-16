@@ -25,7 +25,7 @@ shape-form-delete-hover = Les opérations qui l'utilisent sont signalées jusqu'
 shape-form-polyline-help = Sur le canevas : glisser un carré déplace un point (Shift : pas de 15°) · Ctrl+clic sur des carrés en choisit plusieurs, en glisser un les déplace ensemble · glisser une ligne (ou sa poignée ronde au milieu) déplace ce segment · Ctrl+glisser y insère un point · Shift+glisser courbe le segment en arc (bombé) · le cadre en pointillés la déplace, la tourne et la met à l'échelle · Alt : sans accrochage
 
 shape-form-corner-radius = Rayon des coins
-shape-form-corner-radius-hover = Arrondit les quatre coins ; au plus la moitié du petit côté
+shape-form-corner-radius-hover = Arrondit les quatre coins ; au plus la moitié du petit côté. Négatif : des gorges, chaque coin enlevé par un arc centré sur lui
 # A button that sets the corner radius back to 0.
 shape-form-reset = Réinitialiser
 shape-form-sharp-corners = Coins vifs
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = Où pointe le premier sommet, dans le sens anti
 shape-form-title-spline = Spline S{ $id }
 shape-form-title-ellipse = Ellipse S{ $id }
 shape-form-corner-radius-column = Rayon
-shape-form-corner-radius-column-hover = Un rayon à un coin l'arrondit d'un arc tangent aux deux côtés ; le point reste au coin vif. 0 : vif
+shape-form-corner-radius-column-hover = Un rayon à un coin l'arrondit d'un arc tangent aux deux côtés ; le point reste au coin vif. 0 : vif. Négatif : une gorge, le coin enlevé par un arc de cette taille centré sur lui (entre côtés droits)
 shape-form-corner-radius-none = Pas de coin à arrondir ici : les côtés se raccordent sans angle, ou continuent tout droit ou repartent en arrière
 shape-form-corners = Coins
 shape-form-each-corner = Chaque coin

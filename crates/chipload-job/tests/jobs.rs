@@ -651,7 +651,11 @@ fn drawn_shape_values_are_checked() {
         rectangle(4.0, 2.5),
         "corner_radius: at most 2 mm, half the shorter side, got 2.5",
     );
-    refused(rectangle(4.0, -1.0), "corner_radius: must be 0 or more");
+    // Negative: coves, at most half the shorter side too (docs/specs/coves-segments-anchors.md).
+    refused(
+        rectangle(4.0, -2.5),
+        "corner_radius: at most 2 mm, half the shorter side, got -2.5",
+    );
     refused(
         json!({"id": 1, "layer": "0", "kind": "rectangle", "center": [0.0, 0.0],
                "length": 10.0, "width": 4.0, "angle": 0.0}),
@@ -2821,7 +2825,7 @@ fn v34_to_v35_gives_a_vcarve_its_passes() {
 fn v41_to_v42_changes_only_the_version() {
     let v41 = raw("v41/nesting_demo.chipload");
     let mut current = migrate(v41.clone()).unwrap();
-    assert_eq!(current["schema_version"], json!(44));
+    assert_eq!(current["schema_version"], json!(45));
     current["schema_version"] = json!(41);
     assert_eq!(current, v41);
     load_job(&corpus().join("v41/nesting_demo.chipload")).unwrap();
@@ -2833,7 +2837,7 @@ fn v41_to_v42_changes_only_the_version() {
 fn v42_to_v43_changes_only_the_version() {
     let v42 = raw("v42/rounded.chipload");
     let mut current = migrate(v42.clone()).unwrap();
-    assert_eq!(current["schema_version"], json!(44));
+    assert_eq!(current["schema_version"], json!(45));
     current["schema_version"] = json!(42);
     assert_eq!(current, v42);
     load_job(&corpus().join("v42/rounded.chipload")).unwrap();
@@ -2915,11 +2919,22 @@ fn a_polylines_corner_radii_are_saved_loaded_and_checked() {
     beside["drawing"]["shapes"][0]["bulges"] = json!([0.0, 0.5, 0.0, 0.0]);
     let job = parse_job(beside, "p").unwrap();
     assert_eq!(job.drawing.shapes[0].segments().len(), 6);
-    // The wrong count, a negative one, too large for its sides, at an open polyline's end,
-    // where a half circle runs on from the side tangentially.
+    // A negative radius is a cove, since schema 45 (docs/specs/coves-segments-anchors.md
+    // §1): between straight sides, not beside an arc.
+    let mut coved = data.clone();
+    coved["drawing"]["shapes"][0]["radii"] = json!([0.0, -1.0, 0.0, 0.0]);
+    let job = parse_job(coved.clone(), "p").unwrap();
+    assert!(
+        matches!(&job.drawing.shapes[0].segments()[1], PathSegment::Arc(a) if (a.radius - 1.0).abs() < 1e-9)
+    );
+    coved["drawing"]["shapes"][0]["bulges"] = json!([0.5, 0.0, 0.0, 0.0]);
+    let err = parse_job(coved, "p").unwrap_err().to_string();
+    assert!(err.contains("a cove needs two straight sides"), "{err}");
+    // The wrong count, too large for its sides, a cove too deep, at an open polyline's
+    // end, where a half circle runs on from the side tangentially.
     for (field, value) in [
         ("radii", json!([0.0, 5.0])),
-        ("radii", json!([0.0, -1.0, 0.0, 0.0])),
+        ("radii", json!([0.0, -70.0, 0.0, 0.0])),
         ("radii", json!([0.0, 70.0, 0.0, 0.0])),
         ("closed", json!(false)),
         ("bulges", json!([0.0, 1.0, 0.0, 0.0])),
@@ -2940,7 +2955,7 @@ fn a_polylines_corner_radii_are_saved_loaded_and_checked() {
 fn v43_to_v44_changes_only_the_version() {
     let v43 = raw("v43/bracket.chipload");
     let mut current = migrate(v43.clone()).unwrap();
-    assert_eq!(current["schema_version"], json!(44));
+    assert_eq!(current["schema_version"], json!(45));
     current["schema_version"] = json!(43);
     assert_eq!(current, v43);
     load_job(&corpus().join("v43/bracket.chipload")).unwrap();
@@ -3059,4 +3074,16 @@ fn a_star_is_saved_loaded_and_checked() {
     bad["drawing"]["shapes"][0] = json!({"id": 1, "layer": "0", "kind": "circle",
         "center": [0.0, 0.0], "radius": 4.0, "inner": 2.0});
     assert!(parse_job(bad, "p").is_err());
+}
+
+/// docs/specs/coves-segments-anchors.md §1.2: schema 45 only bumps the version, so an
+/// older Chipload says a project with a cove (a negative radius) is from a newer version.
+#[test]
+fn v44_to_v45_changes_only_the_version() {
+    let v44 = raw("v44/star.chipload");
+    let mut current = migrate(v44.clone()).unwrap();
+    assert_eq!(current["schema_version"], json!(45));
+    current["schema_version"] = json!(44);
+    assert_eq!(current, v44);
+    load_job(&corpus().join("v44/star.chipload")).unwrap();
 }

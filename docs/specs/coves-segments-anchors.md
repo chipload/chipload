@@ -1,6 +1,7 @@
 # Spec: cove corners, deleting a segment, and Position by any point in every form
 
-Status: **draft, for review** (2026-12-16). From Madaa's issues #25 and #28.
+Status: **approved and built** (2026-12-16, the user: "go ahead as recommended": every
+decision as recommended). From Madaa's issues #25 and #28. See *As built* at the end.
 
 Three small drawing items:
 
@@ -164,3 +165,31 @@ Rectangles, polygons and stars, circles and ellipses show *Centre X, Y* instead.
 6. **Position replaces Centre** in the rectangle's, polygon's, circle's and ellipse's
    forms, with the middle square the shape's own centre. **Recommended:** one way to place
    any shape, nothing lost. Alternative: keep Centre and add Position as another row.
+
+## As built
+
+- **Position (§3):** one painted picker widget; *Position* replaces *Centre* in the
+  rectangle's, polygon's, circle's and ellipse's forms (`position_row` in shape_form.rs).
+- **Delete segment (§2):** `chipload_pipeline::drawing_edit::delete_segment`, the CLI's
+  `shape delete-segment P ID --segment N`, and the right-click item on a segment of the
+  selected polyline (disabled, with the hint, on a rectangle, polygon, circle or ellipse).
+  The status line names a new second piece; when an operation names the polyline by id,
+  a note says to add the piece to it.
+- **Coves (§1):** in `chipload_core::corners`: a negative radius is a cove (`cove`,
+  `most_cove`, `can_cove`; errors `CoveBesideArc` and `CoveTooLarge`, the latter with the
+  size that fits). Which side is the shape's inside: a closed path's orientation (its
+  signed area, an arc side counted by its middle point); an open polyline's, the side it
+  turns to at that corner, so its coves are always the convex kind. The sweep is π less the
+  turn on the inside: a quarter circle at a square's corner, three quarters at an inner
+  corner of an L.
+  - The Fillet tool's *Radius* takes negative values; Shift+click with one coves every
+    corner between straight sides and leaves the others. A cove between two shapes is
+    refused with its own message. A refusal names the most the clicked corner can take
+    (before, the first corner with a problem was reported, which could be a neighbour).
+  - The radius fields take negative values; the hovers say what one does. The radii are
+    typed with spaces on the command line (`--radii "0 -5 0 -5"`), as for fillets;
+    `--radius`, `--corner-radius` and `--radii` take a leading minus without `=`.
+  - Schema 45, the migration only changes the version (`v44_to_v45`, tested on the frozen
+    v44 star); golden `v45_coves`: a plaque with coved corners, profiled, around a pocket
+    with coves (one at an inner corner), a fillet and a sharp corner.
+  - Stretching a rectangle with a cove corner radius into a polyline keeps the coves.

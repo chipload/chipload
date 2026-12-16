@@ -199,6 +199,36 @@ fn rounded_corners(geometry: &Geometry) -> Option<Vec<f64>> {
     radii.iter().any(|&r| r != 0.0).then_some(radii)
 }
 
+/// The first refusal among a shape's corner `problems`, at corner `corner` first when one
+/// was asked for: a round or cove too large (with the most that fits), a cove beside an
+/// arc.
+fn radius_refusal(
+    id: u64,
+    corner: Option<usize>,
+    mut problems: Vec<chipload_core::corners::RadiusError>,
+) -> Option<Message> {
+    use chipload_core::corners::RadiusError;
+    problems.sort_by_key(|problem| Some(problem.at()) != corner);
+    problems.into_iter().find_map(|problem| match problem {
+        RadiusError::TooLarge { most, .. } => Some(
+            Message::new("pipeline-corner-too-large")
+                .arg("id", id)
+                .arg("most", Value::Length(most, Digits::Fixed(3))),
+        ),
+        RadiusError::CoveTooLarge { most, .. } => Some(
+            Message::new("pipeline-cove-too-large")
+                .arg("id", id)
+                .arg("most", Value::Length(most, Digits::Fixed(3))),
+        ),
+        RadiusError::CoveBesideArc(k) => Some(
+            Message::new("pipeline-cove-beside-arc")
+                .arg("id", id)
+                .arg("corner", k),
+        ),
+        RadiusError::End(_) | RadiusError::NotACorner(_) => None,
+    })
+}
+
 /// A rectangle's or polygon's corner `corner` (None: every corner) given radius `r`, the
 /// shape keeping its kind: a rectangle all alike takes it as its one corner radius, else
 /// as a radius per corner. Refused with the most that fits when the sides haven't room.
@@ -209,8 +239,9 @@ fn fillet_corners(
     corner: Option<usize>,
     r: f64,
 ) -> Result<Job, PipelineError> {
-    // 0: the corner sharp again (docs/specs/fillet-between-shapes.md decision 8).
-    if !(r.is_finite() && r >= 0.0) {
+    // 0: the corner sharp again (docs/specs/fillet-between-shapes.md decision 8); below
+    // 0 a cove (docs/specs/coves-segments-anchors.md §1).
+    if !r.is_finite() {
         return Err(refused(Message::new("pipeline-corner-size")));
     }
     let corners: Vec<[f64; 2]> = match geometry {
@@ -251,18 +282,8 @@ fn fillet_corners(
         bulges: &bulges,
         closed: true,
     };
-    if let Some(most) = chipload_core::corners::check(path, &radii)
-        .into_iter()
-        .find_map(|problem| match problem {
-            chipload_core::corners::RadiusError::TooLarge { most, .. } => Some(most),
-            _ => None,
-        })
-    {
-        return Err(refused(
-            Message::new("pipeline-corner-too-large")
-                .arg("id", id)
-                .arg("most", Value::Length(most, Digits::Fixed(3))),
-        ));
+    if let Some(message) = radius_refusal(id, corner, chipload_core::corners::check(path, &radii)) {
+        return Err(refused(message));
     }
     let all_alike = radii.iter().all(|&x| x == radii[0]);
     let new = match geometry.clone() {
@@ -326,8 +347,9 @@ fn fillet_polyline(
     corner: Option<usize>,
     r: f64,
 ) -> Result<Job, PipelineError> {
-    // 0: the corner sharp again (docs/specs/fillet-between-shapes.md decision 8).
-    if !(r.is_finite() && r >= 0.0) {
+    // 0: the corner sharp again (docs/specs/fillet-between-shapes.md decision 8); below
+    // 0 a cove (docs/specs/coves-segments-anchors.md §1).
+    if !r.is_finite() {
         return Err(refused(Message::new("pipeline-corner-size")));
     }
     let pts: Vec<(f64, f64)> = points.iter().map(|p| (p[0], p[1])).collect();
@@ -336,7 +358,10 @@ fn fillet_polyline(
         bulges,
         closed,
     };
-    let corners: Vec<usize> = (0..pts.len()).filter(|&k| path.turn(k).is_some()).collect();
+    // Coves only between straight sides: every corner means every such one.
+    let corners: Vec<usize> = (0..pts.len())
+        .filter(|&k| path.turn(k).is_some() && (r >= 0.0 || corner.is_some() || path.can_cove(k)))
+        .collect();
     let chosen = match corner {
         Some(k) if corners.contains(&k) => vec![k],
         Some(k) => {
@@ -359,18 +384,10 @@ fn fillet_polyline(
     for &k in &chosen {
         new_radii[k] = r;
     }
-    if let Some(most) = chipload_core::corners::check(path, &new_radii)
-        .into_iter()
-        .find_map(|problem| match problem {
-            chipload_core::corners::RadiusError::TooLarge { most, .. } => Some(most),
-            _ => None,
-        })
+    if let Some(message) =
+        radius_refusal(id, corner, chipload_core::corners::check(path, &new_radii))
     {
-        return Err(refused(
-            Message::new("pipeline-corner-too-large")
-                .arg("id", id)
-                .arg("most", Value::Length(most, Digits::Fixed(3))),
-        ));
+        return Err(refused(message));
     }
     reshape(
         job,

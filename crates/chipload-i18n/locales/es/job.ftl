@@ -394,4 +394,6 @@ job-radii-count = un radio por punto: { $wanted }, recibido { $got }
 job-radius-at-end = el extremo de una polilínea abierta no tiene esquina que redondear
 job-radius-not-a-corner = sus lados se unen sin esquina, o siguen rectos o vuelven atrás: no hay esquina que redondear
 job-radius-too-large = es demasiado grande para los lados vecinos: como mucho { $most }
+job-cove-beside-arc = una mediacaña necesita dos lados rectos: un lado de esta esquina es un arco (un radio positivo la redondea)
+job-cove-too-large = es una mediacaña demasiado grande para los lados vecinos: como mucho { $most } de profundidad
 job-radii-and-corner-radius = indique un radio para todas las esquinas o un radio por esquina (entonces el radio de esquina es 0)
