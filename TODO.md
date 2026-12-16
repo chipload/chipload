@@ -80,9 +80,10 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 0. **Issues triaged 2026-12-16** (the user: "go ahead as recommended"): ~~#21 RichAuto
    post~~ built; ~~#27 snapping off without Alt~~ built (docs/specs/snap-toggle.md: F9,
    Snap button, View menu; Linux desktops take Alt+click). Next: the small drawing items,
-   spec docs/specs/coves-segments-anchors.md **draft for the user's review** (#28 cove
-   corners as negative radii, schema 45; #25 Delete segment; the anchor picker in every
-   form, its hidden third row), then the simulation's detail in the window (#28: the 4-million-cell cap gives
+   spec docs/specs/coves-segments-anchors.md approved (the user: "go ahead as
+   recommended"): ~~the anchor picker in every form, its hidden third row~~ built;
+   ~~#25 Delete segment~~ built; left: #28 cove corners as negative radii (schema 45);
+   then the simulation's detail in the window (#28: the 4-million-cell cap gives
    2 mm cells on a 1500 × 3000 board). #26 (import any G-code to simulate) declined as
    out of scope (CAMotics does it). #23 Chinese: waits for TonyCandy's PR (DCO).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_

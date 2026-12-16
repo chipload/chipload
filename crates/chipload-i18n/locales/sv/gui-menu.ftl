@@ -205,6 +205,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Börja skära här
 edit-menu-start-here-hover = Varje operation som skär den här konturen börjar i den här punkten
 edit-menu-start-here-disabled-hover = Ingen operation med startpunkt skär den här konturen
+edit-menu-delete-segment = Ta bort segment
+edit-menu-delete-segment-hover = Ta bort det här segmentet: i en ände blir polylinjen kortare, i mitten blir den två, en sluten öppnas här
+edit-menu-delete-segment-disabled-hover = Högerklicka på ett segment i en polylinje. En rektangel, polygon, cirkel eller ellips behöver Gör punkterna redigerbara först
+edit-menu-segment-deleted = Segment i S{ $id } borttaget
+edit-menu-segment-split = S{ $id } är nu två: S{ $new } är den nya biten
 edit-menu-points-least = Formen behöver minst { $least } punkter: att ta bort dessa skulle lämna färre
 edit-menu-points-deleted = { $count ->
     [one] Punkten borttagen.

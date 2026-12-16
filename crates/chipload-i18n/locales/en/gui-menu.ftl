@@ -208,6 +208,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Start the cut here
 edit-menu-start-here-hover = Every operation that cuts this contour starts at this point
 edit-menu-start-here-disabled-hover = No operation with a start point cuts this contour
+edit-menu-delete-segment = Delete segment
+edit-menu-delete-segment-hover = Take this segment out: at an end the polyline gets shorter, in the middle it becomes two, a closed one opens here
+edit-menu-delete-segment-disabled-hover = Right-click a segment of a polyline. A rectangle, polygon, circle or ellipse needs Make editable points first
+edit-menu-segment-deleted = Segment of S{ $id } deleted
+edit-menu-segment-split = S{ $id } is now two: S{ $new } is the new piece
 edit-menu-points-least = The shape needs at least { $least } points: deleting these would leave fewer
 edit-menu-points-deleted = { $count ->
     [one] Point deleted.

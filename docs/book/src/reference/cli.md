@@ -1009,6 +1009,21 @@ chipload shape break <PROJECT> <ID> [OPTIONS]
 | `--at <AT>` | The point, "X,Y". Required. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
+### `chipload shape delete-segment`
+
+Delete one segment of a drawn polyline: at an end it gets shorter, in the middle it becomes two (the second piece a new shape), a closed one opens there (docs/specs/coves-segments-anchors.md §2)
+
+```text
+chipload shape delete-segment <PROJECT> <ID> [OPTIONS]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<PROJECT>` | The project (.chipload) |
+| `<ID>` | The shape id (as `inspect` lists it, without the S) |
+| `--segment <SEGMENT>` | The segment, 1 for the one from point 1 to point 2 (as `shape points` lists them) Required. |
+| `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
+
 ### `chipload shape union`
 
 Join closed drawn shapes into one: everything any of them covers. The result takes the first shape's id; the others go (docs/specs/drawing-editing.md §5)

@@ -23,6 +23,12 @@ impl ChiploadApp {
             self.drag.context_instance = at.and_then(|pos| self.context_instance_at(pos));
             self.drag.context_at = at.map(|pos| self.view.to_world(pos));
             self.drag.context_point = at.and_then(|pos| self.shape_point_at(pos));
+            self.drag.context_segment = match self.drag.context_point {
+                Some(_) => None,
+                None => at
+                    .and_then(|pos| self.polyline_segment_at(pos))
+                    .map(|(i, _)| i),
+            };
         }
         let context_instance = self.drag.context_instance;
         let mut instance_action = None;
@@ -34,6 +40,7 @@ impl ChiploadApp {
         let mut setup_action = None;
         let context_start = self.drag.context_start;
         let (context_at, context_point) = (self.drag.context_at, self.drag.context_point);
+        let context_segment = self.drag.context_segment;
         let (context_tab, context_ring) = (self.drag.context_tab, self.drag.context_ring);
         let picked = self
             .context_pick
@@ -102,7 +109,11 @@ impl ChiploadApp {
                         ui.close();
                         return;
                     }
-                    if context_point.is_some() {
+                    if self.segment_menu_items(ui, context_segment) {
+                        ui.close();
+                        return;
+                    }
+                    if context_point.is_some() || context_segment.is_some() {
                         ui.separator();
                     }
                     let before = ui.min_rect().height();

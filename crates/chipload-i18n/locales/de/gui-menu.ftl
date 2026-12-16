@@ -205,6 +205,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Schnitt hier beginnen
 edit-menu-start-here-hover = Jede Bearbeitung, die diese Kontur fräst, beginnt an diesem Punkt
 edit-menu-start-here-disabled-hover = Keine Bearbeitung mit Startpunkt fräst diese Kontur
+edit-menu-delete-segment = Segment löschen
+edit-menu-delete-segment-hover = Dieses Segment herausnehmen: am Ende wird die Polylinie kürzer, in der Mitte werden es zwei, eine geschlossene öffnet sich hier
+edit-menu-delete-segment-disabled-hover = Rechtsklick auf ein Segment einer Polylinie. Ein Rechteck, Polygon, Kreis oder eine Ellipse braucht zuerst Bearbeitbare Punkte erzeugen
+edit-menu-segment-deleted = Segment von S{ $id } gelöscht
+edit-menu-segment-split = S{ $id } ist jetzt zwei: S{ $new } ist das neue Stück
 edit-menu-points-least = Die Form braucht mindestens { $least } Punkte: nach dem Löschen wären es weniger
 edit-menu-points-deleted = { $count ->
     [one] Punkt gelöscht.

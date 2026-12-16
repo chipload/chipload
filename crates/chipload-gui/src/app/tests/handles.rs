@@ -280,3 +280,30 @@ fn with_snapping_off_a_drawing_click_lands_where_the_pointer_is() {
     h.run_steps(2);
     assert!(h.state().prefs.snap);
 }
+
+/// Delete segment, from the right-click on a segment of the selected polyline: the closed
+/// triangle opens there, one undo step (docs/specs/coves-segments-anchors.md §2).
+#[test]
+fn deleting_a_segment_opens_the_triangle_and_undoes_in_one_step() {
+    let mut app = drawn_part();
+    app.commit();
+    // S3 is the triangle (110, 65) (140, 65) (125, 95); its bottom side is segment 0.
+    app.click(Some(contour_of(&app, 3)), false);
+    draw_canvas(&mut app);
+    let (i, _) = app
+        .polyline_segment_at(app.view.to_screen((120.0, 65.0)))
+        .expect("on the bottom side");
+    assert!(app.delete_segment(i));
+    let Geometry::Polyline { closed, points, .. } = &app.shape(3).unwrap().geometry else {
+        panic!("polyline");
+    };
+    assert!(!closed);
+    assert_eq!(points[0], [140.0, 65.0]);
+    assert_eq!(points[2], [110.0, 65.0]);
+    app.commit();
+    app.undo();
+    assert!(matches!(
+        &app.shape(3).unwrap().geometry,
+        Geometry::Polyline { closed: true, .. }
+    ));
+}

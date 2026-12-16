@@ -205,6 +205,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Commencer la coupe ici
 edit-menu-start-here-hover = Chaque opération qui usine ce contour commence à ce point
 edit-menu-start-here-disabled-hover = Aucune opération avec point de départ n’usine ce contour
+edit-menu-delete-segment = Supprimer le segment
+edit-menu-delete-segment-hover = Retire ce segment : à une extrémité la polyligne raccourcit, au milieu elle devient deux, une fermée s'ouvre ici
+edit-menu-delete-segment-disabled-hover = Clic droit sur un segment d'une polyligne. Un rectangle, polygone, cercle ou ellipse demande d'abord Créer des points modifiables
+edit-menu-segment-deleted = Segment de S{ $id } supprimé
+edit-menu-segment-split = S{ $id } est maintenant en deux : S{ $new } est le nouveau morceau
 edit-menu-points-least = La forme a besoin d’au moins { $least } points : les supprimer en laisserait moins
 edit-menu-points-deleted = { $count ->
     [one] Point supprimé.

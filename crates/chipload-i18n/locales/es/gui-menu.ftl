@@ -205,6 +205,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Empezar el corte aquí
 edit-menu-start-here-hover = Cada operación que corta este contorno empieza en este punto
 edit-menu-start-here-disabled-hover = Ninguna operación con punto de inicio corta este contorno
+edit-menu-delete-segment = Borrar segmento
+edit-menu-delete-segment-hover = Quita este segmento: en un extremo la polilínea se acorta, en medio se vuelve dos, una cerrada se abre aquí
+edit-menu-delete-segment-disabled-hover = Clic derecho en un segmento de una polilínea. Un rectángulo, polígono, círculo o elipse necesita antes Crear puntos editables
+edit-menu-segment-deleted = Segmento de S{ $id } borrado
+edit-menu-segment-split = S{ $id } ahora son dos: S{ $new } es la pieza nueva
 edit-menu-points-least = La forma necesita al menos { $least } puntos: borrar estos dejaría menos
 edit-menu-points-deleted = { $count ->
     [one] Punto borrado.

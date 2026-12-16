@@ -213,6 +213,9 @@ impl ShapeAction {
             | ShapeAction::Break {
                 project, output, ..
             }
+            | ShapeAction::DeleteSegment {
+                project, output, ..
+            }
             | ShapeAction::Union {
                 project, output, ..
             }
@@ -514,6 +517,18 @@ fn change_shapes(
             lines.extend(edited.notes.iter().map(Message::english));
             (edited.job, lines)
         }),
+        ShapeAction::DeleteSegment { id, segment, .. } => {
+            let index = usize::try_from(segment - 1).unwrap_or(usize::MAX);
+            delete_segment(job, id, index).map(|edited| {
+                report.new_ids = Some(edited.new_ids.clone());
+                let mut lines = vec![format!("Deleted segment {segment} of S{id}.")];
+                if !edited.new_ids.is_empty() {
+                    lines.push(format!("Added shapes {}.", shape_names(&edited.new_ids)));
+                }
+                lines.extend(edited.notes.iter().map(Message::english));
+                (edited.job, lines)
+            })
+        }
         ShapeAction::Array {
             ids,
             columns,

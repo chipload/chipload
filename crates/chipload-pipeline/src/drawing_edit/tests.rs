@@ -1068,3 +1068,136 @@ fn shapes_become_polylines_with_editable_points_keeping_their_outline() {
     // A polyline already has points.
     assert!(editable_points(&job, 3).is_err());
 }
+
+/// A drawn polyline (id 9) added to the drawn part.
+fn with_polyline(closed: bool, points: Vec<[f64; 2]>, bulges: Vec<f64>, radii: Vec<f64>) -> Job {
+    let mut job = drawn_part();
+    let mut shape = job.drawing.shapes[2].clone();
+    shape.id = 9;
+    shape.geometry = Geometry::Polyline {
+        closed,
+        points,
+        bulges,
+        radii,
+    };
+    job.drawing.shapes.push(shape);
+    job.drawing.next_shape_id = 10;
+    job
+}
+
+#[test]
+fn deleting_a_segment_shortens_splits_or_opens_a_polyline() {
+    // docs/specs/coves-segments-anchors.md §2.
+    let zigzag = vec![
+        [0.0, 0.0],
+        [10.0, 0.0],
+        [10.0, 10.0],
+        [20.0, 10.0],
+        [20.0, 0.0],
+    ];
+    let open = with_polyline(
+        false,
+        zigzag.clone(),
+        vec![0.0, 0.5, 0.0, 0.0],
+        vec![0.0, 2.0, 2.0, 2.0, 0.0],
+    );
+    // The first segment: one point shorter, the new end sharp.
+    let first = delete_segment(&open, 9, 0).unwrap();
+    assert!(first.new_ids.is_empty());
+    assert_eq!(
+        geometry(&first.job, 9),
+        &Geometry::Polyline {
+            closed: false,
+            points: zigzag[1..].to_vec(),
+            bulges: vec![0.5, 0.0, 0.0],
+            radii: vec![0.0, 2.0, 2.0, 0.0],
+        }
+    );
+    // The last segment.
+    let last = delete_segment(&open, 9, 3).unwrap();
+    assert_eq!(
+        geometry(&last.job, 9),
+        &Geometry::Polyline {
+            closed: false,
+            points: zigzag[..4].to_vec(),
+            bulges: vec![0.0, 0.5, 0.0],
+            radii: vec![0.0, 2.0, 2.0, 0.0],
+        }
+    );
+    // A middle one: two pieces, the second new on the same layer.
+    let middle = delete_segment(&open, 9, 2).unwrap();
+    assert_eq!(middle.new_ids, [10]);
+    assert_eq!(
+        geometry(&middle.job, 9),
+        &Geometry::Polyline {
+            closed: false,
+            points: zigzag[..3].to_vec(),
+            bulges: vec![0.0, 0.5],
+            radii: vec![0.0, 2.0, 0.0],
+        }
+    );
+    // Its ends have no radius left: no radii at all.
+    assert_eq!(
+        geometry(&middle.job, 10),
+        &Geometry::Polyline {
+            closed: false,
+            points: zigzag[3..].to_vec(),
+            bulges: vec![0.0],
+            radii: Vec::new(),
+        }
+    );
+    let layer = |job: &Job, id: u64| {
+        job.drawing
+            .shapes
+            .iter()
+            .find(|s| s.id == id)
+            .unwrap()
+            .layer
+            .clone()
+    };
+    assert_eq!(layer(&middle.job, 10), layer(&middle.job, 9));
+
+    // A closed square opens at the deleted segment's end.
+    let square = with_polyline(
+        true,
+        vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+        vec![0.0, 0.0, 0.3, 0.0],
+        vec![1.0, 1.0, 1.0, 1.0],
+    );
+    let opened = delete_segment(&square, 9, 1).unwrap();
+    assert!(opened.new_ids.is_empty());
+    assert_eq!(
+        geometry(&opened.job, 9),
+        &Geometry::Polyline {
+            closed: false,
+            points: vec![[10.0, 10.0], [0.0, 10.0], [0.0, 0.0], [10.0, 0.0]],
+            bulges: vec![0.3, 0.0, 0.0],
+            radii: vec![0.0, 1.0, 1.0, 0.0],
+        }
+    );
+    // Deleting the closing segment keeps the points in order.
+    let closing = delete_segment(&square, 9, 3).unwrap();
+    assert!(matches!(
+        geometry(&closing.job, 9),
+        Geometry::Polyline { closed: false, points, .. } if points[0] == [0.0, 0.0] && points[3] == [0.0, 10.0]
+    ));
+}
+
+#[test]
+fn deleting_a_segment_is_refused_where_nothing_would_be_left_or_none_is() {
+    let line = with_polyline(false, vec![[0.0, 0.0], [10.0, 0.0]], vec![0.0], Vec::new());
+    let only = delete_segment(&line, 9, 0).unwrap_err();
+    assert!(only.message().english().contains("only one segment"));
+    let beyond = delete_segment(&line, 9, 1).unwrap_err();
+    assert!(beyond.message().english().contains("has no segment 2"));
+    // Not a polyline: give it editable points first.
+    let circle = drawn_part()
+        .drawing
+        .shapes
+        .iter()
+        .find(|s| !matches!(s.geometry, Geometry::Polyline { .. }))
+        .map(|s| s.id)
+        .unwrap();
+    let not = delete_segment(&drawn_part(), circle, 0).unwrap_err();
+    assert!(not.message().english().contains("editable points"));
+}

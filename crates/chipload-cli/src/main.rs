@@ -40,7 +40,7 @@ use chipload_pipeline::copies::{copies_text, instances_text, parts_lines, pitch_
 use chipload_pipeline::drawing_edit::{
     AlignTo, AlignWith, Between, Combine, Corners, Cut, End, OffsetSide, Polar, align_shapes,
     array_grid, array_linear, array_polar, break_shape, combine_shapes, cut_shape_corners,
-    distribute_shapes, extend_shape, fillet_between, offset_shapes, trim_shape,
+    delete_segment, distribute_shapes, extend_shape, fillet_between, offset_shapes, trim_shape,
 };
 use chipload_pipeline::estimate::{Lengths, estimate, estimate_lines};
 use chipload_pipeline::explode::join_shapes;

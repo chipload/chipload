@@ -20,6 +20,7 @@ mod between;
 mod combine;
 mod corners;
 mod offsets;
+mod segments;
 #[cfg(test)]
 mod tests;
 mod trim;
@@ -34,6 +35,7 @@ pub use combine::combine_shapes;
 pub use corners::{cut_shape_corners, editable_points, shape_corners, shown_cutters};
 pub(crate) use offsets::offset_geometry;
 pub use offsets::{OffsetSide, offset_at, offset_shapes};
+pub use segments::delete_segment;
 pub use trim::{
     break_shape, extend_shape, nearer_end, nearest_drawn, nearest_point, trim_preview, trim_shape,
 };

@@ -245,6 +245,60 @@ impl ChiploadApp {
         chosen
     }
 
+    /// *Delete segment* on segment `segment` of the selected polyline (right-clicked), or
+    /// shown disabled on a drawn shape that needs editable points first
+    /// (docs/specs/coves-segments-anchors.md §2). True when chosen.
+    pub(super) fn segment_menu_items(&mut self, ui: &mut egui::Ui, segment: Option<usize>) -> bool {
+        if segment.is_none() && self.points_to_make().is_none() {
+            return false;
+        }
+        let clicked = ui
+            .add_enabled(
+                segment.is_some(),
+                egui::Button::new(t!(ui, "edit-menu-delete-segment")),
+            )
+            .on_hover_text(t!(ui, "edit-menu-delete-segment-hover"))
+            .on_disabled_hover_text(t!(ui, "edit-menu-delete-segment-disabled-hover"))
+            .clicked();
+        match segment {
+            Some(k) if clicked => {
+                self.delete_segment(k);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Segment `segment` of the selected polyline deleted, one undo step: shorter, in two
+    /// or opened. The status line names a new second piece.
+    pub(super) fn delete_segment(&mut self, segment: usize) -> bool {
+        let (Some(id), Some(job)) = (self.selected_shape(), self.job_with_operations()) else {
+            return false;
+        };
+        let result = chipload_pipeline::drawing_edit::delete_segment(&job, id, segment);
+        let quiet = result
+            .as_ref()
+            .ok()
+            .filter(|edited| edited.notes.is_empty())
+            .map(|edited| edited.new_ids.first().copied());
+        if !self.take_edit(result, &[id]) {
+            return false;
+        }
+        self.clear_points();
+        match quiet {
+            Some(Some(new)) => self.set_status(
+                t!(self, "edit-menu-segment-split", id = id, new = new),
+                STATUS_SECONDS,
+            ),
+            Some(None) => self.set_status(
+                t!(self, "edit-menu-segment-deleted", id = id),
+                STATUS_SECONDS,
+            ),
+            None => {}
+        }
+        true
+    }
+
     /// The point of the selected polyline or spline under screen point `pos`.
     pub(super) fn shape_point_at(&self, pos: egui::Pos2) -> Option<usize> {
         self.shape_handles()

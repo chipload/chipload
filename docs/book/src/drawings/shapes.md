@@ -334,6 +334,14 @@ holes on, a guide at 45°) and are **never cut**.
   the shape. Or right-click a point of the selected polyline or spline: *Delete point*
   (*Delete 3 points* on one of three picked). A polyline keeps at least 2 points, 3 when
   it is closed; the points table in its form deletes one too.
+- **Deleting a segment:** right-click a line or arc of the selected polyline, *Delete
+  segment*. At an end the polyline gets one point shorter; in the middle it becomes two
+  polylines, the second a new shape on the same layer (the status line gives its number:
+  an operation that names the shape by number doesn't take it until you add it); a closed
+  polyline opens there. A corner radius at a new end goes. A rectangle, polygon, circle or
+  ellipse needs *Make editable points* first. On the command line:
+  `chipload shape delete-segment P 3 --segment 2` (segments counted from 1, as the points
+  table counts points).
 - **Editable points on any shape:** a rectangle, polygon, star, circle or ellipse keeps its
   kind, so its size, corners and radius stay easy to change, and it has no points to drag.
   Right-click it, *Make editable points*: it becomes a polyline (a rectangle's or polygon's

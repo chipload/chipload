@@ -4509,3 +4509,47 @@ fn an_arabic_sign_is_written_right_to_left_and_aligned_right() {
     assert!(out.status.success(), "{}", text(&out.stderr));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_segment_of_a_polyline_is_deleted_from_the_command_line() {
+    // docs/specs/coves-segments-anchors.md §2.
+    let dir = temp_dir("delete-segment");
+    let project = dir.join("p.chipload");
+    std::fs::copy(corpus("jobs/v30/polygon.chipload"), &project).unwrap();
+    let p = path(&project);
+    let out = chipload(&[
+        "--json",
+        "shape",
+        "add",
+        p,
+        "polyline",
+        "--points",
+        "0,0 10,0 10,10 20,10",
+        "--open",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let value: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let id = value["ids"][0].as_u64().unwrap().to_string();
+    // The middle segment: two pieces, the second new.
+    let out = chipload(&[
+        "--json",
+        "shape",
+        "delete-segment",
+        p,
+        &id,
+        "--segment",
+        "2",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let value: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["ids"].as_array().unwrap().len(), 1);
+    // Each piece has one segment left: refused, and segment 0 doesn't exist.
+    let out = chipload(&["shape", "delete-segment", p, &id, "--segment", "1"]);
+    assert!(!out.status.success());
+    assert!(text(&out.stderr).contains("only one segment"));
+    assert!(
+        !chipload(&["shape", "delete-segment", p, &id, "--segment", "0"])
+            .status
+            .success()
+    );
+}

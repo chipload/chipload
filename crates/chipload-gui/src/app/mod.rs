@@ -386,6 +386,9 @@ struct Drag {
     context_at: Option<Point>,
     /// The point of the selected polyline or spline right-clicked (§3).
     context_point: Option<usize>,
+    /// The segment of the selected polyline right-clicked, when no point was
+    /// (docs/specs/coves-segments-anchors.md §2).
+    context_segment: Option<usize>,
     /// The instance right-clicked on the canvas, part and number, for its menu
     /// (docs/specs/canvas-handling.md §3).
     context_instance: Option<(u64, u32)>,

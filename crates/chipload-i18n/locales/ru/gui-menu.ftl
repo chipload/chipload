@@ -185,6 +185,11 @@ edit-menu-delete-points = { $count ->
 edit-menu-start-here = Начать резание здесь
 edit-menu-start-here-hover = Каждая операция, обрабатывающая этот контур, начинается в этой точке
 edit-menu-start-here-disabled-hover = Этот контур не обрабатывает ни одна операция с точкой начала
+edit-menu-delete-segment = Удалить сегмент
+edit-menu-delete-segment-hover = Убрать этот сегмент: на конце полилиния укоротится, в середине станет двумя, замкнутая разомкнётся здесь
+edit-menu-delete-segment-disabled-hover = Щёлкните правой кнопкой по сегменту полилинии. Прямоугольнику, многоугольнику, окружности или эллипсу сначала нужно Сделать точки редактируемыми
+edit-menu-segment-deleted = Сегмент S{ $id } удалён
+edit-menu-segment-split = S{ $id } теперь из двух частей: S{ $new } — новая
 edit-menu-points-least = Объекту нужно не меньше { $least } точек: после удаления их станет меньше
 edit-menu-points-deleted = { $count ->
     [one] Удалена { $count } точка.

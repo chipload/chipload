@@ -311,6 +311,21 @@ pub(crate) enum ShapeAction {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Delete one segment of a drawn polyline: at an end it gets shorter, in the middle it
+    /// becomes two (the second piece a new shape), a closed one opens there
+    /// (docs/specs/coves-segments-anchors.md §2).
+    DeleteSegment {
+        /// The project (.chipload).
+        project: PathBuf,
+        /// The shape id (as `inspect` lists it, without the S).
+        id: u64,
+        /// The segment, 1 for the one from point 1 to point 2 (as `shape points` lists them).
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+        segment: u64,
+        /// Where to write the result; default: the project itself.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Join closed drawn shapes into one: everything any of them covers. The result takes
     /// the first shape's id; the others go (docs/specs/drawing-editing.md §5).
     Union {
