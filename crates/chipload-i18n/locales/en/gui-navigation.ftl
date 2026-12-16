@@ -27,6 +27,8 @@ navigation-images = Images
 navigation-images-hover = The pictures traced into shapes, faintly over the stock
 navigation-grid = Grid
 navigation-grid-hover = Show the grid
+navigation-snap = Snap
+navigation-snap-hover = Points snap to the grid and to shapes. Off, they go exactly where the pointer is, as with Alt held
 
 # The orientation cube: its faces' labels are small capitals on the cube.
 navigation-cube-hover = Click a face to look at it

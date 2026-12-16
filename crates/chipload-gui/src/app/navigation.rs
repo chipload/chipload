@@ -351,6 +351,13 @@ impl ChiploadApp {
         {
             self.set_show_grid(!self.prefs.show_grid);
         }
+        let label = t!(ui, "navigation-snap");
+        if nav_button(ui, compact, Icon::Snap, &label, true, self.prefs.snap)
+            .on_hover_text(hover_keys(&t!(ui, "navigation-snap-hover"), Action::Snap))
+            .clicked()
+        {
+            self.set_snap(!self.prefs.snap);
+        }
     }
 
     /// The top right corner: the orientation cube in 3D, an X–Y sign in top view.

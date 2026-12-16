@@ -61,6 +61,7 @@ menu-z-scale = Échelle Z en 3D
 menu-reverse-orbit = Inverser la rotation gauche-droite en 3D
 menu-reverse-orbit-hover = Un glissement à gauche ou à droite déplace la vue autour du modèle, comme Chipload le faisait avant, au lieu de tourner le modèle avec la souris
 menu-show-grid = Afficher la grille
+menu-snap = Accrocher à la grille et aux formes
 menu-show-grid-hover = Lignes sur la grille d'accrochage, une plus marquée toutes les dix
 menu-show-rulers = Afficher les règles
 menu-show-rulers-hover = Des règles en haut et à gauche du canevas en vue de dessus : coordonnées du dessin, le curseur marqué

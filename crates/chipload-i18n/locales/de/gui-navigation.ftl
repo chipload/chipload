@@ -27,6 +27,8 @@ navigation-images = Bilder
 navigation-images-hover = Die in Formen nachgezeichneten Bilder, blass über dem Rohteil
 navigation-grid = Raster
 navigation-grid-hover = Das Raster zeigen
+navigation-snap = Fangen
+navigation-snap-hover = Punkte rasten am Raster und an Formen ein. Aus: Sie liegen genau am Mauszeiger, wie mit gedrückter Alt-Taste
 
 # The orientation cube: its faces' labels are small capitals on the cube.
 navigation-cube-hover = Eine Fläche anklicken, um auf sie zu schauen

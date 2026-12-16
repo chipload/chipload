@@ -35,6 +35,7 @@ shortcuts-generate = Beräkna verktygsbana och G-kod
 shortcuts-fit = Anpassa vyn
 shortcuts-top-view = Vy uppifrån
 shortcuts-grid = Visa eller dölj rutnätet
+shortcuts-snap = Slå på eller av fästning
 shortcuts-simulate = Simulera eller redigera
 shortcuts-measure = Mät: två klick ger avstånd och vinkel
 shortcuts-panels = Dölj alla paneler för största ritytan, eller ta tillbaka dem

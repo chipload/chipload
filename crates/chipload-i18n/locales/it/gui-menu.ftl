@@ -61,6 +61,7 @@ menu-z-scale = Scala Z in 3D
 menu-reverse-orbit = Inverti la rotazione sinistra-destra in 3D
 menu-reverse-orbit-hover = Un trascinamento a sinistra o a destra muove la vista intorno al modello, come faceva Chipload prima, invece di ruotare il modello con il mouse
 menu-show-grid = Mostra griglia
+menu-snap = Aggancia a griglia e forme
 menu-show-grid-hover = Linee sulla griglia di aggancio, una più marcata ogni dieci
 menu-show-rulers = Mostra righelli
 menu-show-rulers-hover = Righelli sui bordi superiore e sinistro dell'area di disegno in vista dall'alto: coordinate del disegno, il cursore segnato

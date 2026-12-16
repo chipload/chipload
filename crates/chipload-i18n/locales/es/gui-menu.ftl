@@ -61,6 +61,7 @@ menu-z-scale = Escala Z en 3D
 menu-reverse-orbit = Invertir el giro izquierda-derecha en 3D
 menu-reverse-orbit-hover = Arrastrar a izquierda o derecha mueve la vista alrededor del modelo, como hacía Chipload antes, en lugar de girar el modelo con el ratón
 menu-show-grid = Mostrar cuadrícula
+menu-snap = Ajustar a la cuadrícula y a las formas
 menu-show-grid-hover = Líneas en la cuadrícula de ajuste, una más marcada cada diez
 menu-show-rulers = Mostrar reglas
 menu-show-rulers-hover = Reglas en los bordes superior e izquierdo del lienzo en vista superior: coordenadas del dibujo, con el cursor marcado

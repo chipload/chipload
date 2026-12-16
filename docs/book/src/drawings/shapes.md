@@ -122,7 +122,11 @@ marked with a small diamond and named on the status bar ("intersection of #3 and
 - **On** a line or arc: the nearest point of it, when none of the others is near.
 
 The nearest of them wins; at the same spot, they count in the order above. Hold **Alt** to
-turn snapping off.
+turn snapping off for a moment. To turn it off until you turn it on again, press **F9**,
+click **Snap** (the magnet beside *Grid* at the canvas's edge) or untick *View > Snap to
+grid and shapes*: points then go exactly where the pointer is, with no button held. That
+is the way on Linux desktops that take Alt+click for moving windows. Chipload remembers
+the choice.
 
 ## Exact values
 

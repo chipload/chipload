@@ -27,6 +27,8 @@ navigation-images = Immagini
 navigation-images-hover = Le immagini vettorizzate in forme, tenui sopra il grezzo
 navigation-grid = Griglia
 navigation-grid-hover = Mostra la griglia
+navigation-snap = Aggancia
+navigation-snap-hover = I punti si agganciano alla griglia e alle forme. Disattivato, restano esattamente sotto il puntatore, come tenendo premuto Alt
 
 # The orientation cube: its faces' labels are small capitals on the cube.
 navigation-cube-hover = Clic su una faccia per guardarla

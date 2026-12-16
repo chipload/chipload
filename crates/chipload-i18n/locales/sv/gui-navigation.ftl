@@ -27,6 +27,8 @@ navigation-images = Bilder
 navigation-images-hover = Bilderna som spårats till former, svagt över ämnet
 navigation-grid = Rutnät
 navigation-grid-hover = Visa rutnätet
+navigation-snap = Fäst
+navigation-snap-hover = Punkter fäster mot rutnätet och mot former. Av: de hamnar exakt där pekaren är, som med Alt nedtryckt
 
 # The orientation cube: its faces' labels are small capitals on the cube.
 navigation-cube-hover = Klicka på en sida för att se mot den

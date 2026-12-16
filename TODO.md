@@ -77,6 +77,14 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    V-carve run already go together (guide says so now). The V-bit clears what the floor
    pass leaves in rings 0.05 mm ridge apart (docs/specs/vcarve-floor-cleanup.md, built
    2026-12-09, not pushed); Tom to try.
+0. **Issues triaged 2026-12-16** (the user: "go ahead as recommended"): ~~#21 RichAuto
+   post~~ built; ~~#27 snapping off without Alt~~ built (docs/specs/snap-toggle.md: F9,
+   Snap button, View menu; Linux desktops take Alt+click). Next: a spec for the small
+   drawing items (#25 delete a segment, the 3 × 3 anchor picker in every shape form and
+   its third row hidden; #28 cove corners: Fillet with a negative radius, Chamfer as an
+   arc), then the simulation's detail in the window (#28: the 4-million-cell cap gives
+   2 mm cells on a 1500 × 3000 board). #26 (import any G-code to simulate) declined as
+   out of scope (CAMotics does it). #23 Chinese: waits for TonyCandy's PR (DCO).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.

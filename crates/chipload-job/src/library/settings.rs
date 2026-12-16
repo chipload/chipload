@@ -48,6 +48,11 @@ pub struct AppSettings {
     /// (written before it existed): on.
     #[serde(default = "show_grid_default")]
     pub show_rulers: bool,
+    /// Points drawn or dragged on the canvas snap to the grid and to shapes; off, they go
+    /// where the pointer is, as with Alt held (docs/specs/snap-toggle.md). Missing (written
+    /// before it existed): on.
+    #[serde(default = "show_grid_default")]
+    pub snap: bool,
     /// In 3D, a left-right drag moves the view round the model, as before issue #16, instead
     /// of turning the model with the mouse (docs/specs/3d-view.md §3). Missing (written
     /// before it existed): off.
@@ -144,6 +149,7 @@ impl Default for AppSettings {
             setup_sheet: true,
             show_grid: true,
             show_rulers: true,
+            snap: true,
             reverse_orbit: false,
             units: Units::Mm,
             language: language_default(),

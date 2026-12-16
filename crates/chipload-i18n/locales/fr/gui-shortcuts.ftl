@@ -35,6 +35,7 @@ shortcuts-generate = Calculer le parcours d'outil et le G-code
 shortcuts-fit = Ajuster la vue
 shortcuts-top-view = Vue de dessus
 shortcuts-grid = Afficher ou masquer la grille
+shortcuts-snap = Activer ou désactiver l’accrochage
 shortcuts-simulate = Simuler ou modifier
 shortcuts-measure = Mesurer : deux clics donnent la distance et l'angle
 shortcuts-panels = Masquer tous les panneaux pour le plus grand canevas, ou les remettre

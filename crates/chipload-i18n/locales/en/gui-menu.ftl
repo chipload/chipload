@@ -61,6 +61,7 @@ menu-z-scale = Z scale in 3D
 menu-reverse-orbit = Reverse left-right orbit in 3D
 menu-reverse-orbit-hover = A left-right drag moves the view round the model, as Chipload did before, instead of turning the model with the mouse
 menu-show-grid = Show grid
+menu-snap = Snap to grid and shapes
 menu-show-grid-hover = Lines on the snap grid, a stronger one every ten
 menu-show-rulers = Show rulers
 menu-show-rulers-hover = Rulers along the canvas's top and left edges in top view: drawing coordinates, the cursor marked

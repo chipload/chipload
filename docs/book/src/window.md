@@ -186,6 +186,8 @@ colour theme: dark, or light grey.
   - Its fine lines are where clicks snap while drawing. A stronger line comes every ten.
   - It follows the zoom, and the status bar gives its step ("grid 5 mm").
   - **G** or *View > Show grid* hides it, and Chipload remembers that.
+  - **F9**, the **Snap** button or *View > Snap to grid and shapes* turns snapping to the
+    grid and the drawing off and on ([snapping](drawings/shapes.md#snapping)).
 - **Rulers** run along the canvas's top (X) and left (Y) edges in top view, in drawing
   coordinates (0 at the drawing origin, as the shapes' *Position* fields), in mm or inches
   as the app shows lengths; the unit is in their corner.

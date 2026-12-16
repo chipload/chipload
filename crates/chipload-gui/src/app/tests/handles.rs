@@ -221,3 +221,62 @@ fn ctrl_click_on_a_point_in_the_window_picks_it() {
     assert!(h.state().picked_points().is_empty());
     assert_eq!(h.state().selected_shape(), Some(3));
 }
+
+/// Snapping off (F9, View > Snap to grid and shapes): a drawing click lands where the
+/// pointer is, without Alt, which some Linux desktops take for moving the window (issue
+/// #27, docs/specs/snap-toggle.md).
+#[test]
+fn with_snapping_off_a_drawing_click_lands_where_the_pointer_is() {
+    let mut h = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(1200.0, 800.0))
+        .build_eframe(|_| {
+            let mut app = drawn_part();
+            app.fit_pending = true;
+            app
+        });
+    h.run_steps(6);
+    let click = |h: &mut egui_kittest::Harness<'_, ChiploadApp>, world: (f64, f64)| {
+        let at = h.state().view.to_screen(world);
+        h.hover_at(at);
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            h.run_steps(1);
+        }
+        h.run_steps(1);
+    };
+    let first = |h: &egui_kittest::Harness<'_, ChiploadApp>| {
+        h.state()
+            .sketch()
+            .and_then(|s| s.points.first().copied())
+            .expect("a point")
+    };
+    let off_grid = (20.37, 20.61);
+    // Snapping on (the default): the click lands on the grid.
+    assert!(h.state().prefs.snap);
+    h.state_mut().start_drawing(Tool::Polyline);
+    click(&mut h, off_grid);
+    let p = first(&h);
+    assert!(p != off_grid && (p.0 - off_grid.0).abs() < 1.0, "{p:?}");
+    h.state_mut().cancel_drawing();
+    // F9 turns it off: the click lands where the pointer is.
+    h.key_press(egui::Key::F9);
+    h.run_steps(2);
+    assert!(!h.state().prefs.snap);
+    h.state_mut().start_drawing(Tool::Polyline);
+    click(&mut h, off_grid);
+    let p = first(&h);
+    assert!(
+        (p.0 - off_grid.0).abs() < 1e-3 && (p.1 - off_grid.1).abs() < 1e-3,
+        "{p:?}"
+    );
+    h.state_mut().cancel_drawing();
+    h.key_press(egui::Key::F9);
+    h.run_steps(2);
+    assert!(h.state().prefs.snap);
+}

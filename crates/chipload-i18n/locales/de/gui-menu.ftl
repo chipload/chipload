@@ -61,6 +61,7 @@ menu-z-scale = Z-Maßstab in 3D
 menu-reverse-orbit = Links-rechts-Drehen in 3D umkehren
 menu-reverse-orbit-hover = Ein Ziehen nach links oder rechts bewegt die Ansicht um das Modell, wie früher in Chipload, statt das Modell mit der Maus zu drehen
 menu-show-grid = Raster zeigen
+menu-snap = Am Raster und an Formen fangen
 menu-show-grid-hover = Linien auf dem Fangraster, jede zehnte kräftiger
 menu-show-rulers = Lineale zeigen
 menu-show-rulers-hover = Lineale am oberen und linken Rand der Zeichenfläche in der Draufsicht: Zeichnungskoordinaten, der Mauszeiger markiert

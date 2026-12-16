@@ -118,6 +118,8 @@ pub enum Icon {
     Simulation,
     Measure,
     Grid,
+    /// Snapping: a magnet.
+    Snap,
     Toolpath,
     Part,
     Machine,
@@ -769,6 +771,29 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                 pen.line([(t, 0.1), (t, 0.9)]);
                 pen.line([(0.1, t), (0.9, t)]);
             }
+        }
+        Icon::Snap => {
+            // A horseshoe magnet, its poles down.
+            pen.poly(&[
+                (0.2, 0.85),
+                (0.2, 0.4),
+                (0.27, 0.22),
+                (0.42, 0.12),
+                (0.58, 0.12),
+                (0.73, 0.22),
+                (0.8, 0.4),
+                (0.8, 0.85),
+            ]);
+            pen.poly(&[
+                (0.38, 0.85),
+                (0.38, 0.42),
+                (0.45, 0.33),
+                (0.55, 0.33),
+                (0.62, 0.42),
+                (0.62, 0.85),
+            ]);
+            pen.line([(0.2, 0.7), (0.38, 0.7)]);
+            pen.line([(0.62, 0.7), (0.8, 0.7)]);
         }
         Icon::Toolpath => {
             pen.poly(&[

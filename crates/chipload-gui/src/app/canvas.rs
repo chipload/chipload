@@ -179,7 +179,10 @@ impl ChiploadApp {
         // opens its entry (docs/specs/drawing-input.md §6).
         let labels = self.dimension_labels(ui, &painter);
         self.fit_view(rect);
-        let keys = Keys::of(ui);
+        let mut keys = Keys::of(ui);
+        // Snapping off: every point goes where the pointer is, as with Alt held, for a
+        // desktop that takes Alt+click itself (issue #27, docs/specs/snap-toggle.md).
+        keys.alt |= !self.prefs.snap;
         self.update_corner_markers();
         // Simulate is a viewer: no handles to drag (docs/specs/edit-and-simulate.md §2).
         let editing = !self.display.simulate;

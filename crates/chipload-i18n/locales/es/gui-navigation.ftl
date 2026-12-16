@@ -27,6 +27,8 @@ navigation-images = Imágenes
 navigation-images-hover = Las imágenes vectorizadas en formas, tenues sobre el material
 navigation-grid = Cuadrícula
 navigation-grid-hover = Mostrar la cuadrícula
+navigation-snap = Ajustar
+navigation-snap-hover = Los puntos se ajustan a la cuadrícula y a las formas. Desactivado, quedan exactamente bajo el puntero, como con Alt pulsada
 
 # The orientation cube: its faces' labels are small capitals on the cube.
 navigation-cube-hover = Haz clic en una cara para mirarla

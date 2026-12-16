@@ -35,6 +35,7 @@ shortcuts-generate = Calcola il percorso utensile e il G-code
 shortcuts-fit = Adatta la vista
 shortcuts-top-view = Vista dall'alto
 shortcuts-grid = Mostra o nascondi la griglia
+shortcuts-snap = Attivare o disattivare l’aggancio
 shortcuts-simulate = Simula o modifica
 shortcuts-measure = Misura: due clic danno distanza e angolo
 shortcuts-panels = Nascondi tutti i pannelli per l'area di disegno più grande, o rimettili

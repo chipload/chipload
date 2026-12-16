@@ -61,6 +61,7 @@ menu-z-scale = Z-skala i 3D
 menu-reverse-orbit = Vänd vänster-höger-rotation i 3D
 menu-reverse-orbit-hover = Ett drag åt vänster eller höger flyttar vyn runt modellen, som Chipload gjorde förut, i stället för att vrida modellen med musen
 menu-show-grid = Visa rutnät
+menu-snap = Fäst mot rutnät och former
 menu-show-grid-hover = Linjer på fästrutnätet, en kraftigare var tionde
 menu-show-rulers = Visa linjaler
 menu-show-rulers-hover = Linjaler längs ritytans övre och vänstra kant i vy ovanifrån: ritningens koordinater, markören markerad

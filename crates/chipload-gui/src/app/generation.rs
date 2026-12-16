@@ -729,6 +729,12 @@ impl ChiploadApp {
         self.change_settings(|settings| settings.show_grid = on);
     }
 
+    /// Snapping on the canvas on or off (docs/specs/snap-toggle.md), remembered.
+    pub fn set_snap(&mut self, on: bool) {
+        self.prefs.snap = on;
+        self.change_settings(|settings| settings.snap = on);
+    }
+
     pub fn set_show_rulers(&mut self, on: bool) {
         self.prefs.show_rulers = on;
         self.change_settings(|settings| settings.show_rulers = on);

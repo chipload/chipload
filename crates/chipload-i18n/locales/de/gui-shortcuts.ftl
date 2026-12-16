@@ -35,6 +35,7 @@ shortcuts-generate = Werkzeugweg und G-Code berechnen
 shortcuts-fit = Die Ansicht einpassen
 shortcuts-top-view = Draufsicht
 shortcuts-grid = Das Raster zeigen oder ausblenden
+shortcuts-snap = Fangen ein- oder ausschalten
 shortcuts-simulate = Simulieren oder bearbeiten
 shortcuts-measure = Messen: zwei Klicks ergeben Abstand und Winkel
 shortcuts-panels = Alle Bereiche ausblenden für die größte Zeichenfläche, oder wieder einblenden

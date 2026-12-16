@@ -507,6 +507,14 @@ impl ChiploadApp {
         {
             self.set_show_grid(grid);
         }
+        let mut snap = self.prefs.snap;
+        if ui
+            .checkbox(&mut snap, with_keys(&t!(ui, "menu-snap"), Action::Snap))
+            .on_hover_text(t!(ui, "navigation-snap-hover"))
+            .changed()
+        {
+            self.set_snap(snap);
+        }
         let mut rulers = self.prefs.show_rulers;
         if ui
             .checkbox(&mut rulers, t!(ui, "menu-show-rulers"))

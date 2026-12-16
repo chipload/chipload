@@ -35,6 +35,7 @@ shortcuts-generate = Calcular la trayectoria y el código G
 shortcuts-fit = Ajustar la vista
 shortcuts-top-view = Vista superior
 shortcuts-grid = Mostrar u ocultar la cuadrícula
+shortcuts-snap = Activar o desactivar el ajuste
 shortcuts-simulate = Simular o editar
 shortcuts-measure = Medir: dos clics dan la distancia y el ángulo
 shortcuts-panels = Ocultar todos los paneles para el lienzo más grande, o volver a mostrarlos

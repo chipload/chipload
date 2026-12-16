@@ -35,6 +35,7 @@ shortcuts-generate = Generate the toolpath and G-code
 shortcuts-fit = Fit the view
 shortcuts-top-view = Top view
 shortcuts-grid = Show or hide the grid
+shortcuts-snap = Snapping on or off
 shortcuts-simulate = Simulate or edit
 shortcuts-measure = Measure: two clicks give the distance and angle
 shortcuts-panels = Hide every panel for the largest canvas, or bring them back

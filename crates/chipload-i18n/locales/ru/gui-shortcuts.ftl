@@ -30,6 +30,7 @@ shortcuts-generate = Рассчитать траектории и G-code
 shortcuts-fit = Вписать в окно
 shortcuts-top-view = Вид сверху
 shortcuts-grid = Показать или скрыть сетку
+shortcuts-snap = Включить или выключить привязку
 shortcuts-simulate = Симуляция или правка
 shortcuts-measure = Измерение: два щелчка задают расстояние и угол
 shortcuts-panels = Свернуть или развернуть боковые панели
