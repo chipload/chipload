@@ -80,10 +80,11 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
             ui.label(t!(ui, "shape-form-layer"));
             ui.add(TextEdit::singleline(&mut draft.layer).desired_width(140.0));
             ui.end_row();
+            let bounds = geometry_box(&draft.geometry);
             match &mut draft.geometry {
                 Geometry::Path { .. } => {}
                 Geometry::Circle { center, radius } => {
-                    centre_row(ui, center);
+                    position_row(ui, id, bounds, center);
                     ui.label(t!(ui, "shape-form-radius"));
                     ui.add(mm(radius));
                     ui.end_row();
@@ -96,7 +97,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     corner_radius,
                     radii,
                 } => {
-                    centre_row(ui, center);
+                    position_row(ui, id, bounds, center);
                     linked_size_rows(ui, id, length, width);
                     ui.label(t!(ui, "shape-form-angle"));
                     angle_field(ui, angle);
@@ -124,7 +125,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     radii,
                     inner,
                 } => {
-                    centre_row(ui, center);
+                    position_row(ui, id, bounds, center);
                     // A star (docs/specs/star.md §5): its points, inner radius and ratio.
                     let mut star = inner.is_some();
                     ui.label(t!(ui, "shape-form-star"));
@@ -223,7 +224,7 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     width,
                     angle,
                 } => {
-                    centre_row(ui, center);
+                    position_row(ui, id, bounds, center);
                     linked_size_rows(ui, id, length, width);
                     ui.label(t!(ui, "shape-form-angle"));
                     angle_field(ui, angle);
@@ -460,7 +461,7 @@ pub fn place_rows(
     ui.label(t!(ui, "shape-form-position"))
         .on_hover_text(t!(ui, "shape-form-position-hover"));
     ui.horizontal(|ui| {
-        edit = position_fields(ui, id, bounds);
+        edit = position_fields(ui, id, bounds, None);
     });
     ui.end_row();
     ui.label(t!(ui, "shape-form-size"))
@@ -531,6 +532,7 @@ fn position_fields(
     ui: &mut egui::Ui,
     id: egui::Id,
     bounds: ((f64, f64), (f64, f64)),
+    centre: Option<(f64, f64)>,
 ) -> Option<PlaceEdit> {
     use chipload_pipeline::anchors::BoxAnchor;
     let ((x0, y0), _) = bounds;
@@ -539,29 +541,11 @@ fn position_fields(
     let mut relative: bool = ui
         .data(|d| d.get_temp(shared.with("relative")))
         .unwrap_or(false);
-    egui::Grid::new(id.with("anchor-grid"))
-        .spacing(egui::vec2(1.0, 1.0))
-        .min_col_width(0.0)
-        .show(ui, |ui| {
-            for k in 0..BoxAnchor::ALL.len() {
-                let mark = if k == anchor { "■" } else { "□" };
-                let button = egui::Button::new(egui::RichText::new(mark).small())
-                    .small()
-                    .frame(false);
-                if ui
-                    .add(button)
-                    .on_hover_text(t!(ui, "shape-form-anchor-hover"))
-                    .clicked()
-                {
-                    anchor = k;
-                }
-                if k % 3 == 2 {
-                    ui.end_row();
-                }
-            }
-        });
+    anchor_picker(ui, &mut anchor).on_hover_text(t!(ui, "shape-form-anchor-hover"));
     let chosen = BoxAnchor::ALL.get(anchor).copied().unwrap_or_default();
-    let (ax, ay) = chosen.point(bounds);
+    // The middle square is the shape's own centre when it has one (a polygon's isn't its
+    // box's middle; docs/specs/coves-segments-anchors.md §3.2).
+    let (ax, ay) = anchor_point(chosen, bounds, centre);
     let mut edit = None;
     if relative {
         // Typed distances move the selection when the field is left, then show 0 again.
@@ -590,6 +574,87 @@ fn position_fields(
         d.insert_temp(shared.with("relative"), relative);
     });
     edit
+}
+
+/// Where anchor `chosen` is: a point of box `bounds`, or for the middle square the shape's
+/// own `centre` when it has one.
+pub(crate) fn anchor_point(
+    chosen: chipload_pipeline::anchors::BoxAnchor,
+    bounds: ((f64, f64), (f64, f64)),
+    centre: Option<(f64, f64)>,
+) -> (f64, f64) {
+    match (chosen, centre) {
+        (chipload_pipeline::anchors::BoxAnchor::Centre, Some(c)) => c,
+        _ => chosen.point(bounds),
+    }
+}
+
+/// The 3 × 3 anchor picker (docs/specs/coves-segments-anchors.md §3.1): nine squares
+/// painted in one box about two lines high, row by row from the top left as
+/// `BoxAnchor::ALL`, the chosen one `anchor` filled. One widget, so a form row can't clip
+/// part of it.
+pub(crate) fn anchor_picker(ui: &mut egui::Ui, anchor: &mut usize) -> egui::Response {
+    const SQUARE: f32 = 7.0;
+    const GAP: f32 = 3.0;
+    let side = 3.0 * SQUARE + 2.0 * GAP;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::click());
+    let square = |k: usize| {
+        let (col, row) = ((k % 3) as f32, (k / 3) as f32);
+        let min = rect.min + egui::vec2(col * (SQUARE + GAP), row * (SQUARE + GAP));
+        egui::Rect::from_min_size(min, egui::vec2(SQUARE, SQUARE))
+    };
+    if response.clicked()
+        && let Some(pos) = response.interact_pointer_pos()
+        && let Some(k) = (0..9).find(|&k| square(k).expand(GAP / 2.0).contains(pos))
+    {
+        *anchor = k;
+    }
+    let visuals = ui.style().interact(&response);
+    let painter = ui.painter_at(rect.expand(1.0));
+    for k in 0..9 {
+        let r = square(k);
+        if k == *anchor {
+            painter.rect_filled(r, 1.0, ui.visuals().selection.bg_fill);
+        }
+        painter.rect_stroke(
+            r,
+            1.0,
+            egui::Stroke::new(1.0, visuals.fg_stroke.color),
+            egui::StrokeKind::Inside,
+        );
+    }
+    response
+}
+
+/// *Position* in a rectangle's, polygon's, circle's or ellipse's form
+/// (docs/specs/coves-segments-anchors.md §3.2): the anchor picker over the outline's box
+/// `bounds`, its middle square the shape's `center`; a typed X, Y moves the centre.
+fn position_row(
+    ui: &mut egui::Ui,
+    id: u64,
+    bounds: Option<((f64, f64), (f64, f64))>,
+    center: &mut [f64; 2],
+) {
+    let Some(bounds) = bounds else {
+        return centre_row(ui, center);
+    };
+    ui.label(t!(ui, "shape-form-position"))
+        .on_hover_text(t!(ui, "shape-form-position-hover"));
+    let mut edit = None;
+    ui.horizontal(|ui| {
+        edit = position_fields(
+            ui,
+            egui::Id::new(("shape-place", id)),
+            bounds,
+            Some((center[0], center[1])),
+        );
+    });
+    ui.end_row();
+    if let Some(PlaceEdit::CornerTo(x, y)) = edit {
+        let ((x0, y0), _) = bounds;
+        center[0] += x - x0;
+        center[1] += y - y0;
+    }
 }
 
 /// How to edit a selected polyline on the canvas: shown under its form and in the status bar.

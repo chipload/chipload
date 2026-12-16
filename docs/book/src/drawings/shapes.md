@@ -388,6 +388,10 @@ holes on, a guide at 45°) and are **never cut**.
   - **Which point:** the small 3 × 3 picker before X and Y chooses the point of the box
     they give: a corner, the middle of a side, or the centre (the lower left to start
     with). To put a shape's top edge on Y = 0, pick a top square and type 0 in Y.
+  - **Every shape:** a rectangle's, polygon's, star's, circle's and ellipse's form have
+    the same *Position*, over the box round the outline (turned shapes included). There
+    the middle square is the shape's own centre: a pentagon's lies higher than its box's
+    middle.
   - **Relative:** tick it and X and Y show 0: a number typed moves the selection by that
     much, then they show 0 again.
   - On the command line: `chipload shape move P 3 --to 0,0 --anchor top` (`--dx --dy` to

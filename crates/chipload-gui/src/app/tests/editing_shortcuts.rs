@@ -222,3 +222,65 @@ fn the_right_click_menu_offers_cut_layer_and_properties_and_a_points_items() {
     assert!(harness.query_by_label("Delete point").is_some());
     assert!(harness.query_by_label("Start the cut here").is_some());
 }
+
+/// The anchor picker is one widget: each of its nine squares can be clicked, the bottom row
+/// too, which a form row used to hide (docs/specs/coves-segments-anchors.md §3.1).
+#[test]
+fn every_square_of_the_anchor_picker_can_be_clicked() {
+    let mut harness = egui_kittest::Harness::new_ui_state(
+        |ui, state: &mut (usize, egui::Rect)| {
+            let response = crate::shape_form::anchor_picker(ui, &mut state.0);
+            state.1 = response.rect;
+        },
+        (6, egui::Rect::NOTHING),
+    );
+    harness.run();
+    let rect = harness.state().1;
+    assert!(rect.height() >= 20.0, "about two lines high: {rect:?}");
+    for k in [8, 0, 4, 6, 2] {
+        let (col, row) = ((k % 3) as f32, (k / 3) as f32);
+        let at = rect.min + egui::vec2(3.5 + col * 10.0, 3.5 + row * 10.0);
+        harness.hover_at(at);
+        harness.run();
+        for pressed in [true, false] {
+            harness.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            harness.run();
+        }
+        assert_eq!(harness.state().0, k);
+    }
+}
+
+/// A shape's form places it by a point of its box; the middle square is the shape's own
+/// centre: a pentagon's isn't its box's middle (docs/specs/coves-segments-anchors.md §3.2).
+#[test]
+fn the_middle_square_is_the_shapes_own_centre() {
+    use crate::shape_form::{anchor_point, geometry_box};
+    use chipload_pipeline::anchors::BoxAnchor;
+    let pentagon = chipload_job::Geometry::Polygon {
+        center: [0.0, 0.0],
+        radius: 10.0,
+        sides: 5,
+        angle: std::f64::consts::FRAC_PI_2,
+        radii: Vec::new(),
+        inner: None,
+    };
+    let bounds = geometry_box(&pentagon).unwrap();
+    let middle = BoxAnchor::Centre.point(bounds);
+    assert!(
+        middle.1.abs() > 0.5,
+        "the box's middle is lower: {middle:?}"
+    );
+    assert_eq!(
+        anchor_point(BoxAnchor::Centre, bounds, Some((0.0, 0.0))),
+        (0.0, 0.0)
+    );
+    assert_eq!(
+        anchor_point(BoxAnchor::BottomLeft, bounds, Some((0.0, 0.0))),
+        bounds.0
+    );
+}
