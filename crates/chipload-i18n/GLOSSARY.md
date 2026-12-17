@@ -169,3 +169,51 @@ Raised by the translators, not yet applied; a native speaker who machines decide
 - **it:** onion skin *pelle* or *strato di fondo*; plunge *tuffo*; spoilboard also *martire*.
 - **sv:** flutes *antal skär* (not to mix with *finskär*); Browser *projektträd*; setup sheet
   *riggningsblad*; traced picture *vektoriserad bild*.
+
+## Chinese, Simplified (zh)
+
+Translated by a CNC machinist (ex-ArtCAM user, Baoyuan/LNC controller), tested on real
+machines by Chinese users. Use concise wording; buttons use short verbs/nouns. Keep
+controller commands, identifiers, file names and user names unchanged. Numbers display
+a decimal point; a decimal comma is not accepted in Chinese input.
+
+| English | 简体中文 |
+|---|---|
+| project / part / setup / operation | 项目 / 部件 / 装夹 / 工序 |
+| instance (a part placed again) / copies | 实例 / 副本 |
+| nest (place every instance on a board) / nesting | 排样 / 排样 |
+| piece (of a setup cut as a puzzle) / seam / joint / knob / finger | 拼块 / 接缝 / 拼接 / 拼图扣 / 榫指 |
+| drawing / layer / shape / contour | 图纸 / 图层 / 图形 / 轮廓 |
+| profile / pocket / island | 轮廓加工 / 挖槽 / 岛屿 |
+| slot / clearing | 槽 / 清料 |
+| cutting data / any material | 切削参数 / 任意材料 |
+| V-carve / follow path / surfacing | V 型雕刻 / 沿路径 / 表面铣 |
+| drill / helical bore | 钻孔 / 螺旋镗孔 |
+| stock / spoilboard / work zero | 毛坯 / 垫板 / 工件零点 |
+| back side / turn over / dowel pin | 背面 / 翻面 / 定位销 |
+| tool / end mill / V-bit | 刀具 / 立铣刀 / V 型刀 |
+| bull nose / corner radius | 圆鼻刀 / 圆角半径 |
+| spindle speed / feed / plunge feed | 主轴转速 / 进给 / 下刀进给 |
+| chip load / flutes | 每齿进给 / 刃数 |
+| step down / step over | 每层切深 / 步距 |
+| climb / conventional milling | 顺铣 / 逆铣 |
+| inside / outside / on the line | 内侧 / 外侧 / 沿线 |
+| tabs / onion skin | 连接桥 / 洋葱皮 |
+| ramp / helix entry | 斜坡 / 螺旋 |
+| finishing pass / oversize (clearance) | 精修 / 超切量 |
+| dogbone / T-bone | 狗骨让位 / T 形让位 |
+| rest machining / floor pass | 残料精修 / 槽底精修 |
+| toolpath / rapid move / safe height | 刀路 / 快移 / 安全高度 Z |
+| setup sheet / air cut | 工艺单 / 空切 |
+| Browser / construction geometry | 浏览器 / 构造线 |
+| relief / inlay | 浮雕 / 镶嵌 |
+| cove (negative fillet radius) | 内弧 |
+
+Notes:
+- **连接桥** (tabs): the bridges holding a part in the sheet. Also heard as 留桥;
+  连接桥 was chosen for clarity.
+- **超切量** (oversize/clearance) removes *more* material (a larger pocket or smaller
+  part) — the opposite sign of a "stock to leave" 预留量, which is never used.
+- **内弧** (cove) is a negative fillet radius cutting the corner inward; a positive
+  radius is 圆角.
+- Browser is kept as 浏览器 (the tree panel), not 资源管理器.

@@ -35,7 +35,7 @@ problems-field-part = 部件
 problems-field-side = 加工侧
 # The shapes an operation cuts.
 problems-field-geometry = 几何图形
-problems-field-tabs = 夹持位
+problems-field-tabs = 连接桥
 # $field: one of the names above; $problem: the problem's own words.
 problems-with-field = { $field }：{ $problem }
 

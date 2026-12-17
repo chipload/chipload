@@ -20,7 +20,7 @@ view-legend-cutting = 切削移动
 view-legend-rapid = 快移，位于毛坯上方
 view-legend-plunge = 刀具下刀处
 # A small bridge left uncut that holds the part in the stock.
-view-legend-tab = 夹持位
+view-legend-tab = 连接桥
 # Where a closed toolpath ring starts; the user can drag it.
 view-legend-ring-start = 环形刀路起点（拖动可移动）
 view-legend-corner = 拐角（点击可单独设置）

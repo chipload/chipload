@@ -102,7 +102,7 @@ sheet-column-operation = 工序
 sheet-column-depth = 深度
 sheet-column-feeds = 进给 / 下刀
 sheet-column-entry = 进刀
-sheet-column-tabs = 夹持位
+sheet-column-tabs = 连接桥
 sheet-column-time = 时间
 # A part's row over its operations, numbered from 1.
 sheet-part-row = 部件 { $number }：{ $name }
@@ -210,7 +210,7 @@ sheet-check = 校验：{ $finding }
 
 ## The picture's legend
 sheet-legend-file = 文件 { $number }（T{ $tool }）
-sheet-legend-tabs = 夹持位
+sheet-legend-tabs = 连接桥
 sheet-legend-grey = 灰色：部件。只显示切削移动，不含快移。
 
 ## The time
