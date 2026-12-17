@@ -56,22 +56,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - ~~the A11E post-processor (#20)~~: the `richauto` post, 2026-12-16 (#21);
    - Arabic in the window's text fields: the user tried it, 2026-12-06, and it seemed
      right ("no expert"); a native reader's word would settle it.
-0. **Issue #21, second round (Madaa, 2026-12-07):** ~~built~~ 2026-12-08
-   (docs/specs/points-and-board-corner.md): *Make editable points* / `shape points`, the
-   fillet's radius ready to type, the clicked point marked in the point list, *corner at
-   the drawing origin* offered again under *Fixed size*. Typing a line's angle was there
-   (`40<120`). Left: his G-code on the RichAuto A11 ("x+/y+ out of soft limit" with
-   grbl/mach3, Z stayed up with linuxcnc): the reply asks for his project, G-code, the
-   A11's origin and limits, and a lines-only test (helical arcs suspected); the A11E post
-   waits on it too. 2026-12-08 his files: the program is in range; the reference that runs
-   has CRLF line ends, no comments, no G4, a short header, and (despite its name) no arcs.
-   2026-12-09: four test files from his own program (richauto-tests.zip: CRLF; + no
-   comments; + no G4; + short header) for him to air-cut in order; then a `richauto` post
-   (a line-ending setting in post configs if CRLF matters). 2026-12-10 his air cuts: no
-   change; his new reference ramps with G1 Z and has flat G2 only: the A11 doesn't move Z
-   on an arc. ~~`richauto` post~~ built 2026-12-16 (docs/specs/richauto-post.md:
-   `helical_arcs = false` writes ramps as lines); Madaa to air-cut it. Then: pausing a
-   program to a restart point on the A11 (his GRBL program exited instead).
+0. **Issue #21 closed 2026-12-17:** Madaa air-cut and cut with the `richauto` post on
+   his A11 and it worked (photo on #21). Pausing a program and continuing on the A11 was
+   never answered; he is asked to open a new issue if it gives trouble.
 0. **Issue #24 (Tom, 2026-12-08):** V-carve between letters and an outline (raised letters):
    it works with a group. ~~The text Ctrl+clicked with an ellipse named letters by id~~ fixed
    2026-12-09 (docs/specs/texts-with-shapes.md: grouped for the operation, a profile of
