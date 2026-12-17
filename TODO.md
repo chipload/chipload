@@ -4,6 +4,20 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
+## Release 0.45.1 (draft notes, remove after publishing)
+
+Paste above the generated download text, then `---`.
+
+```markdown
+## Chipload 0.45.1
+
+A small fix for leaving letters out, reported by Tom (#31). Thank you!
+
+- **Leaving out of an operation you already have:** open the operation, then Ctrl+click a letter of the text it cuts (or one part of it, such as the hole of an A): it is left out of that operation at once, and Ctrl+click again puts it back. The operation stays open and Ctrl+Z undoes it. The same works for a picture, a DXF or a group the operation cuts. Before, a letter put back couldn't be left out again without selecting the text, Ctrl+clicking, opening the operation again and pressing *Use selection*.
+
+Projects are the same as in 0.45.0 (schema 45).
+```
+
 ## In progress
 
 - **0.45.1, a point release** (the user, 2026-12-17): issue #31 (Tom): with an operation
