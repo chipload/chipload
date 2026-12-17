@@ -4,27 +4,7 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
-## Release 0.45.1 (draft notes, remove after publishing)
-
-Paste above the generated download text, then `---`.
-
-```markdown
-## Chipload 0.45.1
-
-A small fix for leaving letters out, reported by Tom (#31). Thank you!
-
-- **Leaving out of an operation you already have:** open the operation, then Ctrl+click a letter of the text it cuts (or one part of it, such as the hole of an A): it is left out of that operation at once, and Ctrl+click again puts it back. The operation stays open and Ctrl+Z undoes it. The same works for a picture, a DXF or a group the operation cuts. Before, a letter put back couldn't be left out again without selecting the text, Ctrl+clicking, opening the operation again and pressing *Use selection*.
-
-Projects are the same as in 0.45.0 (schema 45).
-```
-
 ## In progress
-
-- **0.45.1, a point release** (the user, 2026-12-17): issue #31 (Tom): with an operation
-  open, Ctrl+click on a contour of the text, picture, DXF or group it cuts leaves it out of
-  that operation at once, and again puts it back (docs/specs/leave-out-shapes.md §5).
-  Before, it took four steps and the first click left the operation. Reply to Tom on #31
-  once released.
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
   setup sheet in English, German, French, Spanish, Italian, Swedish and Russian (machine-made
@@ -42,8 +22,9 @@ Projects are the same as in 0.45.0 (schema 45).
 
 ## State to remember
 
-- **Releases:** the latest published is 0.45.0 "Coves" (2026-12-17, issues #21/#25/#27/#28,
-  Chinese PRs #29/#30; its guide online), then 0.44.0 "Flat floors" (2026-12-10). 0.39.0's tag was moved three times before it built: Windows-only
+- **Releases:** the latest published is 0.45.1 (2026-12-17, issue #31: Ctrl+click leaves a
+  contour out of the open operation; its guide online), before it 0.45.0 "Coves" (2026-12-17,
+  issues #21/#25/#27/#28, Chinese PRs #29/#30), then 0.44.0 "Flat floors" (2026-12-10). 0.39.0's tag was moved three times before it built: Windows-only
   test failures, fixed in the tests (a temporary folder made again too soon; clicks at
   pixel positions that Windows' fonts move).
   Built by Actions from a `vX.Y.Z` tag: Linux and Windows x86_64 and ARM64, macOS
