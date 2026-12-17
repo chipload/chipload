@@ -16,6 +16,12 @@ impl ChiploadApp {
     /// A click on the canvas: `picked` is the contour hit (if any); `toggle` (Ctrl) adds or
     /// removes it instead of replacing the selection. Selections are kept as shape ids.
     pub fn click(&mut self, picked: Option<usize>, toggle: bool) {
+        if toggle
+            && let Some(contour) = picked
+            && self.leave_out_of_open_op(contour)
+        {
+            return;
+        }
         // Picking on the canvas shows what is picked, and only that (the user, 2026-10-28).
         // The selection stays when something else is opened, for an operation's Use selection.
         if picked.is_some() {
@@ -94,6 +100,59 @@ impl ChiploadApp {
         } else {
             CanvasSelection::Shapes(shapes)
         };
+    }
+
+    /// Ctrl+click on `contour` while an operation that cuts all of a DXF, picture, text or
+    /// group is open: the contour is left out of it, or put back, at once
+    /// (docs/specs/leave-out-shapes.md §5, issue #31). False when it doesn't apply, and the
+    /// click goes on as usual.
+    fn leave_out_of_open_op(&mut self, contour: usize) -> bool {
+        let Focus::Op(index) = self.focus else {
+            return false;
+        };
+        let Some(edit) = self.edit.as_ref() else {
+            return false;
+        };
+        let Some(select) = edit.job.operations.get(index).map(Operation::select) else {
+            return false;
+        };
+        let Some(of) = select.source else {
+            return false;
+        };
+        if select.layer.is_some() || select.shapes.is_some() {
+            return false;
+        }
+        let Some(hit) = self.contours.iter().find(|c| c.id == contour) else {
+            return false;
+        };
+        if !CanvasSelection::whole(of)
+            .ids(&self.contours, Some(&edit.job.drawing))
+            .contains(&hit.id)
+        {
+            return false;
+        }
+        let hit = with_twins(shapes_of(hit), &self.twins);
+        let mut left_out: BTreeSet<u64> = select.exclude.iter().copied().collect();
+        let back = hit.is_subset(&left_out);
+        if back {
+            left_out.retain(|s| !hit.contains(s));
+        } else {
+            left_out.extend(hit);
+        }
+        let selection = CanvasSelection::Whole { of, left_out };
+        let label = self.op_label(index);
+        if let Some(edit) = self.edit.as_mut() {
+            edit.set_geometry(index, &selection, &self.contours);
+        }
+        self.error_ops.remove(&index);
+        self.commit();
+        let text = if back {
+            t!(self, "app-back-in-op", op = label)
+        } else {
+            t!(self, "app-left-out-of-op", op = label)
+        };
+        self.set_status(text, super::STATUS_SECONDS);
+        true
     }
 
     #[cfg(test)]

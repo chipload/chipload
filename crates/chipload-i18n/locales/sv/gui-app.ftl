@@ -87,6 +87,8 @@ app-selection-model = modell { $id }
 app-selection-text = text { $id }
 # $source: one of the three texts above.
 app-selection-left-out = { $source }, { $count } utelämnade
+app-left-out-of-op = Utelämnad ur { $op }; Ctrl+klicka igen för att ta med den
+app-back-in-op = Med i { $op } igen
 app-selection-contours = konturer
 # Open contours (not closed) are not cut.
 app-open-not-cut = Öppna (fräses inte): { $list }

@@ -87,6 +87,9 @@ app-selection-model = model { $id }
 app-selection-text = text { $id }
 # $source: one of the three texts above.
 app-selection-left-out = { $source }, { $count } left out
+# Ctrl+click on a contour while its operation is open; $op: "Operation 1 (V-carve 1)".
+app-left-out-of-op = Left out of { $op }; Ctrl+click it again to put it back
+app-back-in-op = Back in { $op }
 app-selection-contours = contours
 # Open contours (not closed) are not cut.
 app-open-not-cut = Open (not cut): { $list }

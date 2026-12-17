@@ -216,8 +216,14 @@ one.
 ## Leaving letters out
 
 As with a picture: with the whole text selected, **Ctrl+click** a letter (or one part of it,
-such as the hole of an O) to leave it out of the operation, and again to put it back. A
-left-out letter is found again when the text changes size, place or font.
+such as the hole of an O) to leave it out of the operation you make next, and again to put
+it back.
+
+**For an operation you already have,** open it, then Ctrl+click the letter: it is left out
+of that operation at once, and Ctrl+click again puts it back. The operation stays open, its
+toolpath follows, and Ctrl+Z undoes it.
+
+A left-out letter is found again when the text changes size, place or font.
 
 ## Command line
 

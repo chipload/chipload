@@ -86,6 +86,8 @@ app-selection-model = 模型 { $id }
 app-selection-text = 文字 { $id }
 # $source: one of the three texts above.
 app-selection-left-out = { $source }，{ $count } 个未选中
+app-left-out-of-op = 已从{ $op }中排除；再次 Ctrl+点击可恢复
+app-back-in-op = 已恢复到{ $op }
 app-selection-contours = 轮廓
 # Open contours (not closed) are not cut.
 app-open-not-cut = 开放轮廓（不加工）：{ $list }

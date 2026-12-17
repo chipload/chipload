@@ -131,7 +131,8 @@ path…* takes the picture's path instead.
   with the picture. The image window's preview stays black and white: that is what the
   trace sees.
 - **Leaving shapes out:** with the picture selected, Ctrl+click a shape to leave it out of
-  the operation ([What an operation selects](several.md#what-an-operation-selects)).
+  the operation; with an operation open, Ctrl+click leaves it out of that operation at once
+  ([What an operation selects](several.md#what-an-operation-selects)).
 - **Operations:** clicking traced shapes on the canvas and adding an operation selects the
   whole image, not the shapes.
 

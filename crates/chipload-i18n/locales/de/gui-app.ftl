@@ -87,6 +87,8 @@ app-selection-model = Modell { $id }
 app-selection-text = Text { $id }
 # $source: one of the three texts above.
 app-selection-left-out = { $source }, { $count } ausgelassen
+app-left-out-of-op = Aus { $op } ausgelassen; Ctrl+Klick noch einmal nimmt es wieder auf
+app-back-in-op = Wieder in { $op }
 app-selection-contours = Konturen
 # Open contours (not closed) are not cut.
 app-open-not-cut = Offen (nicht gefräst): { $list }

@@ -6,6 +6,12 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 
 ## In progress
 
+- **0.45.1, a point release** (the user, 2026-12-17): issue #31 (Tom): with an operation
+  open, Ctrl+click on a contour of the text, picture, DXF or group it cuts leaves it out of
+  that operation at once, and again puts it back (docs/specs/leave-out-shapes.md §5).
+  Before, it took four steps and the first click left the operation. Reply to Tom on #31
+  once released.
+
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
   setup sheet in English, German, French, Spanish, Italian, Swedish and Russian (machine-made
   from `crates/chipload-i18n/GLOSSARY.md`; Russian since PR #11), and Simplified Chinese

@@ -62,6 +62,15 @@ the same problem.
   contours unselected.
 - **The Browser** shows the DXF's or picture's row selected.
 - **A new operation** gets `{"image": 1, "exclude": [...]}`. *Use selection* does too.
+- **An open operation** (issue #31, 2026-12-17): while Properties shows an operation whose
+  geometry is all of a DXF, picture, text or group (no layer, no shapes), Ctrl+click on
+  one of that source's contours leaves it out of the operation, and Ctrl+click again puts
+  it back. It changes the operation at once, as one undo step; Properties stays on the
+  operation, the canvas selection doesn't change, and the status line says "Left out
+  of Operation 1 (V-carve 1)" or "Back in Operation 1 (V-carve 1)". Ctrl+click anywhere
+  else, or with anything else open, goes on as above. Before this, changing what an existing operation leaves out
+  took four steps (click the text, Ctrl+click, open the operation again, *Use
+  selection*), and the first click took Properties away from the operation.
 
 ## 6. Command line
 

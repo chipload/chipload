@@ -125,6 +125,96 @@ fn clicking_a_letter_selects_the_text_and_a_v_carve_cuts_it() {
     assert!(!app.problems.is_empty());
 }
 
+/// Issue #31: with the V-carve open, Ctrl+click on a letter leaves it out of the operation
+/// at once, and again puts it back; Properties stay on the operation, and Ctrl+Z undoes it
+/// (docs/specs/leave-out-shapes.md §5).
+#[test]
+fn ctrl_click_on_a_letter_leaves_it_out_of_the_open_operation_and_puts_it_back() {
+    let (mut app, id) = with_text();
+    let index = app.add_operation(OpKind::Vcarve).unwrap();
+    app.focus = Focus::Op(index);
+    app.selection = CanvasSelection::Nothing;
+    let letter = app
+        .contours
+        .iter()
+        .find(|c| {
+            c.parts
+                .iter()
+                .all(|p| p.segment.from == Some(ShapeFrom::Text(id)))
+        })
+        .unwrap();
+    let shapes: Vec<u64> = crate::editor::shapes_of(letter).into_iter().collect();
+    let letter = letter.id;
+    let exclude = |app: &ChiploadApp| {
+        app.edit.as_ref().unwrap().job.operations[index]
+            .select()
+            .exclude
+            .clone()
+    };
+    app.click(Some(letter), true);
+    assert_eq!(exclude(&app), shapes);
+    assert_eq!(
+        app.focus,
+        Focus::Op(index),
+        "Properties stay on the operation"
+    );
+    assert_eq!(app.selection, CanvasSelection::Nothing);
+    let op = &app.edit.as_ref().unwrap().job.operations[index];
+    assert_eq!(op.select().text(), Some(id));
+    assert!(
+        crate::editor::geometry_summary(op, &app.contours, &crate::i18n::Language::En)
+            .contains("1 left out")
+    );
+    assert!(app.generate_and_wait(), "{:?}", app.report);
+    // Again: back in.
+    app.click(Some(letter), true);
+    assert!(exclude(&app).is_empty());
+    assert_eq!(app.focus, Focus::Op(index));
+    // Ctrl+Z: left out again.
+    app.undo();
+    assert_eq!(exclude(&app), shapes);
+    // With the text's properties open instead, Ctrl+click goes on as before: the selection.
+    app.focus = Focus::Text(id);
+    app.click(Some(letter), true);
+    assert_eq!(app.focus, Focus::Selection);
+    assert_eq!(exclude(&app), shapes);
+}
+
+/// An operation on chosen shapes, not a whole source, isn't changed by Ctrl+click.
+#[test]
+fn ctrl_click_leaves_an_operation_on_chosen_shapes_alone() {
+    let (mut app, id) = with_text();
+    let letter = app
+        .contours
+        .iter()
+        .find(|c| {
+            c.parts
+                .iter()
+                .all(|p| p.segment.from == Some(ShapeFrom::Text(id)))
+        })
+        .unwrap()
+        .id;
+    let index = app.add_operation(OpKind::Vcarve).unwrap();
+    let shapes =
+        CanvasSelection::of_contours(&[letter].into_iter().collect(), &app.contours, &app.twins);
+    let contours = app.contours.clone();
+    app.edit
+        .as_mut()
+        .unwrap()
+        .set_geometry(index, &shapes, &contours);
+    app.commit();
+    app.focus = Focus::Op(index);
+    let before = app.edit.as_ref().unwrap().job.operations[index]
+        .select()
+        .clone();
+    app.click(Some(letter), true);
+    assert_eq!(
+        app.edit.as_ref().unwrap().job.operations[index].select(),
+        &before
+    );
+    assert_eq!(app.focus, Focus::Selection);
+}
+
 #[test]
 fn dragging_a_texts_move_handle_moves_its_letters_as_one_undo_step() {
     use chipload_pipeline::box_handles::BoxHandle;

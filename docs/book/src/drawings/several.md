@@ -76,6 +76,9 @@ updated and the picture when it is traced again. In the app:
 - **Leaving some out:** with a whole DXF or picture selected, **Ctrl+click** a contour on the
   canvas to leave it out, and again to put it back. The selection then reads "image 1, 1
   left out", and the operation's selector gets `exclude`.
+- **Leaving some out of an operation you have:** open the operation (it cuts the whole DXF,
+  picture, text or group), then Ctrl+click a contour: it is left out of that operation at
+  once, and Ctrl+click again puts it back. Properties stay on the operation; Ctrl+Z undoes it.
 
 When a picture is traced again (a new size, place or setting), its shapes get new numbers.
 Left-out shapes are found again by where they sit in the picture, and the report says so.
