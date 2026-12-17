@@ -433,17 +433,27 @@ mod tests {
 
     proptest! {
         /// Every round touches both curves (its tangent points on them, r from its centre,
-        /// the centre on the asked sides) and leaves each tangentially.
+        /// the centre on the asked sides) and leaves each tangentially. Exactly, but where
+        /// the curves moved by r only come within the chaining tolerance of each other:
+        /// `crossings` counts that as touching (a circle 0.0003 mm off a line, issue found
+        /// by CI 2026-12-17), and the round is then right to that gap.
         #[test]
         fn every_round_is_tangent_to_both_curves(
             c1 in curve(), c2 in curve(), r in 0.1..20.0,
             s1 in prop_oneof![Just(1.0), Just(-1.0)], s2 in prop_oneof![Just(1.0), Just(-1.0)],
         ) {
             for round in rounds(&c1, s1, &c2, s2, r) {
+                let exact = 1e-6;
+                // How far the centre is off each moved curve: 0 but in a near touch.
+                let off = (c1.side(round.center) - s1 * r)
+                    .abs()
+                    .max((c2.side(round.center) - s2 * r).abs());
+                prop_assert!(off <= CHAIN_TOL_MM, "the centre {off} off a moved curve");
+                let tol = exact + off;
                 for (curve, side, touch) in [(c1, s1, round.first), (c2, s2, round.second)] {
-                    prop_assert!(curve.side(touch).abs() < 1e-6);
-                    prop_assert!((distance(round.center, touch) - r).abs() < 1e-6);
-                    prop_assert!((curve.side(round.center) - side * r).abs() < 1e-6);
+                    prop_assert!(curve.side(touch).abs() < exact);
+                    prop_assert!((distance(round.center, touch) - r).abs() < tol);
+                    prop_assert!((curve.side(round.center) - side * r).abs() < tol);
                 }
             }
         }

@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc d6d8ef491b1a9adb2376581fa2199a17aa0b244ada7c09843ba7e49fa5cc457a # shrinks to c1 = Circle { center: (21.55515007170459, 14.896562360946623), radius: 37.27966593570154 }, c2 = Line { a: (19.161493932319374, -22.32269640775444), b: (39.07375126280127, -24.194061686012557) }, r = 0.1, s1 = 1.0, s2 = -1.0
