@@ -26,7 +26,7 @@ toolpath-safe-z = safe_z { $safe } 必须高于毛坯顶面（Z { $top }）；z_
 toolpath-too-deep = 终止深度 { $end } 低于毛坯（厚 { $thickness }）{ $below }，超过允许值 { $allowed }（毛坯下最大切深）
 toolpath-clearance-radius = 超切量 { $clearance } 必须小于刀具半径 { $radius }
 toolpath-finish-radius = 精修余量 { $stock } 必须小于刀具半径 { $radius }
-toolpath-tab-height = 夹持位高度 { $height } 必须小于切深 { $cut }（终止深度减起始深度）
+toolpath-tab-height = 连接桥高度 { $height } 必须小于切深 { $cut }（终止深度减起始深度）
 # $field is "feed" or "plunge_feed", as written in the project file.
 toolpath-max-feed = { $field } { $feed } 超过机床最大进给 { $max }
 toolpath-helix-for-path = 螺旋进刀仅用于挖槽；沿路径可以斜坡切入（entry: ramp）
@@ -52,7 +52,7 @@ toolpath-holes-method = 方式为{ $method ->
    *[bore] bore（镗削），需要立铣刀
 }；而刀具 { $tool } 是{ $type }
 # Angles in degrees.
-toolpath-flank-not-centre-cutting = 刀具 { $tool } 不是中心切削刃，而夹持位侧边（{ $flank }°）比斜坡角度（{ $ramp }°）更陡；沿侧边下行即是斜坡，请把侧边角度调到不超过 { $ramp }°
+toolpath-flank-not-centre-cutting = 刀具 { $tool } 不是中心切削刃，而连接桥侧边（{ $flank }°）比斜坡角度（{ $ramp }°）更陡；沿侧边下行即是斜坡，请把侧边角度调到不超过 { $ramp }°
 toolpath-plunge-not-centre-cutting = 刀具 { $tool } 不是中心切削刃，而此工序垂直下刀；请改为斜坡切入（entry: ramp），或使用中心切削刀具
 toolpath-ramp-too-short = 刀具 { $tool } 不是中心切削刃，斜坡只能在长度不小于刀具直径（{ $diameter }）的路径上进行；此路径长 { $length }：请使用中心切削刀具
 
@@ -125,7 +125,7 @@ toolpath-rest-pass-plunge = 用刀具 { $tool } 垂直下刀，而它未标记�
 toolpath-tool-returns = 刀具 { $tool } 在 { $groups } 组中使用（工序 { $operations }）；把它们排在一起可省一次换刀
 toolpath-vbit-no-tip = 刀具 { $tool } 未设刀尖直径；V 型雕刻将按尖刀处理
 # Angles in degrees.
-toolpath-flank-unknown-centre-cutting = 夹持位侧边（{ $flank }°）比斜坡角度（{ $ramp }°）更陡；刀具 { $tool } 未标记 center_cutting，请确认它是中心切削刀具
+toolpath-flank-unknown-centre-cutting = 连接桥侧边（{ $flank }°）比斜坡角度（{ $ramp }°）更陡；刀具 { $tool } 未标记 center_cutting，请确认它是中心切削刀具
 
 ## Planning notes: profiles
 
@@ -134,11 +134,11 @@ toolpath-narrow-loops = 刀具放不进狭窄处；将分 { $loops } 圈分别�
 # $point is a start point the user set ("(10.000, 5.000) mm").
 toolpath-start-far-contour = 起刀点 { $point } 距轮廓 #{ $contour } 有 { $distance }；将使用最近点
 toolpath-start-twice-contour = 起刀点 { $point } 也落在轮廓 #{ $contour } 上，而它已有起刀点；此点被忽略
-toolpath-tabs-inside = 内侧轮廓上的夹持位会夹住切下的芯料
+toolpath-tabs-inside = 内侧轮廓上的连接桥会夹住切下的芯料
 # $contours is a list of contour numbers ("#3, #4").
-toolpath-tabs-on-curves = 轮廓 { $contours } 上的部分夹持位落在拐角或曲线上（附近没有直线段）
+toolpath-tabs-on-curves = 轮廓 { $contours } 上的部分连接桥落在拐角或曲线上（附近没有直线段）
 # $pairs lists the tabs that meet, by number ("1 and 2, 3 and 4"); $flank is in degrees.
-toolpath-tabs-joined = 夹持位 { $pairs } 在顶面以下相接（侧边 { $flank }°）：它们合并为一个较长的夹持位
+toolpath-tabs-joined = 连接桥 { $pairs } 在顶面以下相接（侧边 { $flank }°）：它们合并为一个较长的连接桥
 toolpath-finish-lap-cuts = 精修圈在拐角或狭窄处最多切掉 { $most }（精修余量 { $stock }）
 # A pocket's finishing pass (docs/specs/pocket-finish.md §5); $at is a point.
 toolpath-pocket-finish-narrow = 挖槽在 { $at } 附近太窄，无法在留 { $wall } 侧壁余量的情况下粗加工：请调低侧壁余量，或换更小的刀具
@@ -310,21 +310,21 @@ toolpath-error-offset-verification = 偏移校验失败（路径与轮廓的距�
 # $farthest is how far the finishing lap runs from the roughing path.
 toolpath-error-roughing-reach = 粗加工够不到部分侧壁（精修圈距粗加工路径 { $farthest }，超过一个刀具半径）：请减小精修余量或换更小的刀具
 # $fits is how many tabs would fit.
-toolpath-error-tabs-fit = { $count } 个宽 { $width } 的夹持位放不进长 { $length } 的路径（{ $fits ->
+toolpath-error-tabs-fit = { $count } 个宽 { $width } 的连接桥放不进长 { $length } 的路径（{ $fits ->
     [0] 一个都放不下
    *[other] 最多容纳 { $fits } 个
 }）
-toolpath-tab-on-start = { $at } 处的夹持位覆盖了环形刀路起点，或距起点不足半个刀具直径——每层都要在那里下刀；请移动夹持位或环形起点
-toolpath-tabs-too-close = { $at } 和 { $other } 处的夹持位太近：两中心之间需要夹持位宽度加两个刀具直径
-toolpath-tab-no-ring = { $label }：放在 { $at } 的夹持位已不在其任何轮廓上（图纸是否改过？）；请移动或移除它
+toolpath-tab-on-start = { $at } 处的连接桥覆盖了环形刀路起点，或距起点不足半个刀具直径——每层都要在那里下刀；请移动连接桥或环形起点
+toolpath-tabs-too-close = { $at } 和 { $other } 处的连接桥太近：两中心之间需要连接桥宽度加两个刀具直径
+toolpath-tab-no-ring = { $label }：放在 { $at } 的连接桥已不在其任何轮廓上（图纸是否改过？）；请移动或移除它
 # $from is a distance along the ring without its unit, $to one with it.
-toolpath-error-tab-carry = 无法把一个夹持位（沿环 { $from } 至 { $to }）搬移到粗加工环上
+toolpath-error-tab-carry = 无法把一个连接桥（沿环 { $from } 至 { $to }）搬移到粗加工环上
 # $what is one of the three texts after it.
-toolpath-error-tab-verification = 夹持位刀路校验失败：{ $what }
+toolpath-error-tab-verification = 连接桥刀路校验失败：{ $what }
 # $z is a height, $at a distance along the ring.
-toolpath-error-tab-below = 沿环 { $at } 处的 Z{ $z } 低于夹持位
+toolpath-error-tab-below = 沿环 { $at } 处的 Z{ $z } 低于连接桥
 toolpath-error-tab-back = 刀具在 { $at } 处沿环折返
-toolpath-error-tab-end-below = 夹持位末端沿环 { $end } 处的 Z{ $z } 低于夹持位顶面 Z{ $top }
+toolpath-error-tab-end-below = 连接桥末端沿环 { $end } 处的 Z{ $z } 低于连接桥顶面 Z{ $top }
 # $label is the operation's label; $at the corner's point.
 toolpath-error-corner-leg = { $label }：拐角 { $at } 处的让位腿没有按进出往返的方式进入环形刀路
 toolpath-corner-cuts = { $label }：拐角 { $at } 处的{ $style ->

@@ -20,13 +20,13 @@ canvas-right-click-hint = 右键轮廓可选中其图层。
 # Hovering a ring's start marker.
 canvas-start-moved-hover = 此环形刀路的起点：沿环拖动；右键重置
 canvas-start-hover = 此环形刀路的起点：沿环拖动即可移动
-canvas-tab-hover = 夹持位：沿环拖动；右键可移除，或把本环的夹持位均匀分布
-canvas-tab-hover-placed = 手工放置的夹持位：沿环拖动；右键可移除，或把本环的夹持位均匀分布
+canvas-tab-hover = 连接桥：沿环拖动；右键可移除，或把本环的连接桥均匀分布
+canvas-tab-hover-placed = 手工放置的连接桥：沿环拖动；右键可移除，或把本环的连接桥均匀分布
 # A dropped tab or ring start that the planner refuses goes back; $reason says why.
 canvas-drop-refused = 未移动：{ $reason }
-canvas-tab-remove = 移除夹持位
-canvas-tab-even = 重新分布本环的夹持位
-canvas-tab-add = 在此添加夹持位
+canvas-tab-remove = 移除连接桥
+canvas-tab-even = 重新分布本环的连接桥
+canvas-tab-add = 在此添加连接桥
 canvas-corner-hover = 拐角 { $at }，{ $angle }°：{ $gets }。点击可单独设置
 canvas-corner-hover-own = 拐角 { $at }，{ $angle }°：{ $gets }（已单独设置）。点击可更改
 canvas-corner-hover-unreached = 拐角 { $at }，{ $angle }°：{ $gets }，但刀具无法伸入，仍保持圆角。点击可设置

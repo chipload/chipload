@@ -14,7 +14,7 @@ navigation-3d-stretched-hover = 3D，Z 向拉伸 × { $scale }：左键拖动旋
 
 # What is shown. "Stock": the simulated material as it is cut.
 navigation-edit = 编辑
-navigation-edit-hover = 编辑：绘制、选择和修改图纸，放置夹持位与起点。刀路以线条显示
+navigation-edit-hover = 编辑：绘制、选择和修改图纸，放置连接桥与起点。刀路以线条显示
 navigation-simulate = 仿真
 navigation-simulate-busy = 仿真中…
 navigation-simulating-hover = 正在仿真…

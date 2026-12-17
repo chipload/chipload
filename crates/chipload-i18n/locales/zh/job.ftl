@@ -218,7 +218,7 @@ job-on-line-finish = 沿线加工的轮廓没有可精修的侧壁；请选择�
 # Lengths without their unit.
 job-skin-above-step-down = 必须不超过每层切深（{ $step_down }），当前为 { $got }
 job-skin-above-cut = 必须小于切深（{ $cut }，终止深度减起始深度），当前为 { $got }
-job-skin-above-tabs = 必须小于夹持位高度（{ $height }），当前为 { $got }
+job-skin-above-tabs = 必须小于连接桥高度（{ $height }），当前为 { $got }
 # A pocket's finishing pass (docs/specs/pocket-finish.md).
 job-pocket-finish-negative = 必须不小于 0，当前为 { $got }
 job-pocket-finish-zero = 没有留下可精修的部分：请给侧壁或槽底设置余量

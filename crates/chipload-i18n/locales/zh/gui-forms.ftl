@@ -22,8 +22,8 @@ forms-climb = 顺铣
 forms-conventional = 逆铣
 
 # Tabs' sloped sides.
-forms-flank-angle = 夹持位侧边角度
-forms-flank-angle-hover = 夹持位两侧自其平顶向下倾斜的程度。90° 为直边夹持位：刀具垂直上下。小于 90° 时刀具沿斜坡上下，因此经过夹持位后不会垂直下刀。沿侧边下行即是斜坡：非中心切削刀具的侧边不能陡于斜坡角度。
+forms-flank-angle = 连接桥侧边角度
+forms-flank-angle-hover = 连接桥两侧自其平顶向下倾斜的程度。90° 为直边连接桥：刀具垂直上下。小于 90° 时刀具沿斜坡上下，因此经过连接桥后不会垂直下刀。沿侧边下行即是斜坡：非中心切削刀具的侧边不能陡于斜坡角度。
 forms-flank-straight = 直边
 forms-flank-feet = 两端各 { $length } 直脚
 
@@ -178,35 +178,35 @@ forms-drill-feed = 钻削进给
 
 # How a profile holds its part.
 forms-holding-none = 无
-forms-holding-tabs = 夹持位
+forms-holding-tabs = 连接桥
 forms-holding-skin = 洋葱皮
-forms-holding-skin-tabs = 洋葱皮 + 夹持位
+forms-holding-skin-tabs = 洋葱皮 + 连接桥
 forms-holding-summary-tabs = { $holding }：{ $count } 个 × 宽 { $width } { $unit }，高 { $height } { $unit }
 forms-holding-summary-skin = { $summary }，留皮 { $thickness }
 forms-section-holding = 固定方式
 forms-hold-the-part = 固定部件
 forms-hold-the-part-hover =
     切下的部件如何保持在原位。
-    夹持位：切削底部留出的连接桥；部件保持连接，直到你切下它。
-    洋葱皮：粗加工时四周留一层薄皮，之后工序的每一环都再走一圈把它切穿。最后那一圈时部件已可活动：若部件不能移动，请加夹持位。
-forms-tab-count = 夹持位数量
+    连接桥：切削底部留出的连接桥；部件保持连接，直到你切下它。
+    洋葱皮：粗加工时四周留一层薄皮，之后工序的每一环都再走一圈把它切穿。最后那一圈时部件已可活动：若部件不能移动，请加连接桥。
+forms-tab-count = 连接桥数量
 # Where a profile's tabs go (docs/specs/tabs-along-grain.md): X and Y name the edges.
 forms-tab-placement = 放置方式
-forms-tab-placement-hover = 每个轮廓的夹持位放哪里，手工放置的除外
+forms-tab-placement-hover = 每个轮廓的连接桥放哪里，手工放置的除外
 forms-tab-around = 环绕均布
 forms-tab-around-hover = 沿轮廓均匀分布，避开拐角
 forms-tab-along-x = 沿 X
-forms-tab-along-x-hover = 放在轮廓沿 X 走向的上下两条边上，各一半。纤维方向与它们一致时夹持位易切落；垂直时夹得更牢
+forms-tab-along-x-hover = 放在轮廓沿 X 走向的上下两条边上，各一半。纤维方向与它们一致时连接桥易切落；垂直时夹得更牢
 forms-tab-along-y = 沿 Y
-forms-tab-along-y-hover = 放在轮廓沿 Y 走向的左右两条边上，各一半。纤维方向与它们一致时夹持位易切落；垂直时夹得更牢
+forms-tab-along-y-hover = 放在轮廓沿 Y 走向的左右两条边上，各一半。纤维方向与它们一致时连接桥易切落；垂直时夹得更牢
 forms-tab-width = 宽度
 forms-tab-height = 高度
-forms-tabs-placed = { $count } 个手工放置的夹持位
-forms-tabs-placed-hover = 在画布上拖动、添加或移除的夹持位；没有夹持位的轮廓按上面的数量均匀放置
+forms-tabs-placed = { $count } 个手工放置的连接桥
+forms-tabs-placed-hover = 在画布上拖动、添加或移除的连接桥；没有连接桥的轮廓按上面的数量均匀放置
 forms-tabs-reset = 重置
-forms-tabs-reset-hover = 每个轮廓的夹持位按“放置方式”重新放置
+forms-tabs-reset-hover = 每个轮廓的连接桥按“放置方式”重新放置
 forms-skin-thickness = 留皮厚度
-forms-skin-thickness-hover = 最后一圈前保留在终止深度之上的薄层：最多一层切深，且薄于夹持位
+forms-skin-thickness-hover = 最后一圈前保留在终止深度之上的薄层：最多一层切深，且薄于连接桥
 
 # A profile's finishing pass.
 forms-finish-none = 无
@@ -430,7 +430,7 @@ forms-centre-hover = 图纸中心对准毛坯中心
 forms-dxf-rotation-hover = 相对文件原始方向逆时针的度数，任意角度，绕图纸中心
 forms-dxf-reset-rotation = 回到文件原始角度（0°）
 forms-scale = 缩放
-forms-scale-hover = 相对文件原始尺寸，绕图纸中心。刀具尺寸、深度和夹持位不缩放。
+forms-scale-hover = 相对文件原始尺寸，绕图纸中心。刀具尺寸、深度和连接桥不缩放。
 forms-dxf-reset-scale = 回到文件原始尺寸（× 1）
 
 # A part: a group of operations cut one after the other.
