@@ -87,7 +87,7 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    built (docs/specs/simulation-detail.md: View > Simulation detail Normal/Fine, `simulate
    --detail`, a 3D detail patch where you look, off-screen quads culled); pushed 2026-12-17,
    reply posted on #28 (close it after the release). #26 (import any G-code to simulate) declined as
-   out of scope (CAMotics does it). #23 Chinese: PR #29 merged 2026-12-17 with the texts added since (Tony to check them), then .ttc fonts.
+   out of scope (CAMotics does it). #23 Chinese: PR #29 merged 2026-12-17 with the texts added since (Tony to check them); .ttc font collections load (YaHei, Noto CJK).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
    leave the setup space (spaces.rs:180); passed on the next runs and 40 times locally.

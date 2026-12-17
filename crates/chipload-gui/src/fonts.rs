@@ -50,12 +50,12 @@ const SYMBOL_CANDIDATES: &[&str] = &[
     "/System/Library/Fonts/Apple Symbols.ttf",
 ];
 
-/// CJK fonts, for the Simplified Chinese interface. `.ttc` collections are left out (see
-/// `is_loadable`), so Windows gets SimHei or DengXian (single-face .ttf files) rather than
-/// Microsoft YaHei; macOS falls back to Arial Unicode. Linux usually answers through
-/// fontconfig instead.
+/// CJK fonts, for the Simplified Chinese interface: on Windows Microsoft YaHei (the first
+/// face of its collection), else SimHei or DengXian; on macOS Arial Unicode. Linux answers
+/// through fontconfig, which names the face of a collection (Noto Sans CJK SC).
 const CJK_CANDIDATES: &[&str] = &[
     // Windows
+    "C:\\Windows\\Fonts\\msyh.ttc",
     "C:\\Windows\\Fonts\\simhei.ttf",
     "C:\\Windows\\Fonts\\Deng.ttf",
     "C:\\Windows\\Fonts\\simfang.ttf",
@@ -64,15 +64,30 @@ const CJK_CANDIDATES: &[&str] = &[
     "/Library/Fonts/Arial Unicode.ttf",
 ];
 
-/// Ask fontconfig (Linux and other Unix desktops) for a font file.
+/// A font in a file: the file, and the face within it (0 but in a collection).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Face {
+    path: PathBuf,
+    index: u32,
+}
+
+/// Ask fontconfig (Linux and other Unix desktops) for a font: its file and face.
 #[cfg(not(windows))]
-fn fontconfig(pattern: &str) -> Option<PathBuf> {
+fn fontconfig(pattern: &str) -> Option<Face> {
     let output = Command::new("fc-match")
-        .args(["-f", "%{file}", pattern])
+        .args(["-f", "%{file}\n%{index}", pattern])
         .output()
         .ok()?;
-    let path = PathBuf::from(String::from_utf8(output.stdout).ok()?.trim());
-    is_loadable(&path).then_some(path)
+    let text = String::from_utf8(output.stdout).ok()?;
+    let mut lines = text.lines();
+    let path = PathBuf::from(lines.next()?.trim());
+    // The low 16 bits are the face; the high ones a variable font's named instance.
+    let index = lines
+        .next()
+        .and_then(|i| i.trim().parse::<u32>().ok())
+        .unwrap_or(0)
+        & 0xFFFF;
+    is_loadable(&path).then_some(Face { path, index })
 }
 
 /// Windows has no fontconfig: its fonts are the candidates' files. An `fc-match` that Git
@@ -80,26 +95,45 @@ fn fontconfig(pattern: &str) -> Option<PathBuf> {
 /// flashed a terminal window at startup (the user, 2026-11-03: "three terminal windows
 /// that briefly flash and disappear").
 #[cfg(windows)]
-fn fontconfig(_pattern: &str) -> Option<PathBuf> {
+fn fontconfig(_pattern: &str) -> Option<Face> {
     None
 }
 
-/// TrueType/OpenType files only: collections (.ttc) need a face index we can't know.
+/// TrueType/OpenType files and collections of them (.ttc, .otc).
 fn is_loadable(path: &Path) -> bool {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
-    path.is_file() && matches!(ext.as_deref(), Some("ttf" | "otf"))
+    path.is_file() && matches!(ext.as_deref(), Some("ttf" | "otf" | "ttc" | "otc"))
 }
 
-fn find(pattern: &str, candidates: &[&str]) -> Option<PathBuf> {
+fn find(pattern: &str, candidates: &[&str]) -> Option<Face> {
     fontconfig(pattern).or_else(|| {
         candidates
             .iter()
             .map(PathBuf::from)
             .find(|p| is_loadable(p))
+            .map(|path| Face { path, index: 0 })
     })
+}
+
+/// How many faces a font file holds: a collection says in its header ("ttcf", then the
+/// version, then the count, big-endian); any other file holds one.
+fn faces_in(data: &[u8]) -> u32 {
+    match data {
+        [b't', b't', b'c', b'f', _, _, _, _, a, b, c, d, ..] => {
+            u32::from_be_bytes([*a, *b, *c, *d])
+        }
+        _ => 1,
+    }
+}
+
+/// The face's file, if it can be read and holds the face: egui stops the program on a
+/// face it can't find.
+fn read(face: &Face) -> Option<(Vec<u8>, u32)> {
+    let data = std::fs::read(&face.path).ok()?;
+    (face.index < faces_in(&data)).then_some((data, face.index))
 }
 
 /// The egui family that draws in built-in text font `name`.
@@ -143,7 +177,6 @@ pub fn bold_family() -> FontFamily {
 /// what Inter lacks (✔ ⚠ ✖, scripts beyond Cyrillic and Greek) and for monospace text. A
 /// system font that is missing or unreadable is left out: Inter alone is enough to start.
 pub fn ui_fonts() -> FontDefinitions {
-    let read = |path: &Path| std::fs::read(path).ok();
     let sans = find("sans-serif", SANS_CANDIDATES);
     let mono = find("monospace", MONO_CANDIDATES).filter(|p| Some(p) != sans.as_ref());
     let symbols = find("DejaVu Sans", SYMBOL_CANDIDATES)
@@ -152,18 +185,18 @@ pub fn ui_fonts() -> FontDefinitions {
         Some(p) != sans.as_ref() && Some(p) != mono.as_ref() && Some(p) != symbols.as_ref()
     });
     let mut fonts = FontDefinitions::empty();
-    let mut add = |key: &str, data: Option<Vec<u8>>| {
-        data.map(|data| {
-            fonts
-                .font_data
-                .insert(key.into(), Arc::new(FontData::from_owned(data)));
+    let mut add = |key: &str, face: Option<Face>| {
+        face.as_ref().and_then(read).map(|(data, index)| {
+            let mut font = FontData::from_owned(data);
+            font.index = index;
+            fonts.font_data.insert(key.into(), Arc::new(font));
             key.to_string()
         })
     };
-    let sans = add("sans", sans.as_deref().and_then(read));
-    let mono = add("mono", mono.as_deref().and_then(read));
-    let symbols = add("symbols", symbols.as_deref().and_then(read));
-    let cjk = add("cjk", cjk.as_deref().and_then(read));
+    let sans = add("sans", sans);
+    let mono = add("mono", mono);
+    let symbols = add("symbols", symbols);
+    let cjk = add("cjk", cjk);
     fonts.font_data.insert(
         "inter".into(),
         Arc::new(FontData::from_static(INTER_REGULAR)),
@@ -204,4 +237,41 @@ pub fn ui_fonts() -> FontDefinitions {
         .families
         .insert(bold_family(), chain(&[semibold, inter]));
     fonts
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_collection_names_its_faces_and_a_missing_face_is_not_used() {
+        // A collection's header: "ttcf", version 2.0, 3 faces.
+        let mut collection = b"ttcf\x00\x02\x00\x00\x00\x00\x00\x03".to_vec();
+        collection.extend_from_slice(&[0; 12]);
+        assert_eq!(faces_in(&collection), 3);
+        // A TrueType file (version 1.0), and something too short to say: one face.
+        assert_eq!(faces_in(b"\x00\x01\x00\x00\x00\x10"), 1);
+        assert_eq!(faces_in(b"ttcf"), 1);
+        let dir = std::env::temp_dir().join(format!("chipload-fonts-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cjk.ttc");
+        std::fs::write(&path, &collection).unwrap();
+        assert!(is_loadable(&path));
+        let face = |index| Face {
+            path: path.clone(),
+            index,
+        };
+        assert_eq!(read(&face(2)).map(|(_, i)| i), Some(2));
+        assert!(read(&face(3)).is_none(), "past its last face");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_window_starts_with_inter_whatever_the_system_has() {
+        let fonts = ui_fonts();
+        assert_eq!(
+            fonts.families[&FontFamily::Proportional].first(),
+            Some(&"inter".to_string())
+        );
+    }
 }

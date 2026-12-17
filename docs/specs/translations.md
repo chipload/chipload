@@ -7,7 +7,11 @@ chose to start with the app; the user guide stays English for now (§5).
 **Simplified Chinese (2026-12-17):** contributed by TonyCandy (PR #29, issue #23) for
 every text, `locales/zh/`. Chinese writes a decimal point, so it refuses a possible
 thousands separator as English does (`decimal_comma` false). The window adds a Chinese font
-to its fallbacks (`fonts.rs`). `sheet --lang zh` and `run --sheet-lang zh` write the setup
+to its fallbacks (`fonts.rs`): Microsoft YaHei on Windows, the first face of `msyh.ttc`,
+else SimHei or DengXian; Arial Unicode on macOS; on Linux the face fontconfig names
+(Noto Sans CJK SC in its collection). Font collections (.ttc) load with their face
+index, checked against the collection's header first, since egui stops the program on a
+face it can't find. `sheet --lang zh` and `run --sheet-lang zh` write the setup
 sheet in Chinese.
 
 **As built, step 1 (2026-10-24):** `chipload-i18n` and every text of the GUI (about 1,180
