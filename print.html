@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chipload 0.45.0 user guide</title>
+        <title>Chipload 0.45.1 user guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-138dbe34.js";
+            window.path_to_searchindex_js = "searchindex-3b8046eb.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.45.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.45.1 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -2364,6 +2364,9 @@ that layer of that DXF only.</li>
 <li><strong>Leaving some out:</strong> with a whole DXF or picture selected, <strong>Ctrl+click</strong> a contour on the
 canvas to leave it out, and again to put it back. The selection then reads “image 1, 1
 left out”, and the operation’s selector gets <code>exclude</code>.</li>
+<li><strong>Leaving some out of an operation you have:</strong> open the operation (it cuts the whole DXF,
+picture, text or group), then Ctrl+click a contour: it is left out of that operation at
+once, and Ctrl+click again puts it back. Properties stay on the operation; Ctrl+Z undoes it.</li>
 </ul>
 <p>When a picture is traced again (a new size, place or setting), its shapes get new numbers.
 Left-out shapes are found again by where they sit in the picture, and the report says so.
@@ -2613,7 +2616,8 @@ under the drawing, in top view and 3D, for comparing the traced shapes, and the 
 with the picture. The image window’s preview stays black and white: that is what the
 trace sees.</li>
 <li><strong>Leaving shapes out:</strong> with the picture selected, Ctrl+click a shape to leave it out of
-the operation (<a href="#what-an-operation-selects">What an operation selects</a>).</li>
+the operation; with an operation open, Ctrl+click leaves it out of that operation at once
+(<a href="#what-an-operation-selects">What an operation selects</a>).</li>
 <li><strong>Operations:</strong> clicking traced shapes on the canvas and adding an operation selects the
 whole image, not the shapes.</li>
 </ul>
@@ -2875,8 +2879,12 @@ To change its words or size, choose another font: its letters are then made agai
 one.</p>
 <h2 id="leaving-letters-out"><a class="header" href="#leaving-letters-out">Leaving letters out</a></h2>
 <p>As with a picture: with the whole text selected, <strong>Ctrl+click</strong> a letter (or one part of it,
-such as the hole of an O) to leave it out of the operation, and again to put it back. A
-left-out letter is found again when the text changes size, place or font.</p>
+such as the hole of an O) to leave it out of the operation you make next, and again to put
+it back.</p>
+<p><strong>For an operation you already have,</strong> open it, then Ctrl+click the letter: it is left out
+of that operation at once, and Ctrl+click again puts it back. The operation stays open, its
+toolpath follows, and Ctrl+Z undoes it.</p>
+<p>A left-out letter is found again when the text changes size, place or font.</p>
 <h2 id="command-line"><a class="header" href="#command-line">Command line</a></h2>
 <pre><code class="language-sh">chipload text add sign.chipload "MAKER\nSPACE" --height 20 --at 40,30 --font "FreeSerif Bold" --align center
 chipload text set sign.chipload 1 --rotate 15 --spacing 1     # change it; its letters are made again
