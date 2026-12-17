@@ -50,6 +50,20 @@ const SYMBOL_CANDIDATES: &[&str] = &[
     "/System/Library/Fonts/Apple Symbols.ttf",
 ];
 
+/// CJK fonts, for the Simplified Chinese interface. `.ttc` collections are left out (see
+/// `is_loadable`), so Windows gets SimHei or DengXian (single-face .ttf files) rather than
+/// Microsoft YaHei; macOS falls back to Arial Unicode. Linux usually answers through
+/// fontconfig instead.
+const CJK_CANDIDATES: &[&str] = &[
+    // Windows
+    "C:\\Windows\\Fonts\\simhei.ttf",
+    "C:\\Windows\\Fonts\\Deng.ttf",
+    "C:\\Windows\\Fonts\\simfang.ttf",
+    // macOS
+    "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+    "/Library/Fonts/Arial Unicode.ttf",
+];
+
 /// Ask fontconfig (Linux and other Unix desktops) for a font file.
 #[cfg(not(windows))]
 fn fontconfig(pattern: &str) -> Option<PathBuf> {
@@ -134,6 +148,9 @@ pub fn ui_fonts() -> FontDefinitions {
     let mono = find("monospace", MONO_CANDIDATES).filter(|p| Some(p) != sans.as_ref());
     let symbols = find("DejaVu Sans", SYMBOL_CANDIDATES)
         .filter(|p| Some(p) != sans.as_ref() && Some(p) != mono.as_ref());
+    let cjk = find("sans-serif:lang=zh", CJK_CANDIDATES).filter(|p| {
+        Some(p) != sans.as_ref() && Some(p) != mono.as_ref() && Some(p) != symbols.as_ref()
+    });
     let mut fonts = FontDefinitions::empty();
     let mut add = |key: &str, data: Option<Vec<u8>>| {
         data.map(|data| {
@@ -146,6 +163,7 @@ pub fn ui_fonts() -> FontDefinitions {
     let sans = add("sans", sans.as_deref().and_then(read));
     let mono = add("mono", mono.as_deref().and_then(read));
     let symbols = add("symbols", symbols.as_deref().and_then(read));
+    let cjk = add("cjk", cjk.as_deref().and_then(read));
     fonts.font_data.insert(
         "inter".into(),
         Arc::new(FontData::from_static(INTER_REGULAR)),
@@ -163,7 +181,10 @@ pub fn ui_fonts() -> FontDefinitions {
         );
         "arabic".to_string()
     });
-    let fallbacks: Vec<String> = [sans, symbols, arabic].into_iter().flatten().collect();
+    let fallbacks: Vec<String> = [sans, symbols, cjk, arabic]
+        .into_iter()
+        .flatten()
+        .collect();
     let chain = |first: &[Option<String>]| -> Vec<String> {
         let mut names: Vec<String> = first.iter().flatten().cloned().collect();
         for name in &fallbacks {
