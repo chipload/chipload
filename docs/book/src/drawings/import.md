@@ -10,6 +10,11 @@ shows what Chipload sees in a DXF without making a project.
   as [another drawing](several.md), each picture through its [image](images.md) window,
   one after the other. With no project open, the first starts one.
 - **The hint** while you drag says which will happen.
+- **On Linux with Wayland** (the default on Kubuntu, Fedora and others) the window doesn't
+  receive dropped files yet: the windowing library Chipload uses can't take them there.
+  Start Chipload through X11 instead, where dropping works, for example
+  `WAYLAND_DISPLAY= ./chipload-0.45.1-linux-x86_64.AppImage`. The window may look a little
+  softer with fractional display scaling. *File > Open* and *Import* work either way.
 
 ## What is read
 

@@ -215,6 +215,10 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
 
 ## Ideas, not planned
 
+- **Dropping files on Wayland** (issue #28, Madaa, 2026-12-17): winit 0.30's Wayland
+  backend has no drag and drop, so files dropped on the window on Kubuntu and the like do
+  nothing; X11 (`WAYLAND_DISPLAY=` empty), Windows and macOS work. The guide's import page
+  says so. When a winit (through eframe) brings Wayland drops, update and remove the note.
 - **Profiles:** a separate finishing feed; rest passes for profiles, if missed.
 - **Pockets:** dogbones with rest passes; a finishing pass with a tool of its own
   (pocket-finish.md decision 1), if wanted.
