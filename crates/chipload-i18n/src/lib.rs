@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The app's texts in English, German, French, Spanish, Italian, Swedish and Russian
-//! (docs/specs/translations.md). Texts are Fluent messages in `locales/<lang>/*.ftl`,
-//! compiled in; `tr` finds one by id and fills in its arguments. English is the source:
-//! a text missing in another language falls back to it.
+//! The app's texts in English, German, French, Spanish, Italian, Swedish, Russian and
+//! Simplified Chinese (docs/specs/translations.md). Texts are Fluent messages in
+//! `locales/<lang>/*.ftl`, compiled in; `tr` finds one by id and fills in its arguments.
+//! English is the source: a text missing in another language falls back to it.
 //!
 //! No I/O and no other workspace crate, so any crate may use it.
 
@@ -23,11 +23,12 @@ pub enum Language {
     It,
     Sv,
     Ru,
+    Zh,
 }
 
 impl Language {
     /// Every language, English first, the rest in the order of the language menu.
-    pub const ALL: [Language; 7] = [
+    pub const ALL: [Language; 8] = [
         Language::En,
         Language::De,
         Language::Fr,
@@ -35,6 +36,7 @@ impl Language {
         Language::It,
         Language::Sv,
         Language::Ru,
+        Language::Zh,
     ];
 
     /// The ISO 639-1 code, as written in the settings: `en`, `de`, …
@@ -47,6 +49,7 @@ impl Language {
             Language::It => "it",
             Language::Sv => "sv",
             Language::Ru => "ru",
+            Language::Zh => "zh",
         }
     }
 
@@ -60,6 +63,7 @@ impl Language {
             Language::It => "Italiano",
             Language::Sv => "Svenska",
             Language::Ru => "Русский",
+            Language::Zh => "简体中文",
         }
     }
 
@@ -70,10 +74,10 @@ impl Language {
     }
 
     /// Does the language write decimals with a comma (`6,5`)? Fields take a decimal comma
-    /// in every language; where this is false (English) one that could be a thousands
-    /// separator (`1,000`) is not read (decision 6). The app still shows a point.
+    /// in every language; where this is false (English, Chinese) one that could be a
+    /// thousands separator (`1,000`) is not read (decision 6). The app still shows a point.
     pub fn decimal_comma(self) -> bool {
-        self != Language::En
+        !matches!(self, Language::En | Language::Zh)
     }
 
     /// The language of a locale or language tag: `de`, `de-AT`, `sv_SE.UTF-8`, `fr-CA`.
@@ -144,6 +148,7 @@ macro_rules! sources {
                     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/it/", $file)),
                     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/sv/", $file)),
                     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/ru/", $file)),
+                    include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/zh/", $file)),
                 ],
             )
         ),*]
@@ -151,7 +156,7 @@ macro_rules! sources {
 }
 
 /// Every file of texts, as `build.rs` found them in `locales/en/`.
-pub const SOURCES: &[(&str, [&str; 7])] = &include!(concat!(env!("OUT_DIR"), "/sources.rs"));
+pub const SOURCES: &[(&str, [&str; 8])] = &include!(concat!(env!("OUT_DIR"), "/sources.rs"));
 
 type Bundle = FluentBundle<FluentResource>;
 

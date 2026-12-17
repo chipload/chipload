@@ -1,0 +1,24 @@
+# Materials (docs/specs/materials.md).
+materials-folder = 材料
+materials-folder-hover = 你加工的材料：每把刀具按材料保存各自的参数，存于其切削数据中
+materials-new = 新建材料
+materials-new-name = 新材料
+materials-tool-count = { $count } 把刀具
+materials-note-in-project = 本项目
+materials-use-in-project = 用于所有工序
+materials-use-in-project-hover = 每道工序（包括之后新增的）都采用此材料及其刀具参数。毛坯保持不变
+materials-count = 库中共 { $count } 种材料。
+materials-about = 材料是在工序中（其刀具下方）或整个装夹（其属性中）选择的一个名称。其数值保存在每把刀具的切削数据里（库 > 刀具）：在那里填写，或在某道加工效果好的工序下用“另存到…”保存。
+materials-gone = 此材料已不在你的库中。
+materials-entry-about = 使用此材料的工序，按其刀具切削数据中该材料的参数进行加工。
+materials-name = 名称
+materials-thickness = 厚度
+materials-thickness-hover = 此材料板材的常用厚度：新建项目对话框选择该材料时自动填入。为项目选择材料不会改变其毛坯
+materials-values = 已为它设置参数的刀具
+materials-name-taken = 名为“{ $name }”的材料已存在
+materials-saved = 已保存到 { $name }
+materials-no-rows = 还没有刀具为它设置参数。
+materials-open-tool-hover = 打开该刀具：其切削数据中包含参数
+materials-rows-about = 在相应刀具的切削数据中为其他刀具添加参数。
+materials-default-thickness = 新建项目：毛坯厚度
+materials-default-thickness-hover = 新项目使用的板材厚度（与默认材料一同生效）。关闭时为 10 mm

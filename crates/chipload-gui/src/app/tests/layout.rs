@@ -16,7 +16,7 @@ use super::*;
 const WINDOW: egui::Vec2 = egui::vec2(1280.0, 800.0);
 
 /// The supported languages, by their setting.
-const LANGUAGES: [&str; 7] = ["en", "de", "fr", "es", "it", "sv", "ru"];
+const LANGUAGES: [&str; 8] = ["en", "de", "fr", "es", "it", "sv", "ru", "zh"];
 
 /// The ribbon's last large button (WIZARDS > Relief) and Generate, as named in `language`.
 fn ribbon_ends(language: &str) -> (String, String) {

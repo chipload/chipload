@@ -1,0 +1,35 @@
+# The shape library's tab in the right panel (docs/specs/shape-library.md §5.1).
+
+shape-library-tab = 图形库
+shape-library-no-folder = 没有设置文件夹，因此没有图形库。
+shape-library-search = 搜索
+shape-library-folder = 文件夹
+shape-library-save-selection = 保存所选…
+shape-library-save-selection-hover = 把选中的图形和文字存入库中，供任何项目使用。也可以直接拖到这里
+shape-library-new-group = 新建分组
+shape-library-new-group-name = 新分组名称：
+shape-library-add-group = 添加
+shape-library-save-as = 将所选保存为：
+shape-library-no-group = （无分组）
+shape-library-save = 保存
+shape-library-replace = 替换
+shape-library-exists = “{ $name }”已存在于库中。
+shape-library-cancel = 取消
+shape-library-rename = 为“{ $name }”起一个新名称：
+shape-library-rename-button = 重命名
+shape-library-rename-menu = 重命名…
+shape-library-delete-question = 删除“{ $name }”？其文件将移入库文件夹的 .deleted。
+shape-library-delete-group-question = 删除空分组“{ $name }”？
+shape-library-delete = 删除
+shape-library-delete-menu = 删除…
+shape-library-group-not-empty = 只能删除空分组
+shape-library-show-in-folder = 在文件夹中显示
+shape-library-move-to = 移动到
+shape-library-insert-middle = 插入到视图中央
+shape-library-insert-around = 插入到所选图形周围
+shape-library-insert-around-hover = 缩放以环绕所选内容，并保留边框页边距
+shape-library-empty = 这里还是空的。选中图形拖到这里，或点击“保存所选…”
+shape-library-failed = 图形库无法执行该操作
+shape-library-saved = 已将“{ $name }”保存到图形库
+shape-library-inserted = 已插入“{ $name }”
+shape-library-save-menu = 保存到图形库…
