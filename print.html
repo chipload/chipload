@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chipload 0.44.0 user guide</title>
+        <title>Chipload 0.45.0 user guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-29fa04d6.js";
+            window.path_to_searchindex_js = "searchindex-138dbe34.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-edc691ed.js"></script>
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.45.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -740,6 +740,8 @@ export without leaving it.</li>
 <li>Its fine lines are where clicks snap while drawing. A stronger line comes every ten.</li>
 <li>It follows the zoom, and the status bar gives its step (“grid 5 mm”).</li>
 <li><strong>G</strong> or <em>View &gt; Show grid</em> hides it, and Chipload remembers that.</li>
+<li><strong>F9</strong>, the <strong>Snap</strong> button or <em>View &gt; Snap to grid and shapes</em> turns snapping to the
+grid and the drawing off and on (<a href="#snapping">snapping</a>).</li>
 </ul>
 </li>
 <li>
@@ -1650,7 +1652,11 @@ or arc, and <strong>tangent</strong> to an arc.</li>
 <li><strong>On</strong> a line or arc: the nearest point of it, when none of the others is near.</li>
 </ul>
 <p>The nearest of them wins; at the same spot, they count in the order above. Hold <strong>Alt</strong> to
-turn snapping off.</p>
+turn snapping off for a moment. To turn it off until you turn it on again, press <strong>F9</strong>,
+click <strong>Snap</strong> (the magnet beside <em>Grid</em> at the canvas’s edge) or untick <em>View &gt; Snap to
+grid and shapes</em>: points then go exactly where the pointer is, with no button held. That
+is the way on Linux desktops that take Alt+click for moving windows. Chipload remembers
+the choice.</p>
 <h2 id="exact-values"><a class="header" href="#exact-values">Exact values</a></h2>
 <p>While a tool waits for a point, type a number: an entry opens beside the cursor. <strong>Enter</strong>
 uses it, <strong>Esc</strong> closes it.</p>
@@ -1706,6 +1712,16 @@ it stays editable; a rectangle rounded all round keeps its kind (its corner radi
 other shape becomes a polyline and keeps its number, so operations still cut it. Chamfer
 leaves rounded corners as they are.
 <code>chipload shape fillet P 3 --radius 2 [--corner 0]</code>, <code>chipload shape chamfer P 3 --distance 1</code>.</li>
+<li><strong>Coves:</strong> a negative <em>Radius</em> in Fillet cuts the corner away inwards instead: an arc of
+that size centred on the corner, from that far back along one side to as far along the
+other, round through the shape (a “ticket” corner; at an inner corner it goes three
+quarters round). Shift+click coves every corner between two straight sides; a cove needs
+straight sides, so a corner beside an arc is refused. Every radius field takes a
+negative value the same way (a rectangle’s <em>Corner radius</em>, <em>Each corner</em>, a polyline’s
+<em>Radius</em> column), and so does the command line: <code>chipload shape fillet P 3 --radius -5</code>,
+<code>--corner-radius -5</code>, <code>--radii "0 -5 0 -5"</code>. A cove is an inside corner for the tool
+outside the shape: a cutter larger than the cove can’t reach into it, and the
+simulation shows what it leaves.</li>
 <li><strong>Fillet between two shapes:</strong> two open drawn polylines (lines and arcs too) that meet,
 cross or fall short are joined by a round: each is trimmed or extended to it, on the
 part you pick, and they join into one polyline as after a Trim when they’re on one
@@ -1849,6 +1865,14 @@ that leaves no room for one is held back, and the form says why.</li>
 the shape. Or right-click a point of the selected polyline or spline: <em>Delete point</em>
 (<em>Delete 3 points</em> on one of three picked). A polyline keeps at least 2 points, 3 when
 it is closed; the points table in its form deletes one too.</li>
+<li><strong>Deleting a segment:</strong> right-click a line or arc of the selected polyline, <em>Delete
+segment</em>. At an end the polyline gets one point shorter; in the middle it becomes two
+polylines, the second a new shape on the same layer (the status line gives its number:
+an operation that names the shape by number doesn’t take it until you add it); a closed
+polyline opens there. A corner radius at a new end goes. A rectangle, polygon, circle or
+ellipse needs <em>Make editable points</em> first. On the command line:
+<code>chipload shape delete-segment P 3 --segment 2</code> (segments counted from 1, as the points
+table counts points).</li>
 <li><strong>Editable points on any shape:</strong> a rectangle, polygon, star, circle or ellipse keeps its
 kind, so its size, corners and radius stay easy to change, and it has no points to drag.
 Right-click it, <em>Make editable points</em>: it becomes a polyline (a rectangle’s or polygon’s
@@ -1907,6 +1931,10 @@ its points.
 <li><strong>Which point:</strong> the small 3 × 3 picker before X and Y chooses the point of the box
 they give: a corner, the middle of a side, or the centre (the lower left to start
 with). To put a shape’s top edge on Y = 0, pick a top square and type 0 in Y.</li>
+<li><strong>Every shape:</strong> a rectangle’s, polygon’s, star’s, circle’s and ellipse’s form have
+the same <em>Position</em>, over the box round the outline (turned shapes included). There
+the middle square is the shape’s own centre: a pentagon’s lies higher than its box’s
+middle.</li>
 <li><strong>Relative:</strong> tick it and X and Y show 0: a number typed moves the selection by that
 much, then they show 0 again.</li>
 <li>On the command line: <code>chipload shape move P 3 --to 0,0 --anchor top</code> (<code>--dx --dy</code> to
@@ -5839,7 +5867,7 @@ style that can’t be carried over is named and left out; the others load.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="post-processors"><a class="header" href="#post-processors">Post-processors</a></h1>
 <p>A post-processor turns Chipload’s toolpath into the G-code dialect your controller reads.
-Five are built in:</p>
+Six are built in:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -5851,6 +5879,7 @@ Five are built in:</p>
 <tr><td><code>mach3</code></td><td>Mach3 and Mach4</td><td><code>.tap</code></td><td>one file per tool</td></tr>
 <tr><td><code>masso</code></td><td>MASSO G2 and G3</td><td><code>.nc</code></td><td>one file per tool</td></tr>
 <tr><td><code>acorn</code></td><td>Centroid Acorn and other CNC12 controls</td><td><code>.cnc</code></td><td>one file per tool</td></tr>
+<tr><td><code>richauto</code></td><td>RichAuto A11 and A11E handheld controllers</td><td><code>.nc</code></td><td>one file per tool</td></tr>
 </tbody>
 </table>
 </div>
@@ -5867,7 +5896,9 @@ a tool changer with its tool table); the program writes no G43.</p>
 the spindle. Each writes its controller’s own dialect, from the controller’s own manual:
 MASSO’s wait is written in milliseconds (<code>G4 P3000</code>), as MASSO reads it; the Centroid post
 comments with <code>;</code>; neither writes G91.1, since both read I and J from the arc’s start
-anyway. The <a href="#post-processors-1">post-processor reference</a> lists every post’s
+anyway. The RichAuto post writes an arc that also goes down (a profile’s ramp, a pocket’s
+helix) as short straight moves, since the A11 doesn’t move Z on an arc; flat arcs stay
+G2/G3. The <a href="#post-processors-1">post-processor reference</a> lists every post’s
 settings.</p>
 <h2 id="choosing-the-post"><a class="header" href="#choosing-the-post">Choosing the post</a></h2>
 <ul>
@@ -5888,10 +5919,12 @@ program.</li>
 <code>templates/</code> folders of the source. Rules:</p>
 <ul>
 <li><strong>Names:</strong> a post can’t take a built-in name (<code>grbl</code>, <code>linuxcnc</code>, <code>mach3</code>, <code>masso</code>,
-<code>acorn</code>).</li>
+<code>acorn</code>, <code>richauto</code>).</li>
 <li><strong>Controllers and the wait:</strong> <code>controllers = ["My router"]</code> names what the post is for,
 shown by <code>post list</code>; <code>dwell_unit = "ms"</code> writes the spindle’s wait in milliseconds, for
-a controller whose G4 reads P that way (seconds otherwise).</li>
+a controller whose G4 reads P that way (seconds otherwise); <code>helical_arcs = false</code>
+writes arcs that go down or up as short lines, for a controller that moves Z on lines
+only.</li>
 <li><strong>Copied into the project:</strong> a project that uses your post keeps its own copy of both
 files, so it gives the same G-code on another computer or after you change the files.
 When your files differ from the project’s copy, the app shows <strong>Update</strong> next to the Post
@@ -6019,6 +6052,14 @@ Simulate</em> or F6, and <strong>Edit</strong> or F6 to go back (<a href="#the-c
 stands on its sides.</li>
 <li><strong>Tool shapes:</strong> each tool’s real shape is used: a flat endmill, a V-bit’s cone with its
 tip, and a drill’s 118° point.</li>
+<li><strong>Detail:</strong> <em>View &gt; Simulation detail</em>. <strong>Normal</strong> picks the cell size from the board’s
+size: 0.25 mm on a 600 × 400 mm board, 2 mm on a full sheet. <strong>Fine</strong> uses cells down to
+0.05 mm, up to 16 million of them: 0.13 mm on 600 × 400, 0.54 mm on 1500 × 3000. It
+takes up to about ten times as long to simulate. The report gives the cell size, and
+<em>Detail: fine</em> under it. The setting is kept for the next projects.</li>
+<li><strong>Closer in 3D:</strong> the 3D view draws the whole board in coarser cells, so it turns
+smoothly. Zoom in and hold still for a moment, and the part on the screen is drawn
+again in the simulation’s own cells.</li>
 <li><strong>When:</strong> in the background, when you enter Simulate and after each new toolpath while
 you’re in it; in Edit nothing is simulated. Until it’s done, the canvas says <em>Updating
 the simulation…</em> with a bar and how far it has got, and still shows the stock as the
@@ -6046,7 +6087,8 @@ drawing</em>) as well, and only the simulated stock is left.</li>
 <p>The report gives the volume removed and the deepest cut.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/simulation-3d.png" alt="The simulated stock in 3D, with the toolpath on it"><span class="img-wrapper"><img src="images/simulation-3d.png" alt="The simulated stock in 3D, with the toolpath on it"></span></label></p>
 <p>On the command line, <code>chipload simulate part.chipload</code> prints the same numbers and writes a
-shaded top view (<code>part-sim.png</code>). <code>--after N</code> stops after the first N moves.</p>
+shaded top view (<code>part-sim.png</code>). <code>--after N</code> stops after the first N moves. <code>--detail fine</code>
+simulates as Fine does, and <code>--cell 0.2</code> in cells of a size you choose.</p>
 <p><strong>Both sides of a board.</strong> A <a href="#the-back-side-experimental">back side</a>
 is simulated on its front’s result: the front is cut first, then the back from below, so you
 see the finished part. The report adds the area cut through and, where neither side alone
@@ -6553,7 +6595,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>For this run only: one file per tool, or one file with M6 tool changes (default: the project’s machine setting) One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
 <tr><td><code>--no-sheet</code></td><td>Don’t write the setup sheet (by default <code>part.html</code> next to <code>part.nc</code>, one beside each file)</td></tr>
 <tr><td><code>--sheet-units &lt;UNITS&gt;</code></td><td>The setup sheet’s lengths and feeds: mm (default) or inch. The G-code’s units are the machine’s (machine.gcode_units) One of: <code>mm</code>, <code>inch</code>.</td></tr>
-<tr><td><code>--sheet-lang &lt;LANG&gt;</code></td><td>The setup sheet’s language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>.</td></tr>
+<tr><td><code>--sheet-lang &lt;LANG&gt;</code></td><td>The setup sheet’s language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>, <code>zh</code>.</td></tr>
 <tr><td><code>--setup &lt;ID&gt;</code></td><td>Only this setup (as <code>setup list</code> numbers it); default: every setup for <code>run</code>, the active one otherwise (docs/specs/setups.md §8)</td></tr>
 <tr><td><code>--piece &lt;NAME&gt;</code></td><td>Only this piece of a setup cut in pieces, such as A1 (docs/specs/pieces.md §7); default: every piece.</td></tr>
 <tr><td><code>--part &lt;ID&gt;</code></td><td>Only this part (as <code>part list</code> numbers it), as if every other part were switched off; may be given more than once (docs/specs/part-export.md) Repeatable.</td></tr>
@@ -6574,6 +6616,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the image (.png); default: the project’s name with <code>-sim.png</code>.</td></tr>
 <tr><td><code>--cell &lt;CELL&gt;</code></td><td>Cell size, mm (default: automatic, from the stock’s size)</td></tr>
+<tr><td><code>--detail &lt;DETAIL&gt;</code></td><td>How finely to simulate without –cell: normal (within 4 million cells) or fine (within 16 million, finer and slower), as the window’s View &gt; Simulation detail. One of: <code>normal</code>, <code>fine</code>.</td></tr>
 <tr><td><code>--no-image</code></td><td>Print the numbers only.</td></tr>
 <tr><td><code>--after &lt;N&gt;</code></td><td>The stock after only the first N moves of the program (docs/specs/playback.md §5), for tests and scripts.</td></tr>
 <tr><td><code>--setup &lt;ID&gt;</code></td><td>The setup to simulate (as <code>setup list</code> numbers it); default: the active one.</td></tr>
@@ -6598,7 +6641,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--gcode &lt;GCODE&gt;</code></td><td>The G-code the sheet is for, as given to <code>run -o</code>, for its file names (default: the project’s name with the post’s extension)</td></tr>
 <tr><td><code>--tool-change &lt;TOOL_CHANGE&gt;</code></td><td>For this sheet only: one file per tool, or one file with M6 tool changes. One of: <code>files</code> (One G-code file per tool group), <code>program</code> (One file with <code>T&lt;n&gt; M6</code> at each tool change).</td></tr>
 <tr><td><code>--units &lt;UNITS&gt;</code></td><td>Its lengths and feeds: mm (default) or inch. The G-code’s units are the machine’s (machine.gcode_units) One of: <code>mm</code>, <code>inch</code>.</td></tr>
-<tr><td><code>--lang &lt;LANG&gt;</code></td><td>Its language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>.</td></tr>
+<tr><td><code>--lang &lt;LANG&gt;</code></td><td>Its language (default: English). The command line itself stays English. One of: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>sv</code>, <code>ru</code>, <code>zh</code>.</td></tr>
 <tr><td><code>--setup &lt;ID&gt;</code></td><td>Only this setup (as <code>setup list</code> numbers it); default: every setup for <code>run</code>, the active one otherwise (docs/specs/setups.md §8)</td></tr>
 <tr><td><code>--part &lt;ID&gt;</code></td><td>Only this part (as <code>part list</code> numbers it), as if every other part were switched off; may be given more than once (docs/specs/part-export.md) Repeatable.</td></tr>
 <tr><td><code>--set &lt;PATH=VALUE&gt;</code></td><td>For this run only: set a project value by path, e.g. <code>stock.thickness=18</code> (see <code>chipload set</code>). The project file isn’t changed. Repeatable.</td></tr>
@@ -7262,12 +7305,12 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
 <tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
-<tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
+<tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp); negative: coves of that size.</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
 <tr><td><code>--bulges &lt;BULGES&gt;</code></td><td>Polyline bulges “B B …”, one per segment: tan(sweep / 4) as in DXF, 0 straight, 1 a counter-clockwise half circle, -1 clockwise (default: all straight); t: an arc going on smoothly from the segment before it (docs/specs/polyline-tangent-arcs.md)</td></tr>
 <tr><td><code>--start-deg &lt;START_DEG&gt;</code></td><td>An arc slot’s start, degrees counter-clockwise from +X.</td></tr>
 <tr><td><code>--end-deg &lt;END_DEG&gt;</code></td><td>An arc slot’s end, degrees: past the start goes counter-clockwise, before it clockwise.</td></tr>
-<tr><td><code>--radii &lt;RADII&gt;</code></td><td>Corner radii “R R …”, mm, 0 sharp: a polyline’s one per point (an open one’s ends 0), a rectangle’s four counter-clockwise from its (−length/2, −width/2) corner, a polygon’s one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md)</td></tr>
+<tr><td><code>--radii &lt;RADII&gt;</code></td><td>Corner radii “R R …”, mm, 0 sharp: a polyline’s one per point (an open one’s ends 0), a rectangle’s four counter-clockwise from its (−length/2, −width/2) corner, a polygon’s one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides.</td></tr>
 <tr><td><code>--open</code></td><td>The polyline or spline doesn’t return to its first point.</td></tr>
 <tr><td><code>--closed</code></td><td>The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it)</td></tr>
 <tr><td><code>--layer &lt;LAYER&gt;</code></td><td></td></tr>
@@ -7299,12 +7342,12 @@ reaches the assistant only once you save.</li>
 <tr><td><code>--length &lt;LENGTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own X axis.</td></tr>
 <tr><td><code>--width &lt;WIDTH&gt;</code></td><td>Along the rectangle’s or ellipse’s own Y axis.</td></tr>
 <tr><td><code>--angle-deg &lt;ANGLE_DEG&gt;</code></td><td>Rotation about the centre (a polygon: its first corner’s angle from +X), degrees, counter-clockwise.</td></tr>
-<tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp)</td></tr>
+<tr><td><code>--corner-radius &lt;CORNER_RADIUS&gt;</code></td><td>The radius of the rectangle’s corners, at most half its shorter side (default 0: sharp); negative: coves of that size.</td></tr>
 <tr><td><code>--points &lt;POINTS&gt;</code></td><td>Polyline points, or the points a spline passes through: “X,Y X,Y …”.</td></tr>
 <tr><td><code>--bulges &lt;BULGES&gt;</code></td><td>Polyline bulges “B B …”, one per segment: tan(sweep / 4) as in DXF, 0 straight, 1 a counter-clockwise half circle, -1 clockwise (default: all straight); t: an arc going on smoothly from the segment before it (docs/specs/polyline-tangent-arcs.md)</td></tr>
 <tr><td><code>--start-deg &lt;START_DEG&gt;</code></td><td>An arc slot’s start, degrees counter-clockwise from +X.</td></tr>
 <tr><td><code>--end-deg &lt;END_DEG&gt;</code></td><td>An arc slot’s end, degrees: past the start goes counter-clockwise, before it clockwise.</td></tr>
-<tr><td><code>--radii &lt;RADII&gt;</code></td><td>Corner radii “R R …”, mm, 0 sharp: a polyline’s one per point (an open one’s ends 0), a rectangle’s four counter-clockwise from its (−length/2, −width/2) corner, a polygon’s one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md)</td></tr>
+<tr><td><code>--radii &lt;RADII&gt;</code></td><td>Corner radii “R R …”, mm, 0 sharp: a polyline’s one per point (an open one’s ends 0), a rectangle’s four counter-clockwise from its (−length/2, −width/2) corner, a polygon’s one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides.</td></tr>
 <tr><td><code>--open</code></td><td>The polyline or spline doesn’t return to its first point.</td></tr>
 <tr><td><code>--closed</code></td><td>The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it)</td></tr>
 <tr><td><code>--layer &lt;LAYER&gt;</code></td><td></td></tr>
@@ -7480,7 +7523,7 @@ reaches the assistant only once you save.</li>
 <tbody>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td>The shape id (as <code>inspect</code> lists it, without the S)</td></tr>
-<tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>The radius, mm (or with a unit); 0 makes a corner sharp, or two shapes meet in one. Required.</td></tr>
+<tr><td><code>--radius &lt;RADIUS&gt;</code></td><td>The radius, mm (or with a unit); 0 makes a corner sharp, or two shapes meet in one. Negative: a cove, the corner cut away by an arc of that size centred on it (between straight sides; docs/specs/coves-segments-anchors.md) Required.</td></tr>
 <tr><td><code>--corner &lt;CORNER&gt;</code></td><td>Only this corner: its point’s number, from 0 (default: every corner)</td></tr>
 <tr><td><code>--with &lt;WITH&gt;</code></td><td>The second shape: a round between the two.</td></tr>
 <tr><td><code>--keep &lt;KEEP&gt;</code></td><td>With –with, twice: a point near the part of each shape to keep, “X,Y”, in the shapes’ order. Repeatable.</td></tr>
@@ -7535,6 +7578,23 @@ reaches the assistant only once you save.</li>
 <tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
 <tr><td><code>&lt;ID&gt;</code></td><td>The shape id (as <code>inspect</code> lists it, without the S)</td></tr>
 <tr><td><code>--at &lt;AT&gt;</code></td><td>The point, “X,Y”. Required.</td></tr>
+<tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="chipload-shape-delete-segment"><a class="header" href="#chipload-shape-delete-segment"><code>chipload shape delete-segment</code></a></h3>
+<p>Delete one segment of a drawn polyline: at an end it gets shorter, in the middle it becomes two (the second piece a new shape), a closed one opens there (docs/specs/coves-segments-anchors.md §2)</p>
+<pre><code class="language-text">chipload shape delete-segment &lt;PROJECT&gt; &lt;ID&gt; [OPTIONS]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&lt;PROJECT&gt;</code></td><td>The project (.chipload)</td></tr>
+<tr><td><code>&lt;ID&gt;</code></td><td>The shape id (as <code>inspect</code> lists it, without the S)</td></tr>
+<tr><td><code>--segment &lt;SEGMENT&gt;</code></td><td>The segment, 1 for the one from point 1 to point 2 (as <code>shape points</code> lists them) Required.</td></tr>
 <tr><td><code>-o, --output &lt;OUTPUT&gt;</code></td><td>Where to write the result; default: the project itself.</td></tr>
 </tbody>
 </table>
@@ -9780,7 +9840,7 @@ reaches the assistant only once you save.</li>
 <h1 id="project-file"><a class="header" href="#project-file">Project file</a></h1>
 <!-- Generated by `chipload reference`; do not edit. Regenerate with CHIPLOAD_UPDATE_GOLDEN=1 cargo test -p chipload-cli --test guide. -->
 <p>A project (<code>.chipload</code>) is a JSON file. Chipload writes every field; when you write one by hand or with a script, the fields marked <em>no</em> may be left out. Lengths are in mm, angles in radians, feeds in mm/min. <code>chipload schema project</code> prints the JSON Schema this page is made from.</p>
-<p>Schema version 44. Older files load through Chipload’s migrations; this schema describes only the current version.</p>
+<p>Schema version 45. Older files load through Chipload’s migrations; this schema describes only the current version.</p>
 <h2 id="the-file-2"><a class="header" href="#the-file-2">The file</a></h2>
 <div class="table-wrapper">
 <table>
@@ -9794,7 +9854,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>machine</code></td><td><a href="#machine">Machine</a></td><td>yes</td><td>The machine: post-processor, safe height, limits.</td></tr>
 <tr><td><code>operations</code></td><td>list of <a href="#operation">Operation</a></td><td>yes</td><td>The operations, cut in this order: grouped by part, in the parts’ order.</td></tr>
 <tr><td><code>parts</code></td><td>list of <a href="#part">Part</a></td><td>yes</td><td>The parts: groups of operations, each cut with its copies before the next part. At least one.</td></tr>
-<tr><td><code>schema_version</code></td><td><code>44</code></td><td>yes</td><td>The version of the file format. Chipload upgrades older files when it reads them, and refuses newer ones.</td></tr>
+<tr><td><code>schema_version</code></td><td><code>45</code></td><td>yes</td><td>The version of the file format. Chipload upgrades older files when it reads them, and refuses newer ones.</td></tr>
 <tr><td><code>setups</code></td><td>list of <a href="#setup">Setup</a></td><td>yes</td><td>The setups: each a board clamped on the machine, with its stock, its work zero and the parts cut from it, written as a program of its own. At least one. Since schema 34.</td></tr>
 <tr><td><code>tools</code></td><td>list of <a href="#tool">Tool</a></td><td>yes</td><td>The tools the operations cut with.</td></tr>
 <tr><td><code>written_by</code></td><td>string or null</td><td>no</td><td>The Chipload version that wrote the file, for reference.</td></tr>
@@ -11527,6 +11587,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in mm. Missing: 3.</td></tr>
 <tr><td><code>dwell_unit</code></td><td><a href="#dwellunit">DwellUnit</a></td><td>no</td><td>The unit of the dwell’s P: <code>s</code> (seconds) or <code>ms</code> (milliseconds, MASSO). Missing: seconds (docs/specs/more-posts.md §4).</td></tr>
 <tr><td><code>file_extension</code></td><td>string</td><td>no</td><td>The G-code file’s extension, e.g. <code>.nc</code>. Missing: <code>.nc</code>.</td></tr>
+<tr><td><code>helical_arcs</code></td><td>boolean</td><td>no</td><td>With <code>arcs</code>: also write arcs that go down or up (G2/G3 with Z, a helix); false writes those as short lines and keeps flat arcs, for a controller that moves Z on lines only. Missing: true.</td></tr>
 <tr><td><code>inch_decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in inches. Missing: 4.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The post’s display name, e.g. “GRBL”.</td></tr>
 <tr><td><code>note</code></td><td>string or null</td><td>no</td><td>A word for the operator, shown on the setup sheet, e.g. that the post isn’t tested on a real controller yet. Missing: none.</td></tr>
@@ -11574,6 +11635,7 @@ reaches the assistant only once you save.</li>
 <tr><td><code>mach3</code></td><td><code>.tap</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first.</td></tr>
 <tr><td><code>masso</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real MASSO machine: check the program and air-cut first.</td></tr>
 <tr><td><code>acorn</code></td><td><code>.cnc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Centroid machine: check the program and air-cut first.</td></tr>
+<tr><td><code>richauto</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real RichAuto controller: check the program and air-cut first.</td></tr>
 </tbody>
 </table>
 </div>
@@ -11636,7 +11698,9 @@ Check each profile’s side.</li>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="languages"><a class="header" href="#languages">Languages</a></h1>
 <p>The app speaks English, German (Deutsch), French (Français), Spanish (Español), Italian
-(Italiano), Swedish (Svenska) and Russian (Русский).</p>
+(Italiano), Swedish (Svenska), Russian (Русский) and Simplified Chinese (简体中文).
+On Windows and macOS the window finds a Chinese font by itself. On Linux, install one
+(for example Noto Sans CJK).</p>
 <h2 id="choosing-the-language"><a class="header" href="#choosing-the-language">Choosing the language</a></h2>
 <p>At the start the app follows your computer’s language, and English when it isn’t one of
 these. To choose another, use <em>Edit &gt; Preferences…</em>, which opens <em>Preferences</em> in
@@ -11654,7 +11718,7 @@ written, and what other programs say (the file system, a picture that can’t be
 </ul>
 <p>Names you give things (parts, operations, tools, machines, layers) are yours and are never
 translated. Numbers keep the decimal point in every language, and a field also takes a
-decimal comma (<code>6,5</code>, <code>0,3</code>) in every language. In English only, a comma followed by exactly
+decimal comma (<code>6,5</code>, <code>0,3</code>) in every language. In English and Chinese only, a comma followed by exactly
 three digits after a whole number (<code>1,000</code>, <code>2,500</code>) isn’t read, since it could mean a
 thousand: type <code>2.5</code> or <code>2,5</code> there. In a language that writes a decimal comma, every
 comma in a sum is one: <code>12,5+3,5</code>.</p>

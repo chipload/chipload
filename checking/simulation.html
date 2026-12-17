@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>3D view, simulation and playback - Chipload 0.44.0 user guide</title>
+        <title>3D view, simulation and playback - Chipload 0.45.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
+            window.path_to_searchindex_js = "../searchindex-138dbe34.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.45.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -200,6 +200,14 @@ Simulate</em> or F6, and <strong>Edit</strong> or F6 to go back (<a href="../win
 stands on its sides.</li>
 <li><strong>Tool shapes:</strong> each tool’s real shape is used: a flat endmill, a V-bit’s cone with its
 tip, and a drill’s 118° point.</li>
+<li><strong>Detail:</strong> <em>View &gt; Simulation detail</em>. <strong>Normal</strong> picks the cell size from the board’s
+size: 0.25 mm on a 600 × 400 mm board, 2 mm on a full sheet. <strong>Fine</strong> uses cells down to
+0.05 mm, up to 16 million of them: 0.13 mm on 600 × 400, 0.54 mm on 1500 × 3000. It
+takes up to about ten times as long to simulate. The report gives the cell size, and
+<em>Detail: fine</em> under it. The setting is kept for the next projects.</li>
+<li><strong>Closer in 3D:</strong> the 3D view draws the whole board in coarser cells, so it turns
+smoothly. Zoom in and hold still for a moment, and the part on the screen is drawn
+again in the simulation’s own cells.</li>
 <li><strong>When:</strong> in the background, when you enter Simulate and after each new toolpath while
 you’re in it; in Edit nothing is simulated. Until it’s done, the canvas says <em>Updating
 the simulation…</em> with a bar and how far it has got, and still shows the stock as the
@@ -227,7 +235,8 @@ drawing</em>) as well, and only the simulated stock is left.</li>
 <p>The report gives the volume removed and the deepest cut.</p>
 <p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/simulation-3d.png" alt="The simulated stock in 3D, with the toolpath on it"><span class="img-wrapper"><img src="../images/simulation-3d.png" alt="The simulated stock in 3D, with the toolpath on it"></span></label></p>
 <p>On the command line, <code>chipload simulate part.chipload</code> prints the same numbers and writes a
-shaded top view (<code>part-sim.png</code>). <code>--after N</code> stops after the first N moves.</p>
+shaded top view (<code>part-sim.png</code>). <code>--after N</code> stops after the first N moves. <code>--detail fine</code>
+simulates as Fine does, and <code>--cell 0.2</code> in cells of a size you choose.</p>
 <p><strong>Both sides of a board.</strong> A <a href="../concepts/setups.html#the-back-side-experimental">back side</a>
 is simulated on its front’s result: the front is cut first, then the back from below, so you
 see the finished part. The report adds the area cut through and, where neither side alone

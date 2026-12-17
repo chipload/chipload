@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Post-processors - Chipload 0.44.0 user guide</title>
+        <title>Post-processors - Chipload 0.45.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
+            window.path_to_searchindex_js = "../searchindex-138dbe34.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.45.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -192,6 +192,7 @@
 <tr><td><code>decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in mm. Missing: 3.</td></tr>
 <tr><td><code>dwell_unit</code></td><td><a href="#dwellunit">DwellUnit</a></td><td>no</td><td>The unit of the dwell’s P: <code>s</code> (seconds) or <code>ms</code> (milliseconds, MASSO). Missing: seconds (docs/specs/more-posts.md §4).</td></tr>
 <tr><td><code>file_extension</code></td><td>string</td><td>no</td><td>The G-code file’s extension, e.g. <code>.nc</code>. Missing: <code>.nc</code>.</td></tr>
+<tr><td><code>helical_arcs</code></td><td>boolean</td><td>no</td><td>With <code>arcs</code>: also write arcs that go down or up (G2/G3 with Z, a helix); false writes those as short lines and keeps flat arcs, for a controller that moves Z on lines only. Missing: true.</td></tr>
 <tr><td><code>inch_decimals</code></td><td>integer</td><td>no</td><td>Decimals for coordinates and feeds in inches. Missing: 4.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The post’s display name, e.g. “GRBL”.</td></tr>
 <tr><td><code>note</code></td><td>string or null</td><td>no</td><td>A word for the operator, shown on the setup sheet, e.g. that the post isn’t tested on a real controller yet. Missing: none.</td></tr>
@@ -239,6 +240,7 @@
 <tr><td><code>mach3</code></td><td><code>.tap</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Mach3 or Mach4 machine: check the program and air-cut first.</td></tr>
 <tr><td><code>masso</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real MASSO machine: check the program and air-cut first.</td></tr>
 <tr><td><code>acorn</code></td><td><code>.cnc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real Centroid machine: check the program and air-cut first.</td></tr>
+<tr><td><code>richauto</code></td><td><code>.nc</code></td><td>3</td><td>G2/G3</td><td>3</td><td>files</td><td>Not yet tested on a real RichAuto controller: check the program and air-cut first.</td></tr>
 </tbody>
 </table>
 </div>

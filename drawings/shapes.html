@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Drawing shapes - Chipload 0.44.0 user guide</title>
+        <title>Drawing shapes - Chipload 0.45.0 user guide</title>
 
 
         <!-- Custom HTML head -->
@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-29fa04d6.js";
+            window.path_to_searchindex_js = "../searchindex-138dbe34.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-edc691ed.js"></script>
@@ -137,7 +137,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">Chipload 0.44.0 user guide</h1>
+                    <h1 class="menu-title">Chipload 0.45.0 user guide</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -306,7 +306,11 @@ or arc, and <strong>tangent</strong> to an arc.</li>
 <li><strong>On</strong> a line or arc: the nearest point of it, when none of the others is near.</li>
 </ul>
 <p>The nearest of them wins; at the same spot, they count in the order above. Hold <strong>Alt</strong> to
-turn snapping off.</p>
+turn snapping off for a moment. To turn it off until you turn it on again, press <strong>F9</strong>,
+click <strong>Snap</strong> (the magnet beside <em>Grid</em> at the canvas’s edge) or untick <em>View &gt; Snap to
+grid and shapes</em>: points then go exactly where the pointer is, with no button held. That
+is the way on Linux desktops that take Alt+click for moving windows. Chipload remembers
+the choice.</p>
 <h2 id="exact-values"><a class="header" href="#exact-values">Exact values</a></h2>
 <p>While a tool waits for a point, type a number: an entry opens beside the cursor. <strong>Enter</strong>
 uses it, <strong>Esc</strong> closes it.</p>
@@ -362,6 +366,16 @@ it stays editable; a rectangle rounded all round keeps its kind (its corner radi
 other shape becomes a polyline and keeps its number, so operations still cut it. Chamfer
 leaves rounded corners as they are.
 <code>chipload shape fillet P 3 --radius 2 [--corner 0]</code>, <code>chipload shape chamfer P 3 --distance 1</code>.</li>
+<li><strong>Coves:</strong> a negative <em>Radius</em> in Fillet cuts the corner away inwards instead: an arc of
+that size centred on the corner, from that far back along one side to as far along the
+other, round through the shape (a “ticket” corner; at an inner corner it goes three
+quarters round). Shift+click coves every corner between two straight sides; a cove needs
+straight sides, so a corner beside an arc is refused. Every radius field takes a
+negative value the same way (a rectangle’s <em>Corner radius</em>, <em>Each corner</em>, a polyline’s
+<em>Radius</em> column), and so does the command line: <code>chipload shape fillet P 3 --radius -5</code>,
+<code>--corner-radius -5</code>, <code>--radii "0 -5 0 -5"</code>. A cove is an inside corner for the tool
+outside the shape: a cutter larger than the cove can’t reach into it, and the
+simulation shows what it leaves.</li>
 <li><strong>Fillet between two shapes:</strong> two open drawn polylines (lines and arcs too) that meet,
 cross or fall short are joined by a round: each is trimmed or extended to it, on the
 part you pick, and they join into one polyline as after a Trim when they’re on one
@@ -505,6 +519,14 @@ that leaves no room for one is held back, and the form says why.</li>
 the shape. Or right-click a point of the selected polyline or spline: <em>Delete point</em>
 (<em>Delete 3 points</em> on one of three picked). A polyline keeps at least 2 points, 3 when
 it is closed; the points table in its form deletes one too.</li>
+<li><strong>Deleting a segment:</strong> right-click a line or arc of the selected polyline, <em>Delete
+segment</em>. At an end the polyline gets one point shorter; in the middle it becomes two
+polylines, the second a new shape on the same layer (the status line gives its number:
+an operation that names the shape by number doesn’t take it until you add it); a closed
+polyline opens there. A corner radius at a new end goes. A rectangle, polygon, circle or
+ellipse needs <em>Make editable points</em> first. On the command line:
+<code>chipload shape delete-segment P 3 --segment 2</code> (segments counted from 1, as the points
+table counts points).</li>
 <li><strong>Editable points on any shape:</strong> a rectangle, polygon, star, circle or ellipse keeps its
 kind, so its size, corners and radius stay easy to change, and it has no points to drag.
 Right-click it, <em>Make editable points</em>: it becomes a polyline (a rectangle’s or polygon’s
@@ -563,6 +585,10 @@ its points.
 <li><strong>Which point:</strong> the small 3 × 3 picker before X and Y chooses the point of the box
 they give: a corner, the middle of a side, or the centre (the lower left to start
 with). To put a shape’s top edge on Y = 0, pick a top square and type 0 in Y.</li>
+<li><strong>Every shape:</strong> a rectangle’s, polygon’s, star’s, circle’s and ellipse’s form have
+the same <em>Position</em>, over the box round the outline (turned shapes included). There
+the middle square is the shape’s own centre: a pentagon’s lies higher than its box’s
+middle.</li>
 <li><strong>Relative:</strong> tick it and X and Y show 0: a number typed moves the selection by that
 much, then they show 0 again.</li>
 <li>On the command line: <code>chipload shape move P 3 --to 0,0 --anchor top</code> (<code>--dx --dy</code> to
