@@ -139,6 +139,10 @@ pub(crate) enum Command {
         /// Cell size, mm (default: automatic, from the stock's size).
         #[arg(value_parser = crate::lengths::length, long)]
         cell: Option<f64>,
+        /// How finely to simulate without --cell: normal (within 4 million cells) or fine
+        /// (within 16 million, finer and slower), as the window's View > Simulation detail.
+        #[arg(long, value_parser = ["normal", "fine"], conflicts_with = "cell")]
+        detail: Option<String>,
         /// Print the numbers only.
         #[arg(long)]
         no_image: bool,

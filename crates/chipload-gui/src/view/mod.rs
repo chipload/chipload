@@ -24,7 +24,7 @@ pub use scene::{
 #[cfg(test)]
 pub use shapes::Kind;
 pub use shapes::{ContourShape, Highlight, ToolpathShape};
-pub use sim::{PictureLayer, SimLayer, SimSurface};
+pub use sim::{PictureLayer, SimLayer, SimSurface, patch_area};
 
 /// The canvas's colours, one set for each theme (docs/specs/browser-and-layout.md §6b).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -327,6 +327,29 @@ impl View {
         };
         // Turned back from the board as it lies to the drawing.
         self.turned.map_or(lying, |turned| turned.xy(lying))
+    }
+
+    /// The point at height `z` under a screen position, as the board lies (turned over, when
+    /// it is; the turned simulation's coordinates), in 3D: where the 3D view's detail patch
+    /// goes (docs/specs/simulation-detail.md §3). In top view, the point under it.
+    pub fn lying_at(self, p: Pos2, z: f64) -> Point {
+        let across = (f64::from(p.x) - self.offset.0) / self.scale;
+        let up = (self.offset.1 - f64::from(p.y)) / self.scale;
+        if self.is_top() {
+            return (across, up);
+        }
+        let reference = self
+            .turned
+            .map_or(self.top_z, |turned| turned.z_sum - self.top_z);
+        let (sin_t, cos_t) = math::sin_cos(self.turn);
+        let (sin_a, cos_a) = math::sin_cos(self.tilt);
+        let height = (z - reference) * self.z_scale;
+        // The tilt stays under 90°, so its cosine is positive.
+        let depth = (up - height * sin_a) / cos_a;
+        (
+            across * cos_t + depth * sin_t,
+            -across * sin_t + depth * cos_t,
+        )
     }
 
     /// Show every point inside `screen` with a 5 % margin, in the current orientation.

@@ -22,6 +22,17 @@ pub enum Theme {
     Dark,
 }
 
+/// How finely the simulation cuts the board (docs/specs/simulation-detail.md §2).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SimDetail {
+    /// The automatic cell size within 4 million cells.
+    #[default]
+    Normal,
+    /// The finest cell size within 16 million cells.
+    Fine,
+}
+
 /// App settings kept between sessions (docs/specs/open-recent.md).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -58,6 +69,10 @@ pub struct AppSettings {
     /// before it existed): off.
     #[serde(default)]
     pub reverse_orbit: bool,
+    /// How finely the window simulates (docs/specs/simulation-detail.md §2). Missing
+    /// (written before it existed): normal.
+    #[serde(default)]
+    pub sim_detail: SimDetail,
     /// The units the app shows and takes lengths and feeds in; the project stays in mm
     /// (docs/specs/inch-units.md §5). Missing (written before it existed): mm.
     #[serde(default = "display_units_default")]
@@ -151,6 +166,7 @@ impl Default for AppSettings {
             show_rulers: true,
             snap: true,
             reverse_orbit: false,
+            sim_detail: SimDetail::Normal,
             units: Units::Mm,
             language: language_default(),
             update_check: None,

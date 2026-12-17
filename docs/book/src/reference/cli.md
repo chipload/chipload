@@ -128,6 +128,7 @@ chipload simulate <PROJECT> [OPTIONS]
 | `<PROJECT>` | The project (.chipload) |
 | `-o, --output <OUTPUT>` | Where to write the image (.png); default: the project's name with `-sim.png`. |
 | `--cell <CELL>` | Cell size, mm (default: automatic, from the stock's size) |
+| `--detail <DETAIL>` | How finely to simulate without --cell: normal (within 4 million cells) or fine (within 16 million, finer and slower), as the window's View > Simulation detail. One of: `normal`, `fine`. |
 | `--no-image` | Print the numbers only. |
 | `--after <N>` | The stock after only the first N moves of the program (docs/specs/playback.md §5), for tests and scripts. |
 | `--setup <ID>` | The setup to simulate (as `setup list` numbers it); default: the active one. |

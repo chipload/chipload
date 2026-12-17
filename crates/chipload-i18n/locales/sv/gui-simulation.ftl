@@ -7,3 +7,4 @@ simulation-could-not-start = Simuleringen kunde inte starta: { $error }
 simulation-failed = Simuleringen misslyckades: { $error }
 # The slider plays the program back; for very long programs only the toolpath moves.
 simulation-too-long-to-play = Programmet är för långt för att spela upp ämnet; reglaget visar bara verktygsbanan
+simulation-detail-fine = Detaljnivå: fin

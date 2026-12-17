@@ -19,6 +19,9 @@ pub struct Prefs {
     pub snap: bool,
     /// View > Reverse left-right orbit (docs/specs/3d-view.md §3), kept in the app settings.
     pub reverse_orbit: bool,
+    /// View > Simulation detail (docs/specs/simulation-detail.md §2), kept in the app
+    /// settings.
+    pub sim_detail: chipload_job::library::SimDetail,
     /// Settings > Colour theme, kept in the app settings.
     pub theme: Theme,
     /// Settings > Units: what lengths and feeds are shown and typed in
@@ -49,6 +52,7 @@ impl Default for Prefs {
             show_rulers: true,
             snap: true,
             reverse_orbit: false,
+            sim_detail: chipload_job::library::SimDetail::Normal,
             units: chipload_job::Units::Mm,
             language_setting: chipload_job::library::SYSTEM_LANGUAGE.to_string(),
             language: crate::i18n::Language::En,

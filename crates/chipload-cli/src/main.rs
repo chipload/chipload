@@ -255,6 +255,7 @@ fn execute(out: &mut Out, command: Command) -> ExitCode {
             project,
             output,
             cell,
+            detail,
             no_image,
             after,
             hash,
@@ -268,6 +269,7 @@ fn execute(out: &mut Out, command: Command) -> ExitCode {
             output.as_deref(),
             SimulateArgs {
                 cell,
+                fine: detail.as_deref() == Some("fine"),
                 after,
                 image: !no_image,
                 hash,

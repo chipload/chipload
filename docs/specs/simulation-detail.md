@@ -1,8 +1,26 @@
 # Spec: the simulation's detail
 
-Status: **draft** (2026-12-17), for review. Issue #28 (Madaa): "Is it possible to increase
+Status: **approved** (2026-12-17, the user: "go ahead as recommended"), built. Issue #28 (Madaa): "Is it possible to increase
 the resolution in the simulation tool, or let the user choose the resolution that suits
 them?"
+
+As built:
+- **Measured** (release; `fine_detail_timing`, `frame_with_patch_timing`, both ignored
+  tests): on a 1500 × 3000 board with 15 000 moves, Normal (2 mm, 750 × 1500) takes 80 ms
+  and Fine (0.54 mm, 2778 × 5556) 830 ms. That is ten times as long, not four: Normal's
+  fixed steps leave a big board well under 4 million cells. The hover and the guide say
+  "up to about ten times".
+- **§3, the frame cost:** a 250 000-cell surface already took 45 ms a frame. A patch
+  would have added its cells on top (87 ms). So the 3D mesh now leaves out quads that are
+  off the screen. Zoomed in with a patch: 49 ms. Zoomed in without one: 11 ms, faster
+  than before.
+- **§3, turned over:** turning the whole Fine grid took 185 ms each time the view came to
+  rest. The patch now crops first and turns only the crop
+  (`Simulation::cropped_turned`), which takes 9 ms. A test checks that this equals
+  cropping the turned board.
+- **§2, the report:** the level is its own indented line under the numbers, *Detail:
+  fine*, so the pipeline's numbers line stays as it is.
+- **§3, the patch:** building one takes under 1 ms (300 × 200 mm at 0.54 mm cells).
 
 Builds on docs/specs/simulation.md (decision 2 there: "A GUI setting can follow if the
 automatic one proves too coarse") and docs/specs/playback.md. Display only: nothing here
@@ -39,8 +57,8 @@ The 3D surface is projected, sorted and drawn again every frame on the CPU (egui
 | 1220 × 2440 | 2 mm | 0.44 mm |
 | 1500 × 3000 | 2 mm | 0.54 mm |
 
-- **Cost:** up to four times the cells, so the simulation takes up to about four times as
-  long. Measured for playback: 0.6 s for a 600 × 400 board at Normal, so about 2.5 s at
+- **Cost:** up to four times the cells of Normal's budget, so the simulation takes longer
+  (measured: up to ten times, see As built). Measured for playback: 0.6 s for a 600 × 400 board at Normal, so about 2.5 s at
   Fine. It runs in the background with its progress bar, as now. Memory: 8 bytes a cell
   (top and floor heights), 128 MB at 16 million cells, twice that for a back setup cut on
   its front's result. Playback's history is kept on the 3D surface's grid, so Fine doesn't

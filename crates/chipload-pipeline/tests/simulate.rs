@@ -663,3 +663,72 @@ fn a_moulding_cuts_its_section_along_the_path() {
     assert!(at(&sim, 225.05, 37.05) > -0.05);
     assert!(at(&sim, 172.05, 30.55) > -3.0);
 }
+
+/// docs/specs/simulation-detail.md §5: a 1500 × 3000 mm board at Normal and at Fine, and
+/// the 3D view's detail patch made from the Fine grid. Prints timings; run with
+/// `cargo test --release -p chipload-pipeline --test simulate -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn fine_detail_timing() {
+    use chipload_job::library::SimDetail;
+    use chipload_pipeline::simulate::{DISPLAY_CELLS, detail_cell};
+    let mut job = job(endmill(6.0));
+    job.stock_mut().x = 1500.0;
+    job.stock_mut().y = 3000.0;
+    // Rows of cuts over the whole board in three depth passes: about 15 000 moves.
+    let mut moves = vec![Move::rapid_z(5.0), Move::rapid_xy((10.0, 10.0))];
+    for pass in 1..=3 {
+        moves.push(Move::feed_z(-2.0 * f64::from(pass), 300.0));
+        for row in 0..100 {
+            let y = 10.0 + f64::from(row) * 29.0;
+            for step in 0..50 {
+                let x = if row % 2 == 0 {
+                    10.0 + f64::from(step) * 29.0
+                } else {
+                    1490.0 - f64::from(step) * 29.0
+                };
+                moves.push(Move::feed_xy((x, y), 2000.0));
+            }
+        }
+    }
+    let (program, groups) = program_of(&job, moves);
+    for detail in [SimDetail::Normal, SimDetail::Fine] {
+        let cell = detail_cell(&job, detail);
+        let started = std::time::Instant::now();
+        let (sim, _) =
+            simulate_with_history(&job, &program, &groups, cell, &Cancel::new()).unwrap();
+        println!(
+            "{detail:?}: {} moves, cells {} ({} × {}): {:.0} ms",
+            program.moves.len(),
+            sim.cell,
+            sim.columns,
+            sim.rows,
+            started.elapsed().as_secs_f64() * 1000.0
+        );
+        if detail == SimDetail::Fine {
+            let started = std::time::Instant::now();
+            let crop = sim.cropped((600.0, 1400.0), (900.0, 1600.0)).unwrap();
+            let patch = crop.coarsened(crop.factor_for(DISPLAY_CELLS, usize::MAX));
+            println!(
+                "patch 300 × 200 mm: {} × {} cells of {} mm in {:.1} ms",
+                patch.columns,
+                patch.rows,
+                patch.cell,
+                started.elapsed().as_secs_f64() * 1000.0
+            );
+            let started = std::time::Instant::now();
+            let turned = sim
+                .cropped_turned(
+                    (600.0, 1400.0),
+                    (900.0, 1600.0),
+                    chipload_job::Turn::LeftRight,
+                )
+                .unwrap();
+            println!(
+                "the same patch's cells on the board turned over: {:.1} ms",
+                started.elapsed().as_secs_f64() * 1000.0
+            );
+            assert_eq!(turned.columns, crop.columns);
+        }
+    }
+}

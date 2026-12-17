@@ -114,3 +114,30 @@ fn after_n_moves_cuts_less() {
     let out = simulate(&project, &["--no-image", "--after", "999999"]);
     assert!(!out.status.success());
 }
+
+#[test]
+fn detail_fine_simulates_in_finer_cells() {
+    let project = corpus("jobs/v4/simple_part_tabs.chipload");
+    let cell = |extra: &[&str]| -> f64 {
+        let mut args = vec!["--no-image", "--json"];
+        args.extend(extra);
+        let out = simulate(&project, &args);
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let json: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        json["numbers"]["cell_mm"].as_f64().unwrap()
+    };
+    let normal = cell(&[]);
+    assert_eq!(cell(&["--detail", "normal"]), normal);
+    let fine = cell(&["--detail", "fine"]);
+    assert!(fine < normal, "fine {fine}, normal {normal}");
+    // An exact size and a level can't both be asked for.
+    let out = simulate(
+        &project,
+        &["--no-image", "--detail", "fine", "--cell", "0.5"],
+    );
+    assert!(!out.status.success());
+}

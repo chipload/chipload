@@ -85,6 +85,8 @@ pub(crate) fn sheet(
 /// `simulate`'s options.
 pub(crate) struct SimulateArgs {
     pub(crate) cell: Option<f64>,
+    /// `--detail fine` (docs/specs/simulation-detail.md §4).
+    pub(crate) fine: bool,
     pub(crate) after: Option<usize>,
     pub(crate) image: bool,
     pub(crate) hash: bool,
@@ -103,6 +105,7 @@ pub(crate) fn simulate(
 ) -> ExitCode {
     let SimulateArgs {
         cell,
+        fine,
         after,
         image,
         hash,
@@ -125,6 +128,11 @@ pub(crate) fn simulate(
         program.moves.truncate(done);
         out.line(format!("After {done} of {total} moves"));
     }
+    let cell = if fine {
+        chipload_pipeline::simulate::detail_cell(&job, chipload_job::library::SimDetail::Fine)
+    } else {
+        cell
+    };
     let sim = match chipload_pipeline::simulate::simulate(
         &job,
         &program,

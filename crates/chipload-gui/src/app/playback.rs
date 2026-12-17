@@ -642,6 +642,7 @@ impl ChiploadApp {
             min: full.min,
             max: full.max,
             surface: simulation::surface_of(&stock, turn),
+            patch: None,
         });
     }
 

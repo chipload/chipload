@@ -35,7 +35,8 @@ pub use names::{fresh_uid, same_name, uid_for_name};
 pub(crate) use names::{is_uid, name_problems, position, uid_problems};
 pub use recovery::{RECOVERY_VERSION, RecoveryNote, load_recovery_note, save_recovery_note};
 pub use settings::{
-    AppSettings, NewProject, SYSTEM_LANGUAGE, Theme, settings_v1_to_v2, settings_v2_to_v3,
+    AppSettings, NewProject, SYSTEM_LANGUAGE, SimDetail, Theme, settings_v1_to_v2,
+    settings_v2_to_v3,
 };
 pub(crate) use tools::uniform_row;
 pub use tools::{

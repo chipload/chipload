@@ -7,3 +7,5 @@ simulation-could-not-start = Simulation could not start: { $error }
 simulation-failed = Simulation failed: { $error }
 # The slider plays the program back; for very long programs only the toolpath moves.
 simulation-too-long-to-play = The program is too long to play back the stock; the slider shows the toolpath only
+# A report line under the simulation's numbers when View > Simulation detail is Fine.
+simulation-detail-fine = Detail: fine

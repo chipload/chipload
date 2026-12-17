@@ -7,3 +7,4 @@ simulation-could-not-start = Simulation konnte nicht starten: { $error }
 simulation-failed = Simulation fehlgeschlagen: { $error }
 # The slider plays the program back; for very long programs only the toolpath moves.
 simulation-too-long-to-play = Das Programm ist zu lang, um das Rohteil abzuspielen; der Schieberegler zeigt nur den Werkzeugweg
+simulation-detail-fine = Detailgrad: fein

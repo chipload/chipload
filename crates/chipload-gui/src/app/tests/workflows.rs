@@ -709,7 +709,7 @@ fn the_simulation_follows_the_toggle_and_the_toolpath() {
         tilt: 0.5,
         ..View::default()
     };
-    let mesh = sim.surface.mesh(&view, false);
+    let mesh = sim.surface.mesh(&view, false, egui::Rect::EVERYTHING);
     let cells = sim.surface.columns * sim.surface.rows;
     let walls = (mesh.vertices.len() - cells) / 2;
     assert!(walls > 0, "the board stands on walls");

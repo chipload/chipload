@@ -29,6 +29,7 @@ impl ChiploadApp {
         self.prefs.show_rulers = settings.show_rulers;
         self.prefs.snap = settings.snap;
         self.prefs.reverse_orbit = settings.reverse_orbit;
+        self.prefs.sim_detail = settings.sim_detail;
         self.prefs.new_project = settings.new_project;
         self.prefs.exports = settings.exports;
         self.prefs.units = settings.units;

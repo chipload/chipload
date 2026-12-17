@@ -764,7 +764,7 @@ impl Scene {
         }
         if !flat && self.sim.is_none() {
             for model in self.models.iter().filter(|_| !self.shapes_hidden) {
-                painter.add(Shape::mesh(model.mesh(view, true)));
+                painter.add(Shape::mesh(model.mesh(view, true, painter.clip_rect())));
             }
         }
         // Over the stock, so the trace can be compared with the cut.

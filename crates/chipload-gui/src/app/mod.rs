@@ -350,6 +350,10 @@ pub struct Sim {
     history: Option<chipload_pipeline::simulate::History>,
     /// Counts the results shown: a simulation is for one of them.
     serial: u64,
+    /// The 3D view and canvas the detail patch was last made for, and the view seen last
+    /// with when it came to rest (docs/specs/simulation-detail.md §3).
+    patch_for: Option<(crate::view::View, egui::Rect)>,
+    still: Option<(crate::view::View, egui::Rect, Instant)>,
 }
 
 /// What the pointer is dragging on the canvas, and where it snaps.

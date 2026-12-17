@@ -488,6 +488,18 @@ impl ChiploadApp {
                 ui.radio_value(&mut self.view.z_scale, factor, format!("× {factor}"));
             }
         });
+        super::header::submenu(ui, t!(ui, "menu-sim-detail"), |ui| {
+            use chipload_job::library::SimDetail;
+            let mut detail = self.prefs.sim_detail;
+            ui.radio_value(
+                &mut detail,
+                SimDetail::Normal,
+                t!(ui, "menu-sim-detail-normal"),
+            );
+            ui.radio_value(&mut detail, SimDetail::Fine, t!(ui, "menu-sim-detail-fine"))
+                .on_hover_text(t!(ui, "menu-sim-detail-hover"));
+            self.set_sim_detail(detail);
+        });
         let mut reverse = self.prefs.reverse_orbit;
         if ui
             .checkbox(&mut reverse, t!(ui, "menu-reverse-orbit"))

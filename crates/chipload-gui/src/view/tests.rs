@@ -62,15 +62,16 @@ fn the_surface_leaves_holes_and_stands_on_walls() {
         colors: vec![Color32::WHITE; 16],
         wall: Color32::GRAY,
         raw: false,
+        inner: [false; 4],
     };
     let view = View {
         turn: 0.3,
         tilt: 0.7,
         ..View::default()
     };
-    let solid = surface.mesh(&view, false).indices.len() / 6;
+    let solid = surface.mesh(&view, false, Rect::EVERYTHING).indices.len() / 6;
     surface.floors[5] = 0.0;
-    let holed = surface.mesh(&view, false).indices.len() / 6;
+    let holed = surface.mesh(&view, false, Rect::EVERYTHING).indices.len() / 6;
     // 9 quads, less the 4 round the hole's vertex, plus walls facing the viewer.
     assert!(holed < solid + 8, "{solid} {holed}");
     let top_quads = (0..3)
@@ -80,9 +81,106 @@ fn the_surface_leaves_holes_and_stands_on_walls() {
     assert_eq!(top_quads, 5);
     // Seen from straight above: no walls, only the top.
     assert_eq!(
-        surface.mesh(&View::default(), false).indices.len() / 6,
+        surface
+            .mesh(&View::default(), false, Rect::EVERYTHING)
+            .indices
+            .len()
+            / 6,
         top_quads
     );
+}
+
+fn flat_surface(origin: Point, cell: f64, side: usize) -> SimSurface {
+    SimSurface {
+        origin,
+        cell,
+        columns: side,
+        rows: side,
+        heights: vec![0.0; side * side],
+        floors: vec![-10.0; side * side],
+        colors: vec![Color32::WHITE; side * side],
+        wall: Color32::GRAY,
+        raw: false,
+        inner: [false; 4],
+    }
+}
+
+#[test]
+fn a_detail_patch_replaces_the_quads_under_it_without_walls_inside() {
+    // docs/specs/simulation-detail.md §3: a 10 × 10 board of 1 mm cells, and a patch of
+    // 0.5 mm cells over 3–7 mm, inside the board on every side.
+    let surface = flat_surface((0.0, 0.0), 1.0, 10);
+    let mut patch = flat_surface((3.0, 3.0), 0.5, 8);
+    patch.inner = [true; 4];
+    assert_eq!(patch.quad_span(), ((3.25, 3.25), (6.75, 6.75)));
+    // From above, no walls: the surface's 81 quads less the 9 wholly under the patch
+    // (4–6 mm), and the patch's 49.
+    let top = View::default();
+    assert_eq!(
+        surface
+            .mesh_with(&patch, &top, false, Rect::EVERYTHING)
+            .indices
+            .len()
+            / 6,
+        72 + 49
+    );
+    // Tilted: the board's own walls only, none round the patch.
+    let view = View {
+        turn: 0.3,
+        tilt: 0.7,
+        ..View::default()
+    };
+    let walls = |mesh: &eframe::egui::Mesh, cells: usize| (mesh.vertices.len() - cells) / 2;
+    let alone = surface.mesh(&view, false, Rect::EVERYTHING);
+    let with = surface.mesh_with(&patch, &view, false, Rect::EVERYTHING);
+    assert!(walls(&alone, 100) > 0);
+    assert_eq!(walls(&with, 100 + 64), walls(&alone, 100));
+    // A patch at the board's edge stands on a wall there, as the board does.
+    let mut edge = flat_surface((0.0, 3.0), 0.5, 8);
+    edge.inner = [false, true, true, true];
+    let with_edge = surface.mesh_with(&edge, &view, false, Rect::EVERYTHING);
+    assert!(with_edge.indices.len() / 6 > 0);
+}
+
+#[test]
+fn the_patch_covers_what_the_screen_shows_of_the_board() {
+    let board = ((0.0, 0.0), (1000.0, 600.0));
+    let screen = Rect::from_min_size(Pos2::ZERO, eframe::egui::vec2(800.0, 600.0));
+    let mut view = View {
+        turn: 0.3,
+        tilt: 0.6,
+        scale: 20.0,
+        top_z: 0.0,
+        ..View::default()
+    };
+    view.keep_at((500.0, 300.0), screen.center());
+    // Zoomed in on the middle: a part round it, within the board.
+    let (lo, hi) = patch_area(&view, screen, board, 0.0, -18.0).unwrap();
+    assert!(
+        lo.0 > 0.0 && lo.1 > 0.0 && hi.0 < 1000.0 && hi.1 < 600.0,
+        "{lo:?} {hi:?}"
+    );
+    assert!(lo.0 < 500.0 && hi.0 > 500.0 && lo.1 < 300.0 && hi.1 > 300.0);
+    // Every screen corner, at the top and the bottom, lies inside it.
+    for corner in [screen.left_top(), screen.right_bottom()] {
+        for z in [0.0, -18.0] {
+            let (x, y) = view.lying_at(corner, z);
+            assert!(x >= lo.0 && x <= hi.0 && y >= lo.1 && y <= hi.1);
+        }
+    }
+    // The point found is the one shown there.
+    let p = view.lying_at(Pos2::new(123.0, 456.0), -18.0);
+    let back = view.to_screen3_raw((p.0, p.1, -18.0));
+    assert!((back.x - 123.0).abs() < 1e-3 && (back.y - 456.0).abs() < 1e-3);
+    // Zoomed out over the whole board, or in top view: none.
+    view.scale = 0.2;
+    view.keep_at((500.0, 300.0), screen.center());
+    assert_eq!(patch_area(&view, screen, board, 0.0, -18.0), None);
+    let top = View {
+        scale: 20.0,
+        ..View::default()
+    };
+    assert_eq!(patch_area(&top, screen, board, 0.0, -18.0), None);
 }
 
 /// Every line and mark on the canvas stands out from it by at least 3:1 (WCAG's minimum
@@ -425,4 +523,50 @@ fn toolpath_pieces() {
     // past the spacing, so it gets one too.
     assert_eq!(shape.arrows.len(), 3);
     assert_eq!(shape.arrows[0], ((50.0, 0.0), 0.0));
+}
+
+/// docs/specs/simulation-detail.md §5: one 3D frame's mesh, the whole board's surface at
+/// its budget alone and with a detail patch at its budget. Prints timings; run with
+/// `cargo test --release -p chipload-gui frame_with_patch -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn frame_with_patch_timing() {
+    let surface = flat_surface((0.0, 0.0), 6.0, 500);
+    let mut patch = flat_surface((600.0, 1400.0), 0.54, 500);
+    patch.inner = [true; 4];
+    // Zoomed in until the patch's 270 mm fill an 800 × 600 screen.
+    let screen = Rect::from_min_size(Pos2::ZERO, eframe::egui::vec2(800.0, 600.0));
+    let mut view = View {
+        turn: 0.3,
+        tilt: 0.7,
+        scale: 3.0,
+        ..View::default()
+    };
+    view.keep_at((735.0, 1535.0), screen.center());
+    let frames = 10;
+    let time = |f: &dyn Fn() -> usize| {
+        let started = std::time::Instant::now();
+        let mut quads = 0;
+        for _ in 0..frames {
+            quads = f();
+        }
+        (
+            started.elapsed().as_secs_f64() * 1000.0 / f64::from(frames),
+            quads,
+        )
+    };
+    let whole = time(&|| surface.mesh(&view, false, Rect::EVERYTHING).indices.len() / 6);
+    let alone = time(&|| surface.mesh(&view, false, screen).indices.len() / 6);
+    let with = time(&|| {
+        surface
+            .mesh_with(&patch, &view, false, screen)
+            .indices
+            .len()
+            / 6
+    });
+    println!(
+        "per frame: every quad {:.1} ms ({} quads); on screen {:.1} ms ({}); with the patch \
+         {:.1} ms ({})",
+        whole.0, whole.1, alone.0, alone.1, with.0, with.1
+    );
 }

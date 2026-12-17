@@ -745,6 +745,19 @@ impl ChiploadApp {
         self.change_settings(|settings| settings.reverse_orbit = on);
     }
 
+    /// View > Simulation detail (docs/specs/simulation-detail.md §2), remembered; in
+    /// Simulate, a new simulation at once.
+    pub fn set_sim_detail(&mut self, detail: chipload_job::library::SimDetail) {
+        if detail == self.prefs.sim_detail {
+            return;
+        }
+        self.prefs.sim_detail = detail;
+        self.change_settings(|settings| settings.sim_detail = detail);
+        if self.display.simulate && self.toolpath.result.is_some() {
+            self.start_simulation();
+        }
+    }
+
     pub fn set_setup_sheet(&mut self, on: bool) {
         self.prefs.setup_sheet = on;
         self.change_settings(|settings| settings.setup_sheet = on);

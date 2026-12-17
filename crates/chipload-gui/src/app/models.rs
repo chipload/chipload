@@ -620,5 +620,6 @@ fn model_surface(
         floors,
         wall: color.gamma_multiply(0.7),
         raw: false,
+        inner: [false; 4],
     }
 }

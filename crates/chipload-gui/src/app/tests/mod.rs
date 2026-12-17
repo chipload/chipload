@@ -62,6 +62,7 @@ mod setups;
 mod shape_library;
 mod sheets;
 mod sign;
+mod sim_detail;
 mod simple_case;
 mod spaces;
 mod statistics;

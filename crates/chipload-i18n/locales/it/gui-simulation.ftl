@@ -7,3 +7,4 @@ simulation-could-not-start = Impossibile avviare la simulazione: { $error }
 simulation-failed = Simulazione non riuscita: { $error }
 # The slider plays the program back; for very long programs only the toolpath moves.
 simulation-too-long-to-play = Il programma è troppo lungo per riprodurre il grezzo; il cursore mostra solo il percorso utensile
+simulation-detail-fine = Dettaglio: fine

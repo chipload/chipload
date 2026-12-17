@@ -22,6 +22,14 @@ Simulate* or F6, and **Edit** or F6 to go back ([Edit and Simulate](../window.md
   stands on its sides.
 - **Tool shapes:** each tool's real shape is used: a flat endmill, a V-bit's cone with its
   tip, and a drill's 118° point.
+- **Detail:** *View > Simulation detail*. **Normal** picks the cell size from the board's
+  size: 0.25 mm on a 600 × 400 mm board, 2 mm on a full sheet. **Fine** uses cells down to
+  0.05 mm, up to 16 million of them: 0.13 mm on 600 × 400, 0.54 mm on 1500 × 3000. It
+  takes up to about ten times as long to simulate. The report gives the cell size, and
+  *Detail: fine* under it. The setting is kept for the next projects.
+- **Closer in 3D:** the 3D view draws the whole board in coarser cells, so it turns
+  smoothly. Zoom in and hold still for a moment, and the part on the screen is drawn
+  again in the simulation's own cells.
 - **When:** in the background, when you enter Simulate and after each new toolpath while
   you're in it; in Edit nothing is simulated. Until it's done, the canvas says *Updating
   the simulation…* with a bar and how far it has got, and still shows the stock as the
@@ -50,7 +58,8 @@ The report gives the volume removed and the deepest cut.
 ![The simulated stock in 3D, with the toolpath on it](../images/simulation-3d.png)
 
 On the command line, `chipload simulate part.chipload` prints the same numbers and writes a
-shaded top view (`part-sim.png`). `--after N` stops after the first N moves.
+shaded top view (`part-sim.png`). `--after N` stops after the first N moves. `--detail fine`
+simulates as Fine does, and `--cell 0.2` in cells of a size you choose.
 
 **Both sides of a board.** A [back side](../concepts/setups.md#the-back-side-experimental)
 is simulated on its front's result: the front is cut first, then the back from below, so you

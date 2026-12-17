@@ -7,6 +7,7 @@ use chipload_core::cutter::Cutter;
 use chipload_core::math;
 use chipload_core::tolerances::{CHAIN_TOL_MM, DEPTH_TOL_MM};
 use chipload_i18n::{Digits, Message, Value};
+use chipload_job::library::SimDetail;
 use chipload_job::{Job, Tool, ToolType};
 use chipload_toolpath::model::{MoveKind, Program};
 use chipload_toolpath::{Cancel, ToolGroup};
@@ -132,6 +133,44 @@ pub fn auto_cell(x: f64, y: f64) -> f64 {
         }
     }
     CELL_STEPS_MM[CELL_STEPS_MM.len() - 1]
+}
+
+/// Fine's cell sizes are whole hundredths of a millimetre (docs/specs/simulation-detail.md
+/// §2).
+const FINE_STEPS_PER_MM: f64 = 100.0;
+
+/// The cell size for a stock of `x` × `y` mm at Fine: the smallest whole hundredth of a mm,
+/// at least [`MIN_CELL_MM`], that keeps the grid within [`MAX_CELLS`]; never coarser than
+/// [`auto_cell`] (docs/specs/simulation-detail.md §2).
+pub fn fine_cell(x: f64, y: f64) -> f64 {
+    let normal = auto_cell(x, y);
+    let estimate = (x * y / MAX_CELLS as f64).sqrt().max(MIN_CELL_MM);
+    // From the estimate rounded up, a step or two more where the grid's partial cells tip
+    // it over the budget.
+    let mut steps = (estimate * FINE_STEPS_PER_MM).ceil();
+    loop {
+        let cell = steps / FINE_STEPS_PER_MM;
+        if cell >= normal {
+            return normal;
+        }
+        if cells_for(x, y, cell) <= MAX_CELLS {
+            return cell;
+        }
+        steps += 1.0;
+    }
+}
+
+/// The cell size to simulate `job` with at `detail`: None for Normal, the automatic size
+/// (docs/specs/simulation-detail.md §2), or where Fine is no finer.
+pub fn detail_cell(job: &Job, detail: SimDetail) -> Option<f64> {
+    match detail {
+        SimDetail::Normal => None,
+        SimDetail::Fine => {
+            let (x, y) = job.stock_size();
+            let fine = fine_cell(x, y);
+            (fine < auto_cell(x, y)).then_some(fine)
+        }
+    }
 }
 
 /// Columns × rows for a stock of `x` × `y` mm at `cell`.
@@ -1022,6 +1061,103 @@ impl Simulation {
             rows,
             heights,
             floors,
+            top: self.top,
+            bottom: self.bottom,
+            size: self.size,
+            numbers: self.numbers.clone(),
+        }
+    }
+
+    /// The cells that cover the rectangle from `lo` to `hi` (drawing coordinates, or the
+    /// turned board's as it lies), clipped to the grid: the 3D view's detail patch
+    /// (docs/specs/simulation-detail.md §3). None when the rectangle misses the grid.
+    pub fn cropped(&self, lo: (f64, f64), hi: (f64, f64)) -> Option<Simulation> {
+        let span = |lo: f64, hi: f64, origin: f64, count: usize| {
+            let first = ((lo - origin) / self.cell).floor().max(0.0);
+            let last = ((hi - origin) / self.cell).ceil().min(count as f64);
+            // Whole cell indices within the grid, so the casts are exact.
+            (first < last).then_some((first as usize, last as usize))
+        };
+        let (i0, i1) = span(lo.0, hi.0, self.origin.0, self.columns)?;
+        let (j0, j1) = span(lo.1, hi.1, self.origin.1, self.rows)?;
+        let (columns, rows) = (i1 - i0, j1 - j0);
+        let mut heights = Vec::with_capacity(columns * rows);
+        let mut floors = Vec::with_capacity(columns * rows);
+        for j in j0..j1 {
+            let row = j * self.columns;
+            heights.extend_from_slice(&self.heights[row + i0..row + i1]);
+            floors.extend_from_slice(&self.floors[row + i0..row + i1]);
+        }
+        Some(Simulation {
+            origin: (
+                self.origin.0 + i0 as f64 * self.cell,
+                self.origin.1 + j0 as f64 * self.cell,
+            ),
+            columns,
+            rows,
+            heights,
+            floors,
+            ..self.clone_without_cells()
+        })
+    }
+
+    /// [`Self::cropped`] of the board turned over (`turn`), the rectangle as the turned board
+    /// lies: the same as cropping [`Self::turned_over`], without turning the whole grid.
+    pub fn cropped_turned(
+        &self,
+        lo: (f64, f64),
+        hi: (f64, f64),
+        turn: chipload_job::Turn,
+    ) -> Option<Simulation> {
+        // Turning mirrors the grid about its middle line.
+        let (min, max) = (
+            self.origin,
+            (
+                self.origin.0 + self.columns as f64 * self.cell,
+                self.origin.1 + self.rows as f64 * self.cell,
+            ),
+        );
+        let mirror_x = |x: f64| min.0 + max.0 - x;
+        let mirror_y = |y: f64| min.1 + max.1 - y;
+        let (from, to) = match turn {
+            chipload_job::Turn::LeftRight => ((mirror_x(hi.0), lo.1), (mirror_x(lo.0), hi.1)),
+            chipload_job::Turn::TopBottom => ((lo.0, mirror_y(hi.1)), (hi.0, mirror_y(lo.1))),
+        };
+        let crop = self.cropped(from, to)?;
+        let mut turned = crop.turned_over(turn);
+        // The crop turned in place; where it lies on the turned board.
+        let crop_max = (
+            crop.origin.0 + crop.columns as f64 * crop.cell,
+            crop.origin.1 + crop.rows as f64 * crop.cell,
+        );
+        turned.origin = match turn {
+            chipload_job::Turn::LeftRight => (mirror_x(crop_max.0), crop.origin.1),
+            chipload_job::Turn::TopBottom => (crop.origin.0, mirror_y(crop_max.1)),
+        };
+        // The deepest cut, and so the colours, of the whole board turned.
+        turned.numbers.deepest = self.turned_deepest();
+        Some(turned)
+    }
+
+    /// The lowest height of the board turned over: its highest floor turned, if cut.
+    fn turned_deepest(&self) -> Option<f64> {
+        let highest = self
+            .floors
+            .iter()
+            .fold(f64::NEG_INFINITY, |m, &f| m.max(f64::from(f)));
+        let lowest = self.top + self.bottom - highest;
+        (lowest < self.top - DEPTH_TOL_MM).then_some(lowest)
+    }
+
+    /// Everything but the cells, for a grid made from this one.
+    fn clone_without_cells(&self) -> Simulation {
+        Simulation {
+            origin: self.origin,
+            cell: self.cell,
+            columns: 0,
+            rows: 0,
+            heights: Vec::new(),
+            floors: Vec::new(),
             top: self.top,
             bottom: self.bottom,
             size: self.size,

@@ -60,6 +60,11 @@ menu-3d-view = 3D view
 menu-z-scale = Z scale in 3D
 menu-reverse-orbit = Reverse left-right orbit in 3D
 menu-reverse-orbit-hover = A left-right drag moves the view round the model, as Chipload did before, instead of turning the model with the mouse
+# View > Simulation detail (docs/specs/simulation-detail.md §2): two levels of cell size.
+menu-sim-detail = Simulation detail
+menu-sim-detail-normal = Normal
+menu-sim-detail-fine = Fine
+menu-sim-detail-hover = Fine: smaller cells, up to 16 million, so the simulation takes up to about ten times as long. In 3D, zoom in to see the detail.
 menu-show-grid = Show grid
 menu-snap = Snap to grid and shapes
 menu-show-grid-hover = Lines on the snap grid, a stronger one every ten

@@ -248,6 +248,7 @@ impl ChiploadApp {
             self.canvas_context_menu(&response);
         }
         self.canvas_hover_text(ui, &response);
+        self.sync_sim_patch(ui.ctx(), rect);
         self.paint_canvas(ui, &painter, rect, readout, &labels);
         // Over the canvas's top edge, the canvas keeping its whole area; added last, so
         // they take their clicks.
