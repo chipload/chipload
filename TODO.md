@@ -4,35 +4,6 @@ What's planned. Each item gets a spec in `docs/specs/` that is reviewed before i
 (see `CLAUDE.md`). Pruned 2026-11-20 before 0.39.0 (the user: "prune the todo"): what was
 done is in git and in the releases' notes on GitHub, no longer listed here.
 
-## Release 0.45.0 (draft notes, remove after publishing)
-
-Paste above the generated download text, then `---`.
-
-```markdown
-## Chipload 0.45.0 "Coves"
-
-Suggestions from Madaa (#21, #25, #28) and Tom (#27), and a whole new language from TonyCandy (#29). Thank you all!
-
-### 简体中文
-- **Simplified Chinese**, translated by TonyCandy, a CNC machinist (#29). Chipload follows the computer's language, or choose it in *Edit > Preferences*. The setup sheet comes in Chinese too (`chipload sheet --lang zh`). On Windows the window uses Microsoft YaHei; on Linux, install a Chinese font such as Noto Sans CJK.
-
-### Drawing
-- **Cove corners:** a negative radius cuts a corner away with an arc centred on it, a quarter circle at an outside corner and three quarters at an inside one. Type it in *Fillet* (-5, say), in the corner radius of rectangles, polygons and polylines, or on the command line (`--radius -5`). A cove needs straight sides on both sides of the corner.
-- **Delete segment:** right-click a segment of a polyline. At an end the polyline gets shorter, in the middle it becomes two, and a closed one opens there. On the command line: `chipload shape delete-segment P 3 --segment 2`.
-- **Position by any point:** every shape's form has the 3 × 3 *Position* picker (corners, sides' middles, centre), and its bottom row now shows.
-- **Snapping off:** F9, the new *Snap* button beside *Grid*, or *View > Snap to grid and shapes*. Points then go exactly where the pointer is, without holding Alt, which many Linux desktops take for moving windows.
-
-### Simulation
-- **Simulation detail:** *View > Simulation detail > Fine* simulates in much finer cells, for example 0.54 mm instead of 2 mm on a 1500 × 3000 mm board. It takes longer. On the command line: `chipload simulate P --detail fine`.
-- **Sharper in 3D:** zoom in and hold still for a moment, and the part on screen is drawn in the simulation's own cells. Turning the view is faster when zoomed in, too.
-
-### Machines
-- **RichAuto post** (*Machine > Post > RichAuto*): writes every arc that goes up or down as short straight moves, as RichAuto controllers such as the A11 don't move Z on an arc. Flat arcs stay G2/G3.
-
-### Projects
-- Projects saved by 0.45.0 open in 0.45.0 or newer (schema 45, for coves). Older projects open as before.
-```
-
 ## In progress
 
 - **Translations** (docs/specs/translations.md, ADR 0022): the app, its messages and the
@@ -51,8 +22,8 @@ Suggestions from Madaa (#21, #25, #28) and Tom (#27), and a whole new language f
 
 ## State to remember
 
-- **Releases:** the latest published is 0.44.0 "Flat floors" (2026-12-10, issues #21/#24;
-  its guide online), then 0.43.0 "Quick edits" (2026-12-07, issue #21). 0.39.0's tag was moved three times before it built: Windows-only
+- **Releases:** the latest published is 0.45.0 "Coves" (2026-12-17, issues #21/#25/#27/#28,
+  Chinese PRs #29/#30; its guide online), then 0.44.0 "Flat floors" (2026-12-10). 0.39.0's tag was moved three times before it built: Windows-only
   test failures, fixed in the tests (a temporary folder made again too soon; clicks at
   pixel positions that Windows' fonts move).
   Built by Actions from a `vX.Y.Z` tag: Linux and Windows x86_64 and ARM64, macOS
@@ -117,7 +88,7 @@ Suggestions from Madaa (#21, #25, #28) and Tom (#27), and a whole new language f
    built; pushed 2026-12-17, replies posted on #25/#28. ~~The simulation's detail in the window (#28)~~
    built (docs/specs/simulation-detail.md: View > Simulation detail Normal/Fine, `simulate
    --detail`, a 3D detail patch where you look, off-screen quads culled); pushed 2026-12-17,
-   reply posted on #28 (close it after the release). #26 (import any G-code to simulate) declined as
+   reply posted on #28; #27 and #28 closed after 0.45.0. #26 (import any G-code to simulate) declined as
    out of scope (CAMotics does it). #23 Chinese: PR #29 merged 2026-12-17 with the texts added since, checked by Tony in PR #30 (glossary, 连接桥); .ttc font collections load (YaHei, Noto CJK).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
