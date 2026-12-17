@@ -66,3 +66,15 @@ sources-delete-shape = Radera
 sources-polygons = Polygoner
 sources-splines = Splines
 sources-ellipses = Ellipser
+
+sources-contour-row = #{ $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] hål
+    [open] öppen
+    [invalid] ogiltig
+    [construction] hjälpgeometri
+   *[outer] yttre
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Klick väljer bara den här konturen och visar den på ritytan; Ctrl+klick lägger till eller tar bort den, som på ritytan
+sources-select-layer = Välj lager

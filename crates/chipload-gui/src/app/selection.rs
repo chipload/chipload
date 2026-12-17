@@ -16,6 +16,8 @@ impl ChiploadApp {
     /// A click on the canvas: `picked` is the contour hit (if any); `toggle` (Ctrl) adds or
     /// removes it instead of replacing the selection. Selections are kept as shape ids.
     pub fn click(&mut self, picked: Option<usize>, toggle: bool) {
+        // A click on the canvas ends the Report's ring (docs/specs/dxf-shapes-in-browser.md §3).
+        self.issue_mark = None;
         if toggle
             && let Some(contour) = picked
             && self.leave_out_of_open_op(contour)

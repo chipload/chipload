@@ -45,6 +45,7 @@ mod canvas_tools;
 use canvas_tools::ActiveTool;
 mod compass;
 mod computer;
+mod contour_rows;
 mod copy_paste;
 mod corners;
 mod dialogs;
@@ -489,6 +490,16 @@ pub struct ChiploadApp {
     pub report: Report,
     /// The current drawing's facts, for the report's Drawing section.
     pub drawing_facts: Option<DrawingFacts>,
+    /// A drawing file's contours by layer, for the Browser's rows, and the import's issues
+    /// they show (docs/specs/dxf-shapes-in-browser.md §2, §4): made when the drawing changes.
+    contour_rows: contour_rows::ContourRows,
+    /// The contour whose Browser row the pointer is on: drawn highlighted on the canvas.
+    hovered_contour: Option<usize>,
+    /// The contour whose Browser row is opened and scrolled to (a Report line about it).
+    reveal_contour: Option<usize>,
+    /// The place of the import issue last shown from the Report, ringed until the next click
+    /// on the canvas (§3).
+    issue_mark: Option<Point>,
     /// The preferences kept in the app settings, and the language and theme they resolve to.
     pub prefs: prefs::Prefs,
     /// Recovery copies: this window's, when it is next written, and those other windows left.
@@ -577,6 +588,10 @@ impl Default for ChiploadApp {
             box_size: box_drag::BoxSize::default(),
             report: Report::info([t!(crate::i18n::Language::En, "app-start-hint")]),
             drawing_facts: None,
+            contour_rows: contour_rows::ContourRows::new(),
+            hovered_contour: None,
+            reveal_contour: None,
+            issue_mark: None,
             prefs: prefs::Prefs::default(),
             updates: crate::updates::Updates::default(),
             text_fonts: text_fonts::TextFonts::default(),

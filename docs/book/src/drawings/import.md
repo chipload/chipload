@@ -53,6 +53,14 @@ without saying so. The report under the canvas (and from `inspect`) lists:
 | `invalid_contour` | a closed contour that crosses or folds back on itself: it can't be cut until fixed |
 | `units_chosen` | the DXF didn't say its units; this records your choice |
 
+**Each issue leads to its place.** In the Report, an issue about a contour or a place is a
+link: click it to select that contour and move the view to it (zoomed in when it is tiny),
+and the contour's row opens in the Browser. A place with no contour of its own, such as
+a zero-length line or a branch point, gets a ring on the canvas until your next click
+there. `chipload inspect --json` gives each such issue its `location` and, when it is
+about one contour, its `contour`; the text output ends a duplicate's line with
+"(contour 7)".
+
 **Crossing contours are fine.** Two shapes that cross, such as a pocket cutting through a
 part's outline to make an opening, are separate shapes, each cut on its own. Chipload never
 merges them.

@@ -26,6 +26,8 @@ impl ChiploadApp {
             operation_contours: self.focused_contours(),
             operation,
             followed: self.followed_contours(),
+            hovered: self.hovered_contour,
+            mark: self.issue_mark,
         };
         self.scene.paint(painter, &self.view, &highlight);
         if let Some((at, text)) = readout {

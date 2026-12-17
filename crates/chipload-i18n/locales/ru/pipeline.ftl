@@ -54,6 +54,7 @@ pipeline-report-issue = {"  "}[{ $severity ->
     [warning] предупреждение
    *[error] ошибка
 }] { $issue }
+pipeline-report-issue-on = { $issue } (контур { $contour })
 pipeline-report-contours = Контуры ({ $count }):
 pipeline-report-contour = {"  "}№{ $id } { $state } слой { $layers } X { $x0 } .. { $x1 }  Y { $y0 } .. { $y1 }
 pipeline-report-contour-state = { $state ->

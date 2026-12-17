@@ -19,3 +19,4 @@ report-place-dowels-hover = Переместить две окружности �
 report-part = Деталь { $number } · { $name }
 report-file = Файл { $number }
 report-select-instance-hover = Выбрать экземпляр #{ $number }
+report-show-issue-hover = Показать на холсте

@@ -24,3 +24,4 @@ report-place-dowels-hover = Sposta i due cerchi dove vanno ora, lontano dai tagl
 report-part = Pezzo { $number } · { $name }
 report-file = File { $number }
 report-select-instance-hover = Seleziona l’istanza #{ $number }
+report-show-issue-hover = Mostralo nell'area di disegno

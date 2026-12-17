@@ -75,6 +75,9 @@ enum PanelAction {
     OnlyLayer(String),
     SelectGroup(String),
     SelectLayer(String, Option<ShapeFrom>),
+    /// A drawing file's contour, from its row: alone and shown, or (Ctrl) as Ctrl+click on
+    /// the canvas (docs/specs/dxf-shapes-in-browser.md §2.1).
+    PickContour(usize, bool),
     Place(u64),
     Update(u64),
     UpdatePath(u64),
@@ -490,6 +493,8 @@ impl ChiploadApp {
     /// (docs/specs/browser-and-layout.md §2), with an eye to hide them.
     pub(super) fn drawing_rows(&mut self, ui: &mut egui::Ui) {
         let groups = self.drawing_groups();
+        self.open_to_revealed(ui);
+        let mut hovered = None;
         let shapes: usize = groups.iter().map(|g| g.shapes).sum();
         let row = Row::new(
             egui::Id::new("browser-drawing"),
@@ -543,9 +548,11 @@ impl ChiploadApp {
                 });
             }
             for group in &groups {
-                self.group_rows(ui, group, 2, &mut action);
+                self.group_rows(ui, group, 2, &mut action, &mut hovered);
             }
         }
+        self.hovered_contour = hovered;
+        self.reveal_contour = None;
         let add = ui.input(|i| i.modifiers.command);
         match action {
             Some(PanelAction::Toggle(key)) => self.toggle_hidden(&key),
@@ -561,6 +568,9 @@ impl ChiploadApp {
                 self.select_row(CanvasSelection::Layer(layer, from), add);
                 self.focus = Focus::Selection;
             }
+            // As Ctrl+click on the canvas: with an operation open, in or out of it (#31).
+            Some(PanelAction::PickContour(id, true)) => self.click(Some(id), true),
+            Some(PanelAction::PickContour(id, false)) => self.show_contour(id),
             Some(PanelAction::Place(dxf)) => self.focus = Focus::Dxf(dxf),
             Some(PanelAction::Update(dxf)) => {
                 if let Some(path) = rfd::FileDialog::new()
@@ -637,6 +647,7 @@ impl ChiploadApp {
         group: &Group,
         depth: usize,
         action: &mut Option<PanelAction>,
+        hovered: &mut Option<usize>,
     ) {
         let hidden = self.is_hidden_key(&group.key);
         let icon = match (group.kind, group.key.as_str()) {
@@ -833,7 +844,7 @@ impl ChiploadApp {
         }
         if shape_group {
             for text in &group.texts {
-                self.group_rows(ui, text, depth + 1, action);
+                self.group_rows(ui, text, depth + 1, action, hovered);
             }
             // Its drawn shapes straight under it: a group has no layers of its own.
             for (_, shapes) in &group.members {
@@ -865,13 +876,51 @@ impl ChiploadApp {
             let key = Drawing::layer_key(&group.key, layer);
             let layer_hidden = self.is_hidden_key(&key);
             let selection = CanvasSelection::Layer(layer.clone(), from);
-            let out = Row::new(egui::Id::new(("browser-layer", &key)), depth + 1, layer)
+            // A drawing file's layer opens to its contours, open at first when an import
+            // issue is about one of them (docs/specs/dxf-shapes-in-browser.md §2).
+            let contours = match group.kind {
+                GroupKind::Dxf(dxf) => self.contour_rows.get(&(dxf, layer.clone())),
+                _ => None,
+            };
+            let issues =
+                contours.map_or(0, |rows| rows.iter().filter(|r| r.issue.is_some()).count());
+            let id = egui::Id::new(("browser-layer", &key));
+            let open_id = id.with("folder-open");
+            let open =
+                contours.is_some() && super::browser_row::folder_open(ui, open_id, issues > 0);
+            let trailing = match issues {
+                0 => count.to_string(),
+                n => format!("⚠ {n}   {count}"),
+            };
+            let mut row = Row::new(id, depth + 1, layer)
                 .eye(!layer_hidden)
                 .icon_tinted(Icon::Layer, crate::style::Tint::Shapes)
-                .trailing(count.to_string())
+                .trailing(trailing)
                 .dim(hidden || layer_hidden)
-                .selected(self.selection == selection)
-                .show(ui);
+                .selected(self.selection == selection);
+            if contours.is_some() {
+                row = row.folder(open);
+            }
+            let out = row.show(ui);
+            if out.toggled {
+                super::browser_row::toggle_folder(ui, open_id, issues > 0);
+            }
+            if open && let Some(rows) = contours {
+                let (click, hover) =
+                    self.contour_row_list(ui, rows, depth + 2, hidden || layer_hidden);
+                match click {
+                    Some(super::contour_rows::ContourClick::Pick(id, ctrl)) => {
+                        *action = Some(PanelAction::PickContour(id, ctrl));
+                    }
+                    Some(super::contour_rows::ContourClick::Layer) => {
+                        *action = Some(PanelAction::SelectLayer(layer.clone(), from));
+                    }
+                    None => {}
+                }
+                if hover.is_some() {
+                    *hovered = hover;
+                }
+            }
             if out.eye && ui.input(|i| i.modifiers.alt) {
                 *action = Some(PanelAction::OnlyLayer(layer.clone()));
             } else if out.eye {

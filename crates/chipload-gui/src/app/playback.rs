@@ -322,7 +322,8 @@ impl ChiploadApp {
     /// first image's window, traced) and `drawing` (the last DXF hidden, the first one's
     /// placement window open), `select` (the first drawn shape selected, with operation 1
     /// open), `part` (the last part's properties), `explode` (the first DXF's explode dialog,
-    /// joining ticked). Run by the test `screenshots` (packaging/docs/screenshots.sh).
+    /// joining ticked), `contour` (a contour with a warning picked from its Browser row).
+    /// Run by the test `screenshots` (packaging/docs/screenshots.sh).
     #[cfg(test)]
     pub fn screenshot_setup(&mut self, ctx: &egui::Context, steps: &str) {
         let steps: Vec<&str> = steps.split(',').map(str::trim).collect();
@@ -378,6 +379,19 @@ impl ChiploadApp {
         // The first pocket's first rest pass open (docs/specs/rest-passes.md).
         if steps.contains(&"pass") {
             self.focus = Focus::RestPass(0, 0);
+        }
+        // The first contour with an import warning picked from its Browser row, its layer
+        // open (docs/specs/dxf-shapes-in-browser.md §8).
+        if steps.contains(&"contour")
+            && let Some(id) = self
+                .contour_rows
+                .values()
+                .flatten()
+                .find(|r| r.issue.is_some())
+                .map(|r| r.id)
+        {
+            self.pick_alone(id);
+            self.reveal_contour = Some(id);
         }
         // The first operation open, its form in Properties.
         if steps.contains(&"op") {

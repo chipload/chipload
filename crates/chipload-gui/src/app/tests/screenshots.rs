@@ -41,6 +41,14 @@ const SHOTS: &[(&str, &str, &str, (f32, f32))] = &[
         "drawing",
         (1200.0, 800.0),
     ),
+    // A DXF's layers open to their contours, an open one picked
+    // (docs/book/src/window.md, the Browser).
+    (
+        "contours",
+        "tests/corpus/jobs/v4/messy_2_lower.chipload",
+        "contour",
+        (1200.0, 800.0),
+    ),
     (
         "properties",
         "tests/corpus/jobs/v18/dogbones.chipload",

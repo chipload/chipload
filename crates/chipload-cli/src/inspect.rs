@@ -115,6 +115,7 @@ pub(crate) fn import_json(result: &ImportResult) -> Value {
             "code": i.code,
             "message": i.message,
             "location": i.location.map(point),
+            "contour": i.contour,
         })).collect::<Vec<_>>(),
         "bbox": report.bbox.map(|(lo, hi)| json!([point(lo), point(hi)])),
         "contours": contours,

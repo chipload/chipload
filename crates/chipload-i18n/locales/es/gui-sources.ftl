@@ -66,3 +66,15 @@ sources-delete-shape = Eliminar
 sources-polygons = Polígonos
 sources-splines = Splines
 sources-ellipses = Elipses
+
+sources-contour-row = n.º { $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] agujero
+    [open] abierto
+    [invalid] no válido
+    [construction] auxiliar
+   *[outer] exterior
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Un clic selecciona solo este contorno y lo muestra en el lienzo; Ctrl+clic lo añade o lo quita, como en el lienzo
+sources-select-layer = Seleccionar capa

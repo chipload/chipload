@@ -45,15 +45,15 @@ Units: mm (from dxf)
 Extents: X -0.078 .. 1208.714, Y -0.000 .. 802.500 (1208.792 x 802.500 mm)
 Imported: ARC 4, CIRCLE 27, LWPOLYLINE 28
 Issues (9):
-  [warning] Removed duplicate CIRCLE on layer 8mm (DC)
-  [warning] Removed duplicate CIRCLE on layer 8mm (DD)
-  [warning] Removed duplicate CIRCLE on layer 8mm (FA)
-  [warning] Removed duplicate CIRCLE on layer 15mm (103)
-  [warning] Removed duplicate CIRCLE on layer 15mm (104)
-  [warning] Removed duplicate CIRCLE on layer 15mm (105)
-  [warning] Removed duplicate CIRCLE on layer 15mm (106)
-  [warning] Removed duplicate CIRCLE on layer 15mm (107)
-  [warning] Removed duplicate CIRCLE on layer 15mm (108)
+  [warning] Removed duplicate CIRCLE on layer 8mm (DC) (contour 9)
+  [warning] Removed duplicate CIRCLE on layer 8mm (DD) (contour 7)
+  [warning] Removed duplicate CIRCLE on layer 8mm (FA) (contour 32)
+  [warning] Removed duplicate CIRCLE on layer 15mm (103) (contour 1)
+  [warning] Removed duplicate CIRCLE on layer 15mm (104) (contour 3)
+  [warning] Removed duplicate CIRCLE on layer 15mm (105) (contour 2)
+  [warning] Removed duplicate CIRCLE on layer 15mm (106) (contour 4)
+  [warning] Removed duplicate CIRCLE on layer 15mm (107) (contour 6)
+  [warning] Removed duplicate CIRCLE on layer 15mm (108) (contour 5)
 Contours (47):
   #1    outer    layer 15mm             X 258.714 .. 263.714  Y 487.090 .. 492.090
   #2    outer    layer 15mm             X 249.714 .. 252.714  Y 288.500 .. 291.500

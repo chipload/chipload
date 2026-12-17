@@ -66,3 +66,17 @@ sources-delete-shape = Delete
 sources-polygons = Polygons
 sources-splines = Splines
 sources-ellipses = Ellipses
+
+# A drawing file's contour in the Browser (docs/specs/dxf-shapes-in-browser.md): $id its
+# number, $state one of the words below.
+sources-contour-row = #{ $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] hole
+    [open] open
+    [invalid] invalid
+    [construction] construction
+   *[outer] outer
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Click selects this contour alone and shows it on the canvas; Ctrl+click adds it or takes it away, as on the canvas
+sources-select-layer = Select layer

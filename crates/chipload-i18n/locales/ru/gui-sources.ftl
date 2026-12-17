@@ -51,3 +51,15 @@ sources-delete-shape = Удалить
 sources-polygons = Многоугольники
 sources-splines = Сплайны
 sources-ellipses = Эллипсы
+
+sources-contour-row = №{ $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] отверстие
+    [open] разомкнут
+    [invalid] ошибка
+    [construction] вспомогательная
+   *[outer] внешний
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Щелчок выбирает только этот контур и показывает его на холсте; Ctrl+щелчок добавляет или убирает его, как на холсте
+sources-select-layer = Выбрать слой

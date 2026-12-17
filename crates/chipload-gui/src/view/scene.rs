@@ -22,6 +22,10 @@ use super::{
 
 /// Where the Compass's arrows start and end from its centre, its ring's radius and half its
 /// centre square's side, in screen pixels: drawn here, picked in the app's compass module.
+/// A contour hovered in the Browser: its line width, points.
+const HOVERED_WIDTH: f32 = 4.0;
+/// The ring round an import issue's place, its radius in points.
+const MARK_RADIUS_PX: f32 = 14.0;
 pub const COMPASS_ARM_START_PX: f32 = 26.0;
 pub const COMPASS_ARM_END_PX: f32 = 64.0;
 pub const COMPASS_RING_PX: f32 = 18.0;
@@ -887,6 +891,19 @@ impl Scene {
             } else {
                 painter.add(Shape::line(pts, Stroke::new(width, color)));
             }
+        }
+        // Over the rest: the contour whose Browser row the pointer is on, and the place of
+        // an import issue (docs/specs/dxf-shapes-in-browser.md §2.1, §3).
+        if let Some(c) = highlight
+            .hovered
+            .and_then(|id| self.contours.iter().find(|c| c.id == id))
+        {
+            let stroke = Stroke::new(HOVERED_WIDTH, pal.selected.gamma_multiply(0.8));
+            painter.add(Shape::line(screen(&c.points), stroke));
+        }
+        if let Some(at) = highlight.mark {
+            let stroke = Stroke::new(2.0, pal.invalid);
+            painter.circle_stroke(view.to_screen(at), MARK_RADIUS_PX, stroke);
         }
     }
 

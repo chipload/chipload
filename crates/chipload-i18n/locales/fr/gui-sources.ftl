@@ -66,3 +66,15 @@ sources-delete-shape = Supprimer
 sources-polygons = Polygones
 sources-splines = Splines
 sources-ellipses = Ellipses
+
+sources-contour-row = n° { $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] trou
+    [open] ouvert
+    [invalid] invalide
+    [construction] construction
+   *[outer] extérieur
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Un clic sélectionne ce contour seul et le montre sur le canevas ; Ctrl+clic l'ajoute ou le retire, comme sur le canevas
+sources-select-layer = Sélectionner le calque

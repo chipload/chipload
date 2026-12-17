@@ -1,6 +1,24 @@
 # Spec: a drawing file's contours in the Browser, and warnings that lead to them
 
-Status: **draft** (2026-12-17), for review. TODO item 2 (the user, 2026-11-03): "a layer
+Status: **approved** (2026-12-17, the user: "go ahead as recommended"), built.
+
+As built:
+- **§2.1, right-click:** the row's own menu, *Select* and *Select layer*. The canvas's menu
+  is built round the place clicked (tabs, points, segments under the pointer), which a
+  Browser row hasn't got.
+- **§2, open and closed** is kept as the Browser's other folders are (between sessions
+  too); a layer with issues is open until closed by hand.
+- **§2.1, hover:** no Browser row highlighted its contours on the canvas before; contour
+  rows now do, drawn over the rest in the selection colour.
+- **§3:** a click on an issue whose place has no contour of its own picks the contour that
+  ends there (within the chaining tolerance), or nothing.
+- **§4, measured:** a frame of 10 000 contour rows in a 600-point scroll area takes 0.06 ms
+  (release, `browser_frame_with_ten_thousand_contours`).
+- **§6:** the text output names the contour only where the message doesn't already (a
+  duplicate: "… (DC) (contour 9)"); the frozen messages changed by that alone.
+- **§8:** the screenshot is `contours.png`, from the frozen `jobs/v4/messy_2_lower`.
+
+Before it was built: draft (2026-12-17), for review. TODO item 2 (the user, 2026-11-03): "a layer
 opens to one row per shape (kind, size, open or closed, a warning mark); a click selects it
 on the canvas; a Report line about a shape selects it; rows that stay fast with thousands of
 shapes."

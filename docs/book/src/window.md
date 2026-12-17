@@ -66,9 +66,20 @@ The **Browser** on the left holds your library and the whole project as a tree:
   - **Tools:** the project's tools, each with the library tool it came from at the right
     ("← 6 mm 2F", "(changed)" when the values differ). See [Tool
     library](library/tools.md#project-tools-and-the-library).
-  - **Drawing:** what the shapes come from. Each DXF has its layers under it; then come
-    each picture, and the shapes drawn in Chipload by kind (circles, rectangles,
+  - **Drawing:** what the shapes come from. Each DXF or SVG has its layers under it; then
+    come each picture, and the shapes drawn in Chipload by kind (circles, rectangles,
     polylines). See [Several drawings](drawings/several.md).
+    - **A file's layer opens to its contours,** a row each: its number, *outer*, *hole*,
+      *open* or *invalid*, and its size. A contour that an import warning is about is
+      marked in the warning colour (red for an error), and its hover says the warning; a
+      layer shows ⚠ and how many of its contours have one, and starts open after an import
+      when it has any. Click a row to select that contour alone: the view moves to it,
+      and zooms in on one too small to see. Ctrl+click adds it or takes it away, and with
+      an operation open leaves it out of that operation, as on the canvas. The pointer on a
+      row shows its contour on the canvas.
+
+      ![The Browser: a DXF's layers open to their contours, the open contour #7 picked, with
+      its warning mark](images/contours.png)
   - **Stock**, **Work zero** and the **parts**, each part with its operations, in cutting
     order, then its [instances](drawings/instances.md) once it has more than one. With two
     boards or more they move under **Setups**, each setup with its own stock, work zero and

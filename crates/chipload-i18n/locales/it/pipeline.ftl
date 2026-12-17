@@ -95,6 +95,7 @@ pipeline-report-issue = {"  "}[{ $severity ->
     [warning] avviso
    *[error] errore
 }] { $issue }
+pipeline-report-issue-on = { $issue } (contorno { $contour })
 pipeline-report-contours = Contorni ({ $count }):
 # A row of the contour table, in a fixed-width font: $id, $state and $layers are padded
 # with spaces to line up. The coordinates are numbers without their unit.

@@ -24,3 +24,4 @@ report-place-dowels-hover = Mover los dos círculos a donde van ahora, lejos de 
 report-part = Pieza { $number } · { $name }
 report-file = Archivo { $number }
 report-select-instance-hover = Seleccionar la instancia #{ $number }
+report-show-issue-hover = Mostrarlo en el lienzo

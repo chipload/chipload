@@ -24,3 +24,4 @@ report-place-dowels-hover = Flytta de två styrhålscirklarna dit de hör nu, fr
 report-part = Detalj { $number } · { $name }
 report-file = Fil { $number }
 report-select-instance-hover = Markera instans #{ $number }
+report-show-issue-hover = Visa på ritytan

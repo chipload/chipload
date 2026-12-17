@@ -24,3 +24,4 @@ report-place-dowels-hover = Déplacer les deux cercles là où ils vont maintena
 report-part = Pièce { $number } · { $name }
 report-file = Fichier { $number }
 report-select-instance-hover = Sélectionner l’instance #{ $number }
+report-show-issue-hover = Le montrer sur le canevas

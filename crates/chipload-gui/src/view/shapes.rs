@@ -211,6 +211,11 @@ pub struct Highlight {
     pub operation: Option<usize>,
     /// Open contours that a follow path cuts: drawn solid, not dashed as "not cut".
     pub followed: BTreeSet<usize>,
+    /// The contour whose Browser row the pointer is on (docs/specs/dxf-shapes-in-browser.md
+    /// §2.1).
+    pub hovered: Option<usize>,
+    /// The place of an import issue shown from the Report, ringed (§3).
+    pub mark: Option<Point>,
 }
 
 /// Closed loops, each with its line width.

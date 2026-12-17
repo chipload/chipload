@@ -79,6 +79,33 @@ fn inspect_messy_file_reports_problems() {
     }
 }
 
+/// An issue about a contour names it (docs/specs/dxf-shapes-in-browser.md §6): open ones
+/// and the duplicate of a piece of one; a zero-length line has only its place.
+#[test]
+fn inspect_names_the_contour_an_issue_is_about() {
+    let out = chipload(&[
+        "inspect",
+        path(&corpus("dxf/messy.dxf")),
+        "--units",
+        "mm",
+        "--json",
+    ]);
+    let json: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let issues = json["issues"].as_array().unwrap();
+    let contour_of = |code: &str| -> Vec<serde_json::Value> {
+        issues
+            .iter()
+            .filter(|i| i["code"] == code)
+            .map(|i| i["contour"].clone())
+            .collect()
+    };
+    assert_eq!(contour_of("open_contour"), [2, 3, 4]);
+    assert_eq!(contour_of("duplicate"), [1]);
+    assert_eq!(contour_of("zero_length"), [serde_json::Value::Null]);
+    let out = chipload(&["inspect", path(&corpus("dxf/messy.dxf")), "--units", "mm"]);
+    assert!(text(&out.stdout).contains("duplicate LINE on layer CUT (30) (contour 1)"));
+}
+
 #[test]
 fn inspect_missing_file() {
     let out = chipload(&["inspect", "/nonexistent/part.dxf", "--units", "mm"]);

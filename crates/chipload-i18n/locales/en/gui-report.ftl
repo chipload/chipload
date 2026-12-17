@@ -27,3 +27,5 @@ report-place-dowels-hover = Move the two dowel circles to where they go now, cle
 report-part = Part { $number } · { $name }
 report-file = File { $number }
 report-select-instance-hover = Select instance #{ $number }
+# An import issue with a place: a click shows it.
+report-show-issue-hover = Show it on the canvas

@@ -23,3 +23,4 @@ report-place-dowels-hover = 将两个定位销圆移到当前位置，避开两�
 report-part = 部件 { $number } · { $name }
 report-file = 文件 { $number }
 report-select-instance-hover = 选中实例 #{ $number }
+report-show-issue-hover = 在画布上显示

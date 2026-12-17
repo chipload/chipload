@@ -66,3 +66,15 @@ sources-delete-shape = Löschen
 sources-polygons = Vielecke
 sources-splines = Splines
 sources-ellipses = Ellipsen
+
+sources-contour-row = #{ $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] Loch
+    [open] offen
+    [invalid] ungültig
+    [construction] Hilfsgeometrie
+   *[outer] außen
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Klick wählt nur diese Kontur und zeigt sie auf der Zeichenfläche; Ctrl+Klick fügt sie hinzu oder nimmt sie heraus, wie auf der Zeichenfläche
+sources-select-layer = Layer auswählen

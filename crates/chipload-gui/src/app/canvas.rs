@@ -107,6 +107,11 @@ impl ChiploadApp {
         }
     }
 
+    /// The canvas's place on the screen as last drawn, if it has been.
+    pub(super) fn canvas_rect(&self) -> Option<egui::Rect> {
+        self.view_kept.as_ref().map(|k| k.rect)
+    }
+
     /// The canvas follows a change of its size (docs/specs/canvas-resize.md): a view as a fit
     /// left it is fitted again; any other keeps showing the area it showed. What it is meant
     /// to show is taken again whenever the view changes (a pan, a zoom, a turn, a fit).

@@ -257,18 +257,45 @@ pub struct DrawingFacts {
     /// Import issues; errors among them make the section red.
     pub issues: usize,
     pub errors: bool,
+    /// The issues, each a line of its own under the facts; one with a place leads to it
+    /// (docs/specs/dxf-shapes-in-browser.md §3).
+    pub issue_lines: Vec<FactIssue>,
+}
+
+/// One import issue in the Report: its text, and where it is.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FactIssue {
+    pub error: bool,
+    pub text: Message,
+    pub contour: Option<usize>,
+    pub at: Option<chipload_core::Point>,
 }
 
 impl DrawingFacts {
     pub fn new(report: &ImportReport, contours: &[Contour]) -> Self {
-        let mut lines = import_report_messages(report);
+        // The issues are lines of their own (§3): not in the block of text.
+        let mut lines: Vec<Message> = import_report_messages(report)
+            .into_iter()
+            .filter(|m| m.id != "pipeline-report-issue" && m.id != "pipeline-report-issues")
+            .collect();
         lines.extend(contour_messages(contours));
+        let issue_lines = report
+            .issues
+            .iter()
+            .map(|i| FactIssue {
+                error: i.severity == Severity::Error,
+                text: i.text_message.clone(),
+                contour: i.contour,
+                at: i.location,
+            })
+            .collect();
         DrawingFacts {
             lines,
             error: None,
             contours: contours.len(),
             issues: report.issues.len(),
             errors: report.issues.iter().any(|i| i.severity == Severity::Error),
+            issue_lines,
         }
     }
 
@@ -280,6 +307,7 @@ impl DrawingFacts {
             contours: 0,
             issues: 1,
             errors: true,
+            issue_lines: Vec::new(),
         }
     }
 
@@ -379,13 +407,13 @@ impl ChiploadApp {
                                         self.report_line(ui, line, false);
                                     }
                                     if let Some(facts) = facts_folded {
-                                        drawing_facts(ui, facts);
+                                        self.drawing_facts_card(ui, facts);
                                     }
                                 });
                         });
                     }
                     if let Some(facts) = facts_apart {
-                        super::forms::card_with(ui, None, |ui| drawing_facts(ui, facts));
+                        super::forms::card_with(ui, None, |ui| self.drawing_facts_card(ui, facts));
                     }
                 } else {
                     if !notes.is_empty() {
@@ -396,7 +424,7 @@ impl ChiploadApp {
                         });
                     }
                     if let Some(facts) = &facts {
-                        super::forms::card_with(ui, None, |ui| drawing_facts(ui, facts));
+                        super::forms::card_with(ui, None, |ui| self.drawing_facts_card(ui, facts));
                     }
                 }
             });
@@ -490,28 +518,75 @@ impl ChiploadApp {
     }
 }
 
-/// The drawing's facts under their title (its contours and issues), open when it has issues.
-fn drawing_facts(ui: &mut egui::Ui, facts: &DrawingFacts) {
-    let mut title = RichText::new(facts.title(ui));
-    if facts.issues > 0 {
-        let tone = if facts.errors {
-            Tone::Error
-        } else {
-            Tone::Warning
-        };
-        title = title.color(tone.color(ui.visuals()));
+impl ChiploadApp {
+    /// The drawing's facts under their title (its contours and issues), open when it has
+    /// issues: each issue a line in its colour, one with a place a link to it
+    /// (docs/specs/dxf-shapes-in-browser.md §3), then the facts.
+    fn drawing_facts_card(&mut self, ui: &mut egui::Ui, facts: &DrawingFacts) {
+        let mut title = RichText::new(facts.title(ui));
+        if facts.issues > 0 {
+            let tone = if facts.errors {
+                Tone::Error
+            } else {
+                Tone::Warning
+            };
+            title = title.color(tone.color(ui.visuals()));
+        }
+        let text = facts.text(ui);
+        let mut shown = None;
+        egui::CollapsingHeader::new(title)
+            .id_salt("drawing-facts")
+            .default_open(facts.issues > 0)
+            .show(ui, |ui| {
+                for issue in &facts.issue_lines {
+                    if issue_line(ui, issue) {
+                        shown = Some((issue.contour, issue.at));
+                    }
+                }
+                ScrollArea::horizontal()
+                    .id_salt("drawing-facts-scroll")
+                    .show(ui, |ui| {
+                        ui.add(egui::Label::new(RichText::new(text).monospace()).extend());
+                    });
+            });
+        if let Some((contour, at)) = shown {
+            self.show_issue(contour, at);
+        }
     }
-    let text = facts.text(ui);
-    egui::CollapsingHeader::new(title)
-        .id_salt("drawing-facts")
-        .default_open(facts.issues > 0)
-        .show(ui, |ui| {
-            ScrollArea::horizontal()
-                .id_salt("drawing-facts-scroll")
-                .show(ui, |ui| {
-                    ui.add(egui::Label::new(RichText::new(text).monospace()).extend());
-                });
-        });
+}
+
+/// One import issue: its mark and text in its tone, a link when it has a place. Whether it
+/// was clicked.
+fn issue_line(ui: &mut egui::Ui, issue: &FactIssue) -> bool {
+    let tone = if issue.error {
+        Tone::Error
+    } else {
+        Tone::Warning
+    };
+    let color = tone.color(ui.visuals());
+    let units = crate::units::display(ui.ctx()).into();
+    let text = issue.text.render(ui.lang(), units);
+    let linked = issue.contour.is_some() || issue.at.is_some();
+    let row = ui.horizontal_top(|ui| {
+        ui.label(RichText::new(tone.mark()).color(color));
+        let text = RichText::new(text).color(color);
+        let sense = if linked {
+            Sense::click()
+        } else {
+            Sense::hover()
+        };
+        let response = ui.add(egui::Label::new(text).wrap().sense(sense));
+        if linked && response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        response
+    });
+    if !linked {
+        return false;
+    }
+    row.inner
+        .on_hover_text(t!(ui, "report-show-issue-hover"))
+        .clicked()
 }
 
 #[cfg(test)]

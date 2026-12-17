@@ -66,3 +66,15 @@ sources-delete-shape = Elimina
 sources-polygons = Poligoni
 sources-splines = Spline
 sources-ellipses = Ellissi
+
+sources-contour-row = n. { $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] foro
+    [open] aperto
+    [invalid] non valido
+    [construction] costruzione
+   *[outer] esterno
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = Un clic seleziona solo questo contorno e lo mostra nell'area di disegno; Ctrl+clic lo aggiunge o lo toglie, come nell'area di disegno
+sources-select-layer = Seleziona layer

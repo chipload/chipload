@@ -64,9 +64,24 @@ pub fn import_report_messages(report: &ImportReport) -> Vec<Message> {
     } else {
         lines.push(Message::new("pipeline-report-issues").arg("count", report.issues.len()));
         lines.extend(report.issues.iter().map(|i| {
+            // An open or invalid contour's text names it already (dxf-shapes-in-browser.md §6).
+            let issue = match i.contour {
+                Some(contour)
+                    if !i
+                        .text_message
+                        .args
+                        .iter()
+                        .any(|(name, _)| *name == "contour") =>
+                {
+                    Message::new("pipeline-report-issue-on")
+                        .arg("issue", i.text_message.clone())
+                        .arg("contour", contour)
+                }
+                _ => i.text_message.clone(),
+            };
             Message::new("pipeline-report-issue")
                 .arg("severity", severity_name(i.severity))
-                .arg("issue", i.text_message.clone())
+                .arg("issue", issue)
         }));
     }
     lines

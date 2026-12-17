@@ -100,6 +100,9 @@ pub struct Issue {
     pub message: String,
     pub text_message: Message,
     pub location: Option<Point>,
+    /// The contour (its id) the issue is about, when it is about one: an open or invalid
+    /// contour, or a duplicate of a piece of one (docs/specs/dxf-shapes-in-browser.md §6).
+    pub contour: Option<usize>,
 }
 
 impl Issue {
@@ -110,11 +113,17 @@ impl Issue {
             message: message.english(),
             text_message: message,
             location: None,
+            contour: None,
         }
     }
 
     fn at(mut self, location: Point) -> Self {
         self.location = Some(location);
+        self
+    }
+
+    fn on(mut self, contour: usize) -> Self {
+        self.contour = Some(contour);
         self
     }
 }
@@ -431,7 +440,9 @@ pub fn contours_from_shapes(shapes: &[Shape], sources: &[DrawingSource]) -> Impo
             .at(seg.prim.start()),
         );
     }
+    let mut duplicates: Vec<(usize, &Segment)> = Vec::new();
     for seg in &chained.duplicates {
+        duplicates.push((issues.len(), seg));
         issues.push(
             Issue::new(
                 Severity::Warning,
@@ -454,6 +465,14 @@ pub fn contours_from_shapes(shapes: &[Shape], sources: &[DrawingSource]) -> Impo
 
     let twins = chained.twins;
     let contours = classify(chained.contours, &mut issues);
+    for (index, seg) in duplicates {
+        if let (Some(issue), Some(contour)) = (
+            issues.get_mut(index),
+            duplicated_contour(seg, &contours, &twins),
+        ) {
+            issue.contour = Some(contour);
+        }
+    }
     let first = sources.first();
     let summed = |counts: fn(&DrawingSource) -> &BTreeMap<String, usize>| {
         let mut total: BTreeMap<String, usize> = BTreeMap::new();
@@ -502,6 +521,36 @@ fn resolve_units(
     }
 }
 
+/// The contour a duplicate segment repeats a piece of: the one holding the shapes it is a
+/// twin of, or else one with a segment of the same ends (either way round).
+fn duplicated_contour(
+    seg: &Segment,
+    contours: &[Contour],
+    twins: &BTreeMap<u64, BTreeSet<u64>>,
+) -> Option<usize> {
+    if let Some(of) = seg.shape.and_then(|shape| twins.get(&shape)) {
+        let holding = contours.iter().find(|c| {
+            c.parts
+                .iter()
+                .any(|p| p.segment.shape.is_some_and(|s| of.contains(&s)))
+        });
+        if let Some(contour) = holding {
+            return Some(contour.id);
+        }
+    }
+    let close = |a: Point, b: Point| chipload_core::primitives::distance(a, b) <= CHAIN_TOL_MM;
+    let (s, e) = (seg.prim.start(), seg.prim.end());
+    contours
+        .iter()
+        .find(|c| {
+            c.parts.iter().any(|p| {
+                let (ps, pe) = (p.segment.prim.start(), p.segment.prim.end());
+                (close(ps, s) && close(pe, e)) || (close(ps, e) && close(pe, s))
+            })
+        })
+        .map(|c| c.id)
+}
+
 /// Mark invalid closed contours, compute nesting depth, report open contours.
 fn classify(mut contours: Vec<Contour>, issues: &mut Vec<Issue>) -> Vec<Contour> {
     let mut rings: Vec<(usize, nesting::Ring)> = Vec::new();
@@ -523,7 +572,8 @@ fn classify(mut contours: Vec<Contour>, issues: &mut Vec<Issue>) -> Vec<Contour>
                         .arg("start", Value::Point(s.0, s.1, Digits::Fixed(3)))
                         .arg("end", Value::Point(e.0, e.1, Digits::Fixed(3))),
                 )
-                .at(s),
+                .at(s)
+                .on(contour.id),
             );
             continue;
         }
@@ -540,7 +590,8 @@ fn classify(mut contours: Vec<Contour>, issues: &mut Vec<Issue>) -> Vec<Contour>
                             .arg("contour", contour.id)
                             .arg("reason", reason),
                     )
-                    .at(contour.start()),
+                    .at(contour.start())
+                    .on(contour.id),
                 );
             }
         }

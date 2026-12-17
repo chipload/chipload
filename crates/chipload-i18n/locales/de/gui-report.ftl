@@ -24,3 +24,4 @@ report-place-dowels-hover = Die zwei Kreise dorthin verschieben, wo sie jetzt hi
 report-part = Teil { $number } · { $name }
 report-file = Datei { $number }
 report-select-instance-hover = Instanz #{ $number } auswählen
+report-show-issue-hover = Auf der Zeichenfläche zeigen

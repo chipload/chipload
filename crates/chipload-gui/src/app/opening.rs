@@ -57,6 +57,7 @@ impl ChiploadApp {
     pub(super) fn refresh_drawing(&mut self) {
         let Some(job) = self.edit.as_ref().map(|e| e.job.clone()) else {
             self.drawing_facts = None;
+            self.contour_rows.clear();
             return;
         };
         if self.loaded_drawing.as_ref() == Some(&job.drawing) {
@@ -79,6 +80,8 @@ impl ChiploadApp {
                     .collect();
                 self.drag.snapper = snapper(&self.contours, &job.drawing.shapes);
                 self.drawing_facts = Some(DrawingFacts::new(&imported.report, &self.contours));
+                self.contour_rows =
+                    super::contour_rows::contour_rows(&self.contours, &imported.report.issues);
             }
             Err(err) => {
                 self.contours.clear();
@@ -87,6 +90,7 @@ impl ChiploadApp {
                 self.scene.contours.clear();
                 self.drag.snapper = Snapper::default();
                 self.drawing_facts = Some(DrawingFacts::failed(err.message()));
+                self.contour_rows.clear();
             }
         }
         self.update_ghosts();

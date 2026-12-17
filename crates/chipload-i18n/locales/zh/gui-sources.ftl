@@ -66,3 +66,15 @@ sources-delete-shape = 删除
 sources-polygons = 多边形
 sources-splines = 样条曲线
 sources-ellipses = 椭圆
+
+sources-contour-row = #{ $id }  { $state }
+sources-contour-state = { $state ->
+    [hole] 孔
+    [open] 开放
+    [invalid] 无效
+    [construction] 构造线
+   *[outer] 外轮廓
+}
+sources-contour-size = { $width } × { $height }
+sources-contour-hover = 单击只选中此轮廓并在画布上显示；Ctrl+点击可追加或移除，与画布上相同
+sources-select-layer = 选择图层

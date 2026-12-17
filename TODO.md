@@ -139,10 +139,11 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - lengths on the canvas for arcs, angles and polygon sides;
    - copies along a path;
    - named values (the drawing roadmap's phase 4; schema).
-2. **DXF shapes in the Browser, and warnings that lead to their shape** (the user,
-   2026-11-03): a layer opens to one row per shape (kind, size, open or closed, a warning
-   mark); a click selects it on the canvas; a Report line about a shape selects it; rows
-   that stay fast with thousands of shapes. Spec first.
+2. **DXF shapes in the Browser: done 2026-12-17** (docs/specs/dxf-shapes-in-browser.md):
+   a file's layer opens to its contours (outer, hole, open, invalid, size, a warning mark),
+   rows drawn only where they show; the Report's import issues lead to their contour or
+   place; `inspect --json` gives an issue its `contour`. Left: the same rows for pictures
+   and texts if asked (decision 7).
 3. **The walk again:** drive the usual jobs headless (a DXF part with tabs and pockets, a
    V-carved sign, a sheet of instances; now also one drawn from scratch) and count the
    edits and clicks; each that remains becomes an item here.
