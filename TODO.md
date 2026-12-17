@@ -85,8 +85,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    ~~#25 Delete segment~~ built; ~~#28 cove corners as negative radii (schema 45)~~
    built; pushed 2026-12-17, replies posted on #25/#28. ~~The simulation's detail in the window (#28)~~
    built (docs/specs/simulation-detail.md: View > Simulation detail Normal/Fine, `simulate
-   --detail`, a 3D detail patch where you look, off-screen quads culled); local, not
-   pushed; reply on #28 when pushed. #26 (import any G-code to simulate) declined as
+   --detail`, a 3D detail patch where you look, off-screen quads culled); pushed 2026-12-17,
+   reply posted on #28 (close it after the release). #26 (import any G-code to simulate) declined as
    out of scope (CAMotics does it). #23 Chinese: waits for TonyCandy's PR (DCO).
 0. **A flaky window test** (CI on Linux, 2026-12-05, run of 98b2e3b): `the_tabs_switch_
    spaces_and_a_double_click_opens_an_instances_part` once saw the Drawing tab's click
