@@ -4,6 +4,12 @@ Status: **approved 2026-10-24** with the recommended decisions. The user asked f
 ("translations for the user interface, in German, French, Spanish, Italian, Swedish") and
 chose to start with the app; the user guide stays English for now (§5).
 
+**Simplified Chinese (2026-12-17):** contributed by TonyCandy (PR #29, issue #23) for
+every text, `locales/zh/`. Chinese writes a decimal point, so it refuses a possible
+thousands separator as English does (`decimal_comma` false). The window adds a Chinese font
+to its fallbacks (`fonts.rs`). `sheet --lang zh` and `run --sheet-lang zh` write the setup
+sheet in Chinese.
+
 **As built, step 1 (2026-10-24):** `chipload-i18n` and every text of the GUI (about 1,180
 in 34 files, `gui-<file>.ftl` per source file), translated into the five languages from
 the glossary. The language is chosen under View > Language and *This computer >

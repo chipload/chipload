@@ -510,6 +510,7 @@ pub enum LangArg {
     It,
     Sv,
     Ru,
+    Zh,
 }
 
 impl LangArg {
@@ -522,6 +523,7 @@ impl LangArg {
             LangArg::It => Language::It,
             LangArg::Sv => Language::Sv,
             LangArg::Ru => Language::Ru,
+            LangArg::Zh => Language::Zh,
         }
     }
 }

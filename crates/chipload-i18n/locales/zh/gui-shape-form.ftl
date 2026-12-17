@@ -25,7 +25,7 @@ shape-form-delete-hover = 使用它的工序会被标记，直到重新为其选
 shape-form-polyline-help = 在画布上：拖动方块移动点（Shift：15° 步进）· Ctrl+点击方块可多选，再拖动其中一个可一起移动 · 拖动一条线（或其圆形中部手柄）移动该线段 · Ctrl+拖动在该处插入新点 · Shift+拖动把线段弯成圆弧（鼓凸）· 周围的虚线框用于移动、旋转和缩放 · Alt：不吸附
 
 shape-form-corner-radius = 圆角半径
-shape-form-corner-radius-hover = 四个角全部倒圆；最大为短边的一半
+shape-form-corner-radius-hover = 四个角全部倒圆；最大为短边的一半。负值：内弧，每个角以角点为圆心用圆弧切去
 # A button that sets the corner radius back to 0.
 shape-form-reset = 重置
 shape-form-sharp-corners = 直角
@@ -82,7 +82,7 @@ shape-form-polygon-angle-hover = 第一个角点指向的方向，自 +X 逆时�
 shape-form-title-spline = 样条曲线 S{ $id }
 shape-form-title-ellipse = 椭圆 S{ $id }
 shape-form-corner-radius-column = 半径
-shape-form-corner-radius-column-hover = 在角点处用与两边相切的圆弧倒圆；点仍留在尖角位置。0：保持尖角
+shape-form-corner-radius-column-hover = 在角点处用与两边相切的圆弧倒圆；点仍留在尖角位置。0：保持尖角。负值：内弧，即以角点为圆心、按该尺寸的圆弧切去拐角（限两条直边之间）
 shape-form-corner-radius-none = 此处没有可倒圆的角：两边平滑相接，或共线直行/直回
 shape-form-corners = 角点
 shape-form-each-corner = 逐角点设置

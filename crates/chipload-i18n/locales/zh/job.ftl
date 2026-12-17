@@ -397,4 +397,6 @@ job-radii-count = 每个点一个半径：需要 { $wanted } 个，当前为 { $
 job-radius-at-end = 开放折线的端点没有可倒圆的角
 job-radius-not-a-corner = 其两边平滑相接或共线：没有可倒圆的角
 job-radius-too-large = 相对相邻边太大：最大 { $most }
+job-cove-beside-arc = 内弧需要两条直边：此拐角有一边是圆弧（正半径可对其倒圆）
+job-cove-too-large = 内弧对相邻的边来说太大：最深 { $most }
 job-radii-and-corner-radius = 请二选一：所有角共用一个圆角半径，或逐角点设置半径（此时圆角半径为 0）

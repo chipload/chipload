@@ -111,6 +111,8 @@ fn languages_from_system_tags() {
     assert_eq!(Language::from_tag("ES-mx"), Some(Language::Es));
     assert_eq!(Language::from_tag("ru-RU"), Some(Language::Ru));
     assert_eq!(Language::from_tag("ru_RU.UTF-8"), Some(Language::Ru));
+    assert_eq!(Language::from_tag("zh-CN"), Some(Language::Zh));
+    assert_eq!(Language::from_tag("zh_CN.UTF-8"), Some(Language::Zh));
     assert_eq!(Language::from_tag("pl-PL"), None);
     assert_eq!(Language::from_tag("C"), None);
     assert_eq!(Language::from_tag(""), None);
@@ -120,6 +122,18 @@ fn languages_from_system_tags() {
 fn a_missing_text_falls_back_to_english_then_to_its_id() {
     assert_eq!(tr(Language::Sv, "no-such-text", &[]), "no-such-text");
     assert_eq!(tr(Language::En, "common-ok", &[]), "OK");
+}
+
+#[test]
+fn chinese_uses_machining_terms_and_a_decimal_point() {
+    assert_eq!(Language::Zh.native_name(), "简体中文");
+    assert!(!Language::Zh.decimal_comma());
+    assert!(!Language::Zh.reviewed());
+    assert_eq!(tr(Language::Zh, "forms-climb", &[]), "顺铣");
+    assert_eq!(tr(Language::Zh, "forms-conventional", &[]), "逆铣");
+    assert_eq!(tr(Language::Zh, "forms-side-inside", &[]), "内侧");
+    assert_eq!(tr(Language::Zh, "forms-side-outside", &[]), "外侧");
+    assert_eq!(tr(Language::Zh, "forms-chip-load", &[]), "每齿进给");
 }
 
 #[test]

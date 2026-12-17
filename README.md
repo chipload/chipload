@@ -69,8 +69,9 @@ onto two more boards made like it](docs/book/src/images/showcase-nest.gif)
   a template and a small config, easy to copy and change.
 - **Scriptable:** every feature on the command line, `--json` everywhere, and `chipload mcp`
   for AI assistants.
-- **In seven languages:** English, German, French, Spanish, Italian, Swedish and Russian (translations
-  waiting for review by machinists: corrections welcome).
+- **In eight languages:** English, German, French, Spanish, Italian, Swedish, Russian and
+  Simplified Chinese (the Chinese contributed by a machinist; the others waiting for review
+  by machinists: corrections welcome).
 - **No account, no network, no install.** Your files stay on your computer.
 
 ## Safety warning

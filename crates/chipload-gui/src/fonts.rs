@@ -181,10 +181,7 @@ pub fn ui_fonts() -> FontDefinitions {
         );
         "arabic".to_string()
     });
-    let fallbacks: Vec<String> = [sans, symbols, cjk, arabic]
-        .into_iter()
-        .flatten()
-        .collect();
+    let fallbacks: Vec<String> = [sans, symbols, cjk, arabic].into_iter().flatten().collect();
     let chain = |first: &[Option<String>]| -> Vec<String> {
         let mut names: Vec<String> = first.iter().flatten().cloned().collect();
         for name in &fallbacks {
