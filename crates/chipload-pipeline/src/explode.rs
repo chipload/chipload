@@ -516,6 +516,26 @@ fn join_messages(outcome: &JoinOutcome, gap: f64) -> Vec<Message> {
                 .arg("count", outcome.joined.len())
                 .arg("closed", closed),
         );
+        // Splines (docs/specs/spline-polyline-join-tangents.md §3).
+        let converted: Vec<String> = outcome
+            .joined
+            .iter()
+            .flat_map(|j| j.converted.iter().map(|id| format!("S{id}")))
+            .collect();
+        if !converted.is_empty() {
+            messages.push(
+                Message::new("pipeline-join-converted")
+                    .arg("count", converted.len())
+                    .arg("ids", converted.join(", ")),
+            );
+        }
+        let moved = outcome.joined.iter().map(|j| j.moved).fold(0.0, f64::max);
+        if moved > chipload_core::tolerances::CHAIN_TOL_MM {
+            messages.push(
+                Message::new("pipeline-join-curve-moved")
+                    .arg("moved", Value::Length(moved, Digits::Fixed(2))),
+            );
+        }
     }
     if !outcome.open_ends.is_empty() {
         messages.push(Message::new("pipeline-join-open").arg("count", outcome.open_ends.len()));

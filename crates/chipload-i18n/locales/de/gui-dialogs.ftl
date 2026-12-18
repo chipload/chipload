@@ -97,11 +97,11 @@ dialogs-followed-straighten-hover = Jeder Text bleibt, wo er ist, auf einer gera
 dialogs-followed-delete = Mitlöschen
 dialogs-followed-delete-hover = Die Texte gehen mit den Formen
 dialogs-join-title = Enden verbinden
-dialogs-join-body = Offene Polylinien unter { $count ->
+dialogs-join-body = Offene Polylinien und Splines unter { $count ->
     [one] der ausgewählten Form
    *[other] den { $count } ausgewählten Formen
-}, deren Enden näher als der Abstand liegen, werden zu einer, auf demselben Layer. Eine Kette, die zu ihrem Anfang zurückkehrt, wird geschlossen.
-dialogs-join-body-all = Offene gezeichnete Polylinien, deren Enden näher als der Abstand liegen, werden zu einer, auf demselben Layer. Eine Kette, die zu ihrem Anfang zurückkehrt, wird geschlossen.
+}, deren Enden näher als der Abstand liegen, werden zu einer, auf demselben Layer. Eine Kette, die zu ihrem Anfang zurückkehrt, wird geschlossen. Splines mit Splines ergeben einen Spline; mit einer Polylinie eine Polylinie.
+dialogs-join-body-all = Offene gezeichnete Polylinien und Splines, deren Enden näher als der Abstand liegen, werden zu einer, auf demselben Layer. Eine Kette, die zu ihrem Anfang zurückkehrt, wird geschlossen. Splines mit Splines ergeben einen Spline; mit einer Polylinie eine Polylinie.
 dialogs-join-gap = Enden verbinden, die näher liegen als
 dialogs-join = Verbinden
 

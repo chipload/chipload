@@ -48,8 +48,9 @@ canvas and right-click there.
 ## Join ends
 
 A drawing made of separate lines and arcs whose ends almost meet can't be pocketed: each
-piece is an open contour. *Draw > Join ends…* joins open drawn polylines whose ends lie
-closer than the gap into one, and closes a chain that comes back to its start.
+piece is an open contour. *Draw > Join ends…* joins open drawn polylines and splines
+whose ends lie closer than the gap into one, and closes a chain that comes back to its
+start.
 
 - **The selected shapes,** or every drawn shape when none is selected.
 - **Gap:** 0.01 mm unless you type another, at most 1 mm. Both ends move to the point
@@ -59,6 +60,11 @@ closer than the gap into one, and closes a chain that comes back to its start.
   which way the outline goes would be a guess. The report gives the point.
 - **The joined shape keeps the lowest id** of its pieces; operations that selected any of
   them select it.
+- **Splines:** two splines become one spline through all their points; a spline whose own
+  ends almost meet closes. Where two splines met at an angle, the one curve is smooth, so
+  it runs a little differently near that point: the report gives the most it moved
+  (Ctrl+Z undoes the join). A spline joined with a polyline goes in as the lines and arcs
+  it is cut with, and the result is a polyline.
 - **The report** says how many shapes became how many, the widest gap closed, and the ends
   still open with the distance to the nearest other end: the gap that would close them.
 

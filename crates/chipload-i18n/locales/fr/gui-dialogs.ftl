@@ -100,8 +100,8 @@ dialogs-join-title = Joindre les extrémités
 dialogs-join-body = Parmi { $count ->
     [one] la forme sélectionnée
    *[other] les { $count } formes sélectionnées
-}, les polylignes ouvertes dont les extrémités sont plus proches que l'écart n'en forment plus qu'une, sur le même calque. Une chaîne qui revient à son départ est fermée.
-dialogs-join-body-all = Les polylignes dessinées ouvertes dont les extrémités sont plus proches que l'écart n'en forment plus qu'une, sur le même calque. Une chaîne qui revient à son départ est fermée.
+}, les polylignes et splines ouvertes dont les extrémités sont plus proches que l'écart n'en forment plus qu'une, sur le même calque. Une chaîne qui revient à son départ est fermée. Des splines entre elles donnent une spline ; avec une polyligne, une polyligne.
+dialogs-join-body-all = Les polylignes et splines dessinées ouvertes dont les extrémités sont plus proches que l'écart n'en forment plus qu'une, sur le même calque. Une chaîne qui revient à son départ est fermée. Des splines entre elles donnent une spline ; avec une polyligne, une polyligne.
 dialogs-join-gap = Joindre les extrémités à moins de
 dialogs-join = Joindre
 

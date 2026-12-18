@@ -566,6 +566,11 @@ pipeline-join-open = { $count } { $count ->
 pipeline-join-open-end = Das Ende bei { $at }: Das nächste andere Ende ist { $nearest } entfernt.
 pipeline-join-open-alone = Das Ende bei { $at }: kein anderes Ende auf seinem Layer.
 pipeline-join-branch = Drei oder mehr Enden treffen sich bei { $at }: dort nicht verbunden.
+pipeline-join-converted = { $count ->
+    [one] Spline { $ids } ging als die Linien und Bögen ein, mit denen er geschnitten wird.
+   *[other] Splines { $ids } gingen als die Linien und Bögen ein, mit denen sie geschnitten werden.
+}
+pipeline-join-curve-moved = Die Kurve hat sich nahe den Verbindungen um bis zu { $moved } verschoben: ein Spline durch dieselben Punkte ist dort glatt, wo sie sich trafen. Strg+Z macht es rückgängig.
 pipeline-edit-imported = S{ $id } stammt aus einer DXF, einem Bild oder einem Text: die DXF auflösen oder die Form zeichnen, um sie zu ändern
 pipeline-offset-distance = der Versatz muss größer als 0 sein, erhalten { $got }
 pipeline-offset-vanishes = von S{ $id } bleibt { $distance } innen nichts übrig

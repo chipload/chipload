@@ -97,11 +97,11 @@ dialogs-followed-straighten-hover = Each text stays where it is, written on a st
 dialogs-followed-delete = Delete too
 dialogs-followed-delete-hover = The texts go with the shapes
 dialogs-join-title = Join ends
-dialogs-join-body = Open polylines among the { $count } selected { $count ->
+dialogs-join-body = Open polylines and splines among the { $count } selected { $count ->
     [one] shape
    *[other] shapes
-} whose ends are closer than the gap become one, on the same layer. A chain that comes back to its start is closed.
-dialogs-join-body-all = Open drawn polylines whose ends are closer than the gap become one, on the same layer. A chain that comes back to its start is closed.
+} whose ends are closer than the gap become one, on the same layer. A chain that comes back to its start is closed. Splines with splines make one spline; with a polyline, a polyline.
+dialogs-join-body-all = Open drawn polylines and splines whose ends are closer than the gap become one, on the same layer. A chain that comes back to its start is closed. Splines with splines make one spline; with a polyline, a polyline.
 dialogs-join-gap = Join ends closer than
 dialogs-join = Join
 

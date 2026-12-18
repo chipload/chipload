@@ -1201,7 +1201,7 @@ chipload shape points <PROJECT> <IDS>... [OPTIONS]
 
 ### `chipload shape join`
 
-Join open drawn polylines whose ends are closer than --gap into one, on the same layer; a chain that comes back to its start closes (docs/specs/explode-and-join.md)
+Join open drawn polylines and splines whose ends are closer than --gap into one, on the same layer; a chain that comes back to its start closes. Splines with splines make a spline, with a polyline a polyline (docs/specs/explode-and-join.md, spline-polyline-join-tangents.md §3)
 
 ```text
 chipload shape join <PROJECT> <IDS>... [OPTIONS]

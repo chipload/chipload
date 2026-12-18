@@ -183,7 +183,7 @@ pub struct JoinPiece<'a> {
     pub geometry: &'a Geometry,
 }
 
-/// Pieces joined into one polyline (or one closed on itself).
+/// Pieces joined into one polyline or spline (or one closed on itself).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Joined {
     /// The id the joined shape keeps: the lowest of its pieces.
@@ -193,6 +193,12 @@ pub struct Joined {
     /// Whether it closes.
     pub closed: bool,
     pub geometry: Geometry,
+    /// The splines that went into a polyline as their lines and arcs, by id
+    /// (docs/specs/spline-polyline-join-tangents.md §3).
+    pub converted: Vec<u64>,
+    /// When splines joined into one spline: how far the old curves lie from the new one at
+    /// most, mm (it is smooth where they met at an angle); 0 otherwise.
+    pub moved: f64,
 }
 
 /// An end left open after joining, and how far the nearest other end on its layer is.
@@ -222,14 +228,28 @@ struct End {
     last: bool,
 }
 
-/// Join open polylines whose ends lie within `gap` (mm) of each other, on the same layer
-/// (§3): an end joins another only when each is the other's only end that close; both move
-/// to their midpoint. A chain that comes back to its start closes. Circles, rectangles and
-/// closed polylines are left alone. The same pieces in any order give the same outcome.
+/// Join open polylines and splines whose ends lie within `gap` (mm) of each other, on the
+/// same layer (§3): an end joins another only when each is the other's only end that
+/// close; both move to their midpoint. A chain that comes back to its start closes.
+/// Splines alone join into a spline through all their points; with a polyline, into a
+/// polyline, the splines as their lines and arcs
+/// (docs/specs/spline-polyline-join-tangents.md §3). Circles, rectangles and closed shapes
+/// are left alone. The same pieces in any order give the same outcome.
 pub fn join(pieces: &[JoinPiece], gap: f64) -> JoinOutcome {
     let mut candidates: Vec<&JoinPiece> = pieces
         .iter()
-        .filter(|p| matches!(p.geometry, Geometry::Polyline { closed: false, points, .. } if points.len() >= 2))
+        .filter(|p| match p.geometry {
+            Geometry::Polyline {
+                closed: false,
+                points,
+                ..
+            }
+            | Geometry::Spline {
+                closed: false,
+                points,
+            } => points.len() >= 2,
+            _ => false,
+        })
         .collect();
     candidates.sort_by_key(|p| p.id);
     let layers: Vec<String> = candidates.iter().map(|p| p.layer.to_lowercase()).collect();
@@ -270,15 +290,39 @@ pub fn join(pieces: &[JoinPiece], gap: f64) -> JoinOutcome {
             done[piece] = true;
         }
         let joins = |outcome: &mut JoinOutcome| {
-            let built = build(&chain, cycle, &candidates)?;
+            let splines = chain
+                .iter()
+                .all(|&(p, _)| matches!(candidates[p].geometry, Geometry::Spline { .. }));
+            let built = if splines {
+                build_spline(&chain, cycle, &candidates)?
+            } else {
+                build(&chain, cycle, &candidates)?
+            };
             let mut ids: Vec<u64> = chain.iter().map(|&(p, _)| candidates[p].id).collect();
             ids.sort_unstable();
+            let mut converted: Vec<u64> = chain
+                .iter()
+                .filter(|&&(p, _)| {
+                    !splines && matches!(candidates[p].geometry, Geometry::Spline { .. })
+                })
+                .map(|&(p, _)| candidates[p].id)
+                .collect();
+            converted.sort_unstable();
+            let moved = if splines {
+                let old: Vec<&Geometry> =
+                    chain.iter().map(|&(p, _)| candidates[p].geometry).collect();
+                curve_moved(&old, &built.0)
+            } else {
+                0.0
+            };
             outcome.widest = outcome.widest.max(built.1);
             outcome.joined.push(Joined {
                 id: ids[0],
                 pieces: ids,
                 closed: cycle,
                 geometry: built.0,
+                converted,
+                moved,
             });
             Some(())
         };
@@ -448,9 +492,113 @@ fn build(
     valid.then_some((geometry, widest))
 }
 
+/// The joined spline of `chain`: every piece's points in order, the meeting points made
+/// one at their midpoint; and the widest gap it closed. None when the result isn't a valid
+/// shape.
+fn build_spline(
+    chain: &[(usize, bool)],
+    cycle: bool,
+    candidates: &[&JoinPiece],
+) -> Option<(Geometry, f64)> {
+    let mut points: Vec<[f64; 2]> = Vec::new();
+    let mut widest: f64 = 0.0;
+    for &(piece, reversed) in chain {
+        let Geometry::Spline { points: p, .. } = candidates[piece].geometry else {
+            return None;
+        };
+        let mut p = p.clone();
+        if reversed {
+            p.reverse();
+        }
+        if let Some(last) = points.last_mut() {
+            widest = widest.max(distance(*last, p[0]));
+            *last = midpoint(*last, p[0]);
+            points.extend_from_slice(&p[1..]);
+        } else {
+            points = p;
+        }
+    }
+    if cycle {
+        let last = points.pop()?;
+        widest = widest.max(distance(last, points[0]));
+        points[0] = midpoint(last, points[0]);
+    }
+    let geometry = Geometry::Spline {
+        closed: cycle,
+        points,
+    };
+    shape_problems(&geometry)
+        .is_empty()
+        .then_some((geometry, widest))
+}
+
+/// How far the old splines' curves lie from the joined spline's at most, mm: points every
+/// [`MOVED_STEP_MM`] along each old curve, each measured to the new one.
+fn curve_moved(old: &[&Geometry], joined: &Geometry) -> f64 {
+    let curve = |geometry: &Geometry| -> Vec<chipload_core::Point> {
+        match geometry {
+            Geometry::Spline { closed, points } => {
+                let points: Vec<chipload_core::Point> =
+                    points.iter().map(|p| (p[0], p[1])).collect();
+                let beziers = chipload_core::spline::beziers(&points, *closed);
+                chipload_core::spline::flatten(&beziers, *closed, CHAIN_TOL_MM)
+            }
+            _ => Vec::new(),
+        }
+    };
+    let new = curve(joined);
+    let mut moved: f64 = 0.0;
+    for geometry in old {
+        for p in along(&curve(geometry), MOVED_STEP_MM) {
+            moved = moved.max(distance_to_polyline(p, &new));
+        }
+    }
+    moved
+}
+
+/// How far apart the points [`curve_moved`] measures lie along the old curves, mm.
+const MOVED_STEP_MM: f64 = 0.5;
+
+/// Points along a polyline every `step`, its ends included.
+fn along(line: &[chipload_core::Point], step: f64) -> Vec<chipload_core::Point> {
+    let mut out: Vec<chipload_core::Point> = line.first().copied().into_iter().collect();
+    let mut carried = 0.0;
+    for pair in line.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let length = math::hypot(b.0 - a.0, b.1 - a.1);
+        let mut at = step - carried;
+        while at < length {
+            let t = at / length;
+            out.push((a.0 + t * (b.0 - a.0), a.1 + t * (b.1 - a.1)));
+            at += step;
+        }
+        carried = length - (at - step);
+    }
+    out.extend(line.last().copied());
+    out
+}
+
+/// The distance from `p` to the nearest point of a polyline.
+fn distance_to_polyline(p: chipload_core::Point, line: &[chipload_core::Point]) -> f64 {
+    line.windows(2)
+        .map(|pair| {
+            let (a, b) = (pair[0], pair[1]);
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let length2 = dx * dx + dy * dy;
+            let t = if length2 > 0.0 {
+                (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / length2).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            math::hypot(p.0 - (a.0 + t * dx), p.1 - (a.1 + t * dy))
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
 /// An open polyline's points and bulges. Its rounded corners, if any, become arcs between
 /// points of their own: a joined corner isn't one of its points any more
-/// (docs/specs/polyline-radii.md §5).
+/// (docs/specs/polyline-radii.md §5). A spline is the lines and arcs it is cut with
+/// (docs/specs/spline-polyline-join-tangents.md §3).
 fn polyline_values(geometry: &Geometry) -> Option<(Vec<[f64; 2]>, Vec<f64>)> {
     match geometry {
         Geometry::Polyline {
@@ -458,31 +606,40 @@ fn polyline_values(geometry: &Geometry) -> Option<(Vec<[f64; 2]>, Vec<f64>)> {
             bulges,
             radii,
             closed,
-        } if radii.iter().any(|&r| r != 0.0) => {
-            let segments = crate::rounded_polyline_segments(points, bulges, radii, *closed);
-            let mut out_points: Vec<[f64; 2]> = Vec::new();
-            let mut out_bulges = Vec::new();
-            for segment in &segments {
-                let prim = segment.to_primitive();
-                let start = prim.start();
-                out_points.push([start.0, start.1]);
-                out_bulges.push(match prim {
-                    chipload_core::primitives::Primitive::Line(_) => 0.0,
-                    chipload_core::primitives::Primitive::Arc(arc) => arc.bulge(),
-                });
-            }
-            let end = segments.last()?.to_primitive().end();
-            out_points.push([end.0, end.1]);
-            Some((out_points, out_bulges))
-        }
+        } if radii.iter().any(|&r| r != 0.0) => segment_values(&crate::rounded_polyline_segments(
+            points, bulges, radii, *closed,
+        )),
         Geometry::Polyline { points, bulges, .. } => Some((points.clone(), bulges.clone())),
+        Geometry::Spline { points, closed } => {
+            segment_values(&crate::spline_segments(points, *closed))
+        }
         _ => None,
     }
 }
 
+/// Open segments as polyline points and bulges.
+fn segment_values(segments: &[PathSegment]) -> Option<(Vec<[f64; 2]>, Vec<f64>)> {
+    let mut out_points: Vec<[f64; 2]> = Vec::new();
+    let mut out_bulges = Vec::new();
+    for segment in segments {
+        let prim = segment.to_primitive();
+        let start = prim.start();
+        out_points.push([start.0, start.1]);
+        out_bulges.push(match prim {
+            chipload_core::primitives::Primitive::Line(_) => 0.0,
+            chipload_core::primitives::Primitive::Arc(arc) => arc.bulge(),
+        });
+    }
+    let end = segments.last()?.to_primitive().end();
+    out_points.push([end.0, end.1]);
+    Some((out_points, out_bulges))
+}
+
 fn end_point(geometry: &Geometry, last: bool) -> [f64; 2] {
     match geometry {
-        Geometry::Polyline { points, .. } if !points.is_empty() => {
+        Geometry::Polyline { points, .. } | Geometry::Spline { points, .. }
+            if !points.is_empty() =>
+        {
             if last {
                 points[points.len() - 1]
             } else {
@@ -822,6 +979,60 @@ mod tests {
         assert_eq!(join(&given, DEFAULT_JOIN_GAP_MM), first);
         assert_eq!(first.joined.len(), 1);
         assert_eq!(first.joined[0].pieces, vec![10, 11, 12, 13, 14, 15]);
+    }
+
+    /// Splines alone, and splines mixed with polylines, join the same in any order
+    /// (docs/specs/spline-polyline-join-tangents.md §7).
+    #[test]
+    fn splines_join_the_same_in_any_order() {
+        for mixed in [false, true] {
+            let shapes: Vec<Geometry> = (0..6)
+                .map(|i| {
+                    let x = i as f64 * 10.0;
+                    let points = vec![
+                        [x + 0.002 * (i % 3) as f64, 0.0],
+                        [x + 5.0, 3.0],
+                        [x + 10.0, 0.0],
+                    ];
+                    if mixed && i % 2 == 1 {
+                        open(points)
+                    } else {
+                        Geometry::Spline {
+                            closed: false,
+                            points,
+                        }
+                    }
+                })
+                .collect();
+            let mut given: Vec<JoinPiece> = shapes
+                .iter()
+                .enumerate()
+                .map(|(i, g)| JoinPiece {
+                    id: i as u64 + 10,
+                    layer: "0",
+                    geometry: g,
+                })
+                .collect();
+            let first = join(&given, DEFAULT_JOIN_GAP_MM);
+            given.reverse();
+            assert_eq!(join(&given, DEFAULT_JOIN_GAP_MM), first);
+            given.swap(1, 4);
+            assert_eq!(join(&given, DEFAULT_JOIN_GAP_MM), first);
+            assert_eq!(first.joined.len(), 1);
+            let joined = &first.joined[0];
+            assert_eq!(joined.pieces, vec![10, 11, 12, 13, 14, 15]);
+            if mixed {
+                assert!(matches!(joined.geometry, Geometry::Polyline { .. }));
+                assert_eq!(joined.converted, vec![10, 12, 14]);
+                assert_eq!(joined.moved, 0.0);
+            } else {
+                assert!(
+                    matches!(&joined.geometry, Geometry::Spline { points, .. } if points.len() == 13)
+                );
+                assert!(joined.converted.is_empty());
+                assert!(joined.moved > 0.1, "{}", joined.moved);
+            }
+        }
     }
 
     #[test]

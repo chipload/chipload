@@ -1,6 +1,6 @@
 # Spec: splines to polylines, joining splines, and their end directions
 
-Status: **approved** 2026-12-18 (decisions as recommended); step 1 built 2026-12-18. TODO item 1 (Drawing, step 2): "spline to
+Status: **approved** 2026-12-18 (decisions as recommended); steps 1 and 2 built 2026-12-18. TODO item 1 (Drawing, step 2): "spline to
 polyline (explode), joining open splines, their end tangents". Builds on
 docs/specs/splines.md, which left *Explode* for later (§2 there), and on
 docs/specs/explode-and-join.md (*Join ends…*).

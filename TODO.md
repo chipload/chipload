@@ -121,7 +121,8 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      (docs/specs/scale-and-stretch.md), pushed;
    - spline to polyline, joining open splines, their end directions
      (docs/specs/spline-polyline-join-tangents.md, approved 2026-12-18): step 1, *Convert
-     to polyline* for splines, built 2026-12-18; steps 2 (joining) and 3 (directions) next;
+     to polyline* for splines, and step 2, joining splines, built 2026-12-18; step 3
+     (end directions) next;
    - extending arc ends along their circle;
    - an arc's form by centre, radius and angles when a polyline is one arc;
    - snaps: a "from" base point, tracking along a line, a line tangent to two circles;

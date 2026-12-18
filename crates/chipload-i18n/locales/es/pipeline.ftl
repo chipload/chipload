@@ -571,6 +571,11 @@ pipeline-join-open = { $count } { $count ->
 pipeline-join-open-end = El extremo en { $at }: el otro extremo más cercano está a { $nearest }.
 pipeline-join-open-alone = El extremo en { $at }: no hay otro extremo en su capa.
 pipeline-join-branch = Tres o más extremos se encuentran en { $at }: ahí no se unen.
+pipeline-join-converted = { $count ->
+    [one] El spline { $ids } entró como las líneas y arcos con los que se corta.
+   *[other] Los splines { $ids } entraron como las líneas y arcos con los que se cortan.
+}
+pipeline-join-curve-moved = La curva se movió hasta { $moved } cerca de las uniones: un solo spline por los mismos puntos es suave donde se encontraban. Ctrl+Z lo deshace.
 pipeline-edit-imported = S{ $id } viene de un DXF, una imagen o un texto: descomponga el DXF, o dibuje la forma, para cambiarla
 pipeline-offset-distance = el desfase debe ser mayor que 0, se recibió { $got }
 pipeline-offset-vanishes = no queda nada de S{ $id } a { $distance } hacia dentro

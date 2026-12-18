@@ -571,6 +571,11 @@ pipeline-join-open = { $count } { $count ->
 pipeline-join-open-end = L'extrémité en { $at } : l'autre extrémité la plus proche est à { $nearest }.
 pipeline-join-open-alone = L'extrémité en { $at } : aucune autre extrémité sur son calque.
 pipeline-join-branch = Trois extrémités ou plus se rejoignent en { $at } : pas de jonction à cet endroit.
+pipeline-join-converted = { $count ->
+    [one] La spline { $ids } est entrée sous forme des lignes et arcs avec lesquels elle est coupée.
+   *[other] Les splines { $ids } sont entrées sous forme des lignes et arcs avec lesquels elles sont coupées.
+}
+pipeline-join-curve-moved = La courbe s'est déplacée de { $moved } au plus près des jonctions : une seule spline par les mêmes points est lisse là où elles se rejoignaient. Ctrl+Z l'annule.
 pipeline-edit-imported = S{ $id } vient d'un DXF, d'une image ou d'un texte : éclatez le DXF, ou dessinez la forme, pour la modifier
 pipeline-offset-distance = le décalage doit être supérieur à 0, reçu { $got }
 pipeline-offset-vanishes = il ne reste rien de S{ $id } à { $distance } à l'intérieur

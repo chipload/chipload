@@ -97,11 +97,11 @@ dialogs-followed-straighten-hover = Ogni testo resta dove si trova, scritto su u
 dialogs-followed-delete = Elimina anche
 dialogs-followed-delete-hover = I testi vanno via con le forme
 dialogs-join-title = Unisci estremi
-dialogs-join-body = Le polilinee aperte tra { $count ->
+dialogs-join-body = Le polilinee e spline aperte tra { $count ->
     [one] la forma selezionata
    *[other] le { $count } forme selezionate
-} i cui estremi sono più vicini della distanza diventano una sola, sullo stesso layer. Una catena che torna al suo inizio viene chiusa.
-dialogs-join-body-all = Le polilinee disegnate aperte i cui estremi sono più vicini della distanza diventano una sola, sullo stesso layer. Una catena che torna al suo inizio viene chiusa.
+} i cui estremi sono più vicini della distanza diventano una sola, sullo stesso layer. Una catena che torna al suo inizio viene chiusa. Spline con spline danno una spline; con una polilinea, una polilinea.
+dialogs-join-body-all = Le polilinee e spline disegnate aperte i cui estremi sono più vicini della distanza diventano una sola, sullo stesso layer. Una catena che torna al suo inizio viene chiusa. Spline con spline danno una spline; con una polilinea, una polilinea.
 dialogs-join-gap = Unisci estremi più vicini di
 dialogs-join = Unisci
 

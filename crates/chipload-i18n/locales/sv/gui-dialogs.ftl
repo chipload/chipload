@@ -97,11 +97,11 @@ dialogs-followed-straighten-hover = Varje text stannar där den är, skriven på
 dialogs-followed-delete = Ta bort också
 dialogs-followed-delete-hover = Texterna försvinner med formerna
 dialogs-join-title = Foga ihop ändar
-dialogs-join-body = Öppna polylinjer bland { $count } { $count ->
+dialogs-join-body = Öppna polylinjer och splines bland { $count } { $count ->
     [one] markerad form
    *[other] markerade former
-} vars ändar ligger närmare än glappet blir en, på samma lager. En kedja som kommer tillbaka till sin början blir sluten.
-dialogs-join-body-all = Öppna ritade polylinjer vars ändar ligger närmare än glappet blir en, på samma lager. En kedja som kommer tillbaka till sin början blir sluten.
+} vars ändar ligger närmare än glappet blir en, på samma lager. En kedja som kommer tillbaka till sin början blir sluten. Splines med splines blir en spline; med en polylinje en polylinje.
+dialogs-join-body-all = Öppna ritade polylinjer och splines vars ändar ligger närmare än glappet blir en, på samma lager. En kedja som kommer tillbaka till sin början blir sluten. Splines med splines blir en spline; med en polylinje en polylinje.
 dialogs-join-gap = Foga ihop ändar närmare än
 dialogs-join = Foga ihop
 

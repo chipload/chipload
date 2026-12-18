@@ -97,8 +97,8 @@ dialogs-followed-straighten-hover = 每段文字留在原位，改为沿直线�
 dialogs-followed-delete = 一并删除
 dialogs-followed-delete-hover = 文字随图形一起删除
 dialogs-join-title = 连接端点
-dialogs-join-body = 所选 { $count } 个图形中，端点间距小于间隙的开放折线将合并为一条（同图层）。回到起点的链会自动闭合。
-dialogs-join-body-all = 端点间距小于间隙的开放绘制折线将合并为一条（同图层）。回到起点的链会自动闭合。
+dialogs-join-body = 所选 { $count } 个图形中，端点间距小于间隙的开放折线和样条曲线将合并为一条（同图层）。回到起点的链会自动闭合。样条曲线之间合并为样条曲线；与折线合并则为折线。
+dialogs-join-body-all = 端点间距小于间隙的开放绘制折线和样条曲线将合并为一条（同图层）。回到起点的链会自动闭合。样条曲线之间合并为样条曲线；与折线合并则为折线。
 dialogs-join-gap = 连接间距小于
 dialogs-join = 连接
 

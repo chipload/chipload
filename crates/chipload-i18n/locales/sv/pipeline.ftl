@@ -563,6 +563,11 @@ pipeline-join-open = { $count } { $count ->
 pipeline-join-open-end = Änden vid { $at }: närmaste andra ände ligger { $nearest } bort.
 pipeline-join-open-alone = Änden vid { $at }: ingen annan ände på dess lager.
 pipeline-join-branch = Tre eller fler ändar möts vid { $at }: inte ihopfogade där.
+pipeline-join-converted = { $count ->
+    [one] Splinen { $ids } kom med som de linjer och bågar den skärs med.
+   *[other] Splinerna { $ids } kom med som de linjer och bågar de skärs med.
+}
+pipeline-join-curve-moved = Kurvan flyttade sig upp till { $moved } nära skarvarna: en spline genom samma punkter är jämn där de möttes. Ctrl+Z ångrar det.
 pipeline-edit-imported = S{ $id } kommer från en DXF, en bild eller en text: lös upp DXF:en, eller rita formen, för att ändra den
 pipeline-offset-distance = förskjutningen måste vara större än 0, fick { $got }
 pipeline-offset-vanishes = ingenting av S{ $id } finns kvar { $distance } innanför
