@@ -533,6 +533,7 @@ fn a_half_outline_mirrored_against_its_centre_line_becomes_one_closed_shape() {
     };
     let (job, id) = add_shape(&job, "drawn", half).unwrap();
     let curve = Geometry::Spline {
+        ends: Default::default(),
         closed: false,
         points: vec![[300.0, 100.0], [330.0, 120.0], [300.0, 150.0]],
     };
@@ -565,6 +566,7 @@ fn a_half_outline_mirrored_against_its_centre_line_becomes_one_closed_shape() {
     // The arc on the way back bends the mirrored way round: the same bulge, run backwards.
     assert_eq!(bulges, &[0.0, 0.3, 0.0, 0.0, 0.3, 0.0]);
     let Geometry::Spline {
+        ends: _,
         closed: true,
         points,
     } = geometry(&edited.job, spline)

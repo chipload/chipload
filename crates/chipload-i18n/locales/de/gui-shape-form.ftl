@@ -16,6 +16,16 @@ shape-form-angle = Winkel
 # Whether the polyline is a closed loop; the checkbox's text follows.
 shape-form-closed = Geschlossen
 shape-form-closed-checkbox = zurück zum ersten Punkt
+shape-form-start-direction = Startrichtung
+shape-form-end-direction = Endrichtung
+shape-form-direction-automatic = automatisch
+shape-form-direction-set = Festlegen
+shape-form-direction-set-hover = Diesem Ende eine eigene Richtung geben, ausgehend von der jetzigen (Grad, 0 = +X, gegen den Uhrzeigersinn)
+shape-form-direction-auto = Auto
+shape-form-direction-auto-hover = Zurück zur Richtung, die sein Endstück ergibt
+shape-form-direction-along = Entlang des Anschlusses
+shape-form-direction-along-hover = Die Linie, den Bogen, die Polylinie oder den Spline, der an diesem Punkt endet, ohne Knick fortsetzen
+shape-form-directions-dropped = Geschlossen hat der Spline keine Enden: seine Endrichtungen sind entfernt
 # Del is the keyboard key.
 shape-form-delete = Form löschen  (Del)
 shape-form-delete-hover = Bearbeitungen, die sie verwenden, werden markiert, bis ihre Geometrie neu gewählt ist

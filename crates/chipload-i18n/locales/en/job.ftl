@@ -393,6 +393,8 @@ job-spline-points = { $closed ->
     [closed] a closed
    *[open] an open
 } spline needs at least { $least } points, got { $got }
+job-spline-closed-direction = a closed spline has no ends to give a direction
+job-spline-direction-range = must be more than -π and at most π radians (-180° to 180°), got { $got }
 job-radii-count = one radius per point: { $wanted }, got { $got }
 job-radius-at-end = an open polyline's end has no corner to round
 job-radius-not-a-corner = its sides meet smoothly, or run straight on or straight back: there's no corner to round

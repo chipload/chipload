@@ -389,6 +389,8 @@ job-spline-points = { $closed ->
     [closed] una spline chiusa
    *[open] una spline aperta
 } richiede almeno { $least } punti, ne ha { $got }
+job-spline-closed-direction = una spline chiusa non ha estremi a cui dare una direzione
+job-spline-direction-range = deve essere maggiore di -π e al massimo π radianti (da -180° a 180°), ricevuto { $got }
 job-radii-count = un raggio per punto: { $wanted }, ricevuti { $got }
 job-radius-at-end = l'estremità di una polilinea aperta non ha un angolo da arrotondare
 job-radius-not-a-corner = i suoi lati si raccordano senza spigolo, o proseguono dritti o tornano indietro: nessun angolo da arrotondare

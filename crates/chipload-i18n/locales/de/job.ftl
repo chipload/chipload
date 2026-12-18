@@ -389,6 +389,8 @@ job-spline-points = { $closed ->
     [closed] ein geschlossener
    *[open] ein offener
 } Spline braucht mindestens { $least } Punkte, hat { $got }
+job-spline-closed-direction = ein geschlossener Spline hat keine Enden für eine Richtung
+job-spline-direction-range = muss größer als -π und höchstens π Radiant sein (-180° bis 180°), ist { $got }
 job-radii-count = ein Radius pro Punkt: { $wanted }, erhalten { $got }
 job-radius-at-end = das Ende einer offenen Polylinie hat keine Ecke zum Runden
 job-radius-not-a-corner = die Seiten gehen glatt ineinander über oder laufen gerade weiter oder zurück: keine Ecke zum Runden

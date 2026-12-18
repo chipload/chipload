@@ -152,3 +152,56 @@ fn a_text_picked_with_a_shape_is_grouped_for_the_operation() {
     assert!(job.drawing.groups.is_empty());
     assert_eq!(job.operations.len(), 2);
 }
+
+/// An open spline's form: its end directions, *Along what it meets* on the start, and
+/// closing drops them with a word in the status line
+/// (docs/specs/spline-polyline-join-tangents.md §4).
+#[test]
+fn a_splines_form_sets_its_end_directions() {
+    use egui_kittest::kittest::Queryable;
+    let mut app = ChiploadApp::default();
+    assert!(app.open(&corpus("jobs/v45/spline_along.chipload")));
+    // Its directions cleared, to set them again from the form.
+    let job = &app.edit.as_ref().unwrap().job;
+    let cleared = chipload_pipeline::spline_ends::set_ends(
+        job,
+        2,
+        chipload_pipeline::spline_ends::Direction::Auto,
+        chipload_pipeline::spline_ends::Direction::Auto,
+    )
+    .unwrap();
+    app.edit.as_mut().unwrap().adopt(cleared);
+    // The line, spline and line chain into one outline: the spline is the one clicked.
+    app.selection = CanvasSelection::Shapes([2].into());
+    app.clicked_shape = Some(2);
+    app.focus = Focus::Selection;
+    let along = app.spline_along(2);
+    assert!(along.iter().all(Result::is_ok), "{along:?}");
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(420.0, 1400.0))
+        .build_ui_state(|ui, app: &mut ChiploadApp| app.selection_section(ui), app);
+    harness.run_steps(3);
+    let buttons = harness.query_all_by_label("Along what it meets").count();
+    assert_eq!(buttons, 2);
+    harness
+        .query_all_by_label("Along what it meets")
+        .next()
+        .unwrap()
+        .click();
+    harness.run_steps(3);
+    let start = |app: &ChiploadApp| match geometry(app, 2) {
+        chipload_job::Geometry::Spline { ends, .. } => ends.start,
+        _ => None,
+    };
+    let got = start(harness.state()).unwrap();
+    assert!((got - 0.6435011087932844).abs() < 1e-9, "{got}");
+    // Closing drops them.
+    harness.get_by_label("back to the first point").click();
+    harness.run_steps(3);
+    assert_eq!(start(harness.state()), None);
+    let status = harness.state().status.as_ref().map(|s| s.0.clone());
+    assert!(
+        status.as_deref().is_some_and(|s| s.contains("no ends")),
+        "{status:?}"
+    );
+}

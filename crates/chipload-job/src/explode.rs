@@ -247,6 +247,7 @@ pub fn join(pieces: &[JoinPiece], gap: f64) -> JoinOutcome {
             | Geometry::Spline {
                 closed: false,
                 points,
+                ..
             } => points.len() >= 2,
             _ => false,
         })
@@ -502,13 +503,28 @@ fn build_spline(
 ) -> Option<(Geometry, f64)> {
     let mut points: Vec<[f64; 2]> = Vec::new();
     let mut widest: f64 = 0.0;
-    for &(piece, reversed) in chain {
-        let Geometry::Spline { points: p, .. } = candidates[piece].geometry else {
+    // The outer ends keep their directions; the joined ones go, the curve smooth there.
+    let mut ends = chipload_core::spline::Ends::default();
+    for (k, &(piece, reversed)) in chain.iter().enumerate() {
+        let Geometry::Spline {
+            points: p,
+            ends: own,
+            ..
+        } = candidates[piece].geometry
+        else {
             return None;
         };
         let mut p = p.clone();
+        let mut own = *own;
         if reversed {
             p.reverse();
+            own = crate::edit::reversed_ends(own);
+        }
+        if k == 0 {
+            ends.start = own.start;
+        }
+        if k + 1 == chain.len() {
+            ends.end = own.end;
         }
         if let Some(last) = points.last_mut() {
             widest = widest.max(distance(*last, p[0]));
@@ -522,10 +538,12 @@ fn build_spline(
         let last = points.pop()?;
         widest = widest.max(distance(last, points[0]));
         points[0] = midpoint(last, points[0]);
+        ends = chipload_core::spline::Ends::default();
     }
     let geometry = Geometry::Spline {
         closed: cycle,
         points,
+        ends,
     };
     shape_problems(&geometry)
         .is_empty()
@@ -537,10 +555,14 @@ fn build_spline(
 fn curve_moved(old: &[&Geometry], joined: &Geometry) -> f64 {
     let curve = |geometry: &Geometry| -> Vec<chipload_core::Point> {
         match geometry {
-            Geometry::Spline { closed, points } => {
+            Geometry::Spline {
+                closed,
+                points,
+                ends,
+            } => {
                 let points: Vec<chipload_core::Point> =
                     points.iter().map(|p| (p[0], p[1])).collect();
-                let beziers = chipload_core::spline::beziers(&points, *closed);
+                let beziers = chipload_core::spline::beziers_with(&points, *closed, *ends);
                 chipload_core::spline::flatten(&beziers, *closed, CHAIN_TOL_MM)
             }
             _ => Vec::new(),
@@ -610,9 +632,11 @@ fn polyline_values(geometry: &Geometry) -> Option<(Vec<[f64; 2]>, Vec<f64>)> {
             points, bulges, radii, *closed,
         )),
         Geometry::Polyline { points, bulges, .. } => Some((points.clone(), bulges.clone())),
-        Geometry::Spline { points, closed } => {
-            segment_values(&crate::spline_segments(points, *closed))
-        }
+        Geometry::Spline {
+            points,
+            closed,
+            ends,
+        } => segment_values(&crate::spline_segments_with(points, *closed, *ends)),
         _ => None,
     }
 }
@@ -998,6 +1022,7 @@ mod tests {
                         open(points)
                     } else {
                         Geometry::Spline {
+                            ends: Default::default(),
                             closed: false,
                             points,
                         }

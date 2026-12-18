@@ -175,6 +175,7 @@ fn a_spline_is_written_as_its_lines_and_arcs() {
         1,
         "Curve",
         Geometry::Spline {
+            ends: Default::default(),
             closed: false,
             points: vec![[0.0, 0.0], [20.0, 15.0], [45.0, 5.0], [60.0, 20.0]],
         },
@@ -183,6 +184,7 @@ fn a_spline_is_written_as_its_lines_and_arcs() {
         2,
         "Curve",
         Geometry::Spline {
+            ends: Default::default(),
             closed: true,
             points: vec![[0.0, 40.0], [40.0, 40.0], [40.0, 70.0], [0.0, 70.0]],
         },

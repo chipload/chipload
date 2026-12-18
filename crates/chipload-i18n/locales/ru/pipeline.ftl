@@ -654,3 +654,14 @@ pipeline-mirror-joined = { $count ->
 } со своим отражением в замкнутую фигуру
 pipeline-layer-empty = слою нужно имя
 pipeline-points-already = У S{ $id } уже есть точки для правки: выделите её и перетаскивайте их или используйте её форму
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } — не разомкнутый сплайн: направление можно задать только концам разомкнутого сплайна
+pipeline-along-nothing = В { $end ->
+    [start] первой
+   *[end] последней
+} точке S{ $id } не кончается ничего, чему можно следовать: линия, дуга, полилиния или сплайн должны кончаться ровно там
+pipeline-along-several = В { $end ->
+    [start] первой
+   *[end] последней
+} точке S{ $id } кончается фигур: { $count }; какой следовать — догадка; введите угол

@@ -300,6 +300,32 @@ fn mirror_line(
     }
 }
 
+/// `--start-direction` and `--end-direction` given to spline `id`: degrees, `auto` or
+/// `along` (docs/specs/spline-polyline-join-tangents.md §4).
+fn with_directions(job: &Job, id: u64, values: &ShapeValues) -> Result<Job, PipelineError> {
+    use chipload_pipeline::spline_ends::{Direction, set_ends};
+    let direction = |text: Option<&str>, option: &str| -> Result<Direction, PipelineError> {
+        match text.map(str::trim) {
+            None => Ok(Direction::Keep),
+            Some("auto") => Ok(Direction::Auto),
+            Some("along") => Ok(Direction::Along),
+            Some(number) => number
+                .parse::<f64>()
+                .ok()
+                .filter(|d| d.is_finite())
+                .map(|d| Direction::Angle(d.to_radians()))
+                .ok_or_else(|| {
+                    PipelineError::Job(foreign_text(format!(
+                        "--{option} takes degrees, auto or along, got {number:?}"
+                    )))
+                }),
+        }
+    };
+    let start = direction(values.start_direction.as_deref(), "start-direction")?;
+    let end = direction(values.end_direction.as_deref(), "end-direction")?;
+    set_ends(job, id, start, end)
+}
+
 /// The project with the command's change, and the lines to say.
 fn change_shapes(
     job: &Job,
@@ -317,6 +343,7 @@ fn change_shapes(
             .and_then(|geometry| {
                 let layer = values.layer.as_deref().unwrap_or("0");
                 let (job, id) = add_shape(job, layer, geometry)?;
+                let job = with_directions(&job, id, &values)?;
                 let job = match &values.name {
                     Some(name) => name_shape(&job, id, name)?,
                     None => job,
@@ -341,6 +368,7 @@ fn change_shapes(
                     .map_err(|e| PipelineError::Job(foreign_text(e)))?;
                 let layer = values.layer.clone().unwrap_or_else(|| shape.layer.clone());
                 let job = set_shape(job, id, &layer, geometry)?;
+                let job = with_directions(&job, id, &values)?;
                 match &values.name {
                     Some(name) => name_shape(&job, id, name),
                     None => Ok(job),

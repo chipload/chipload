@@ -16,6 +16,16 @@ shape-form-angle = 角度
 # Whether the polyline is a closed loop; the checkbox's text follows.
 shape-form-closed = 闭合
 shape-form-closed-checkbox = 回到第一个点
+shape-form-start-direction = 起点方向
+shape-form-end-direction = 终点方向
+shape-form-direction-automatic = 自动
+shape-form-direction-set = 设定
+shape-form-direction-set-hover = 为该端点指定方向，从当前方向开始（度，0 = +X，逆时针）
+shape-form-direction-auto = 自动
+shape-form-direction-auto-hover = 恢复为端部曲线段给出的方向
+shape-form-direction-along = 沿相接图形
+shape-form-direction-along-hover = 平滑延续在此点结束的直线、圆弧、折线或样条曲线，无折角
+shape-form-directions-dropped = 闭合后样条曲线没有端点：其端点方向已移除
 # Del is the keyboard key.
 shape-form-delete = 删除图形（Del）
 shape-form-delete-hover = 使用它的工序会被标记，直到重新为其选择几何图形

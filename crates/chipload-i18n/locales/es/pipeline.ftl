@@ -814,3 +814,14 @@ pipeline-mirror-joined = { $count ->
 } con su imagen reflejada en una forma cerrada
 pipeline-layer-empty = una capa necesita un nombre
 pipeline-points-already = S{ $id } ya tiene puntos que editar: selecciónela y arrástrelos, o use su formulario
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } no es un spline abierto: solo un spline abierto tiene extremos a los que dar dirección
+pipeline-along-nothing = Nada termina en el { $end ->
+    [start] primer
+   *[end] último
+} punto de S{ $id } que seguir: una línea, arco, polilínea o spline tiene que terminar justo ahí
+pipeline-along-several = { $count } formas terminan en el { $end ->
+    [start] primer
+   *[end] último
+} punto de S{ $id }: cuál seguir sería adivinar; escriba el ángulo en su lugar

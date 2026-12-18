@@ -1943,6 +1943,19 @@ Chip load (at the cutting feed):
 Planned … moves.
 --- stderr
 
+$ chipload plan tests/corpus/jobs/v45/spline_along.chipload
+exit 0
+--- stdout
+Estimated time: 30 s (cutting 27 s, rapids 0 s, spindle 3 s)
+Cut outline: 186.000 × 56.096 mm (X 7.000 … 193.000, Y 17.000 … 73.096, the tool included): the smallest stock that holds the job.
+  Operation 1 (Follow path 1): 27 s; cutting 679 mm, plunging 1 mm, rapids 11 mm, 1 lift
+  In all: cutting 679 mm, plunging 1 mm, rapids 11 mm, 1 lift.
+  At the programmed feeds (rapids at 5000 mm/min, assumed: set the machine's max feed for a better estimate); acceleration and corners make the real time longer.
+Chip load (at the cutting feed):
+  Operation 1 (Follow path 1): set the tool's flutes to see the chip load
+Planned … moves.
+--- stderr
+
 $ chipload plan tests/corpus/jobs/v5/drawn_part.chipload
 exit 0
 --- stdout

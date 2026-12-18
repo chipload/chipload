@@ -723,3 +723,14 @@ pipeline-part-wrong-stock = { $part } 应从 { $wants } 切出，而这块板材
 pipeline-mirror-line = 镜像线需要两个不同的点
 pipeline-mirror-joined = { $count } 个半边已与其镜像合并为闭合图形
 pipeline-layer-empty = 图层需要名称
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } 不是开放样条曲线：只有开放样条曲线的端点才能设定方向
+pipeline-along-nothing = S{ $id } 的{ $end ->
+    [start] 首
+   *[end] 末
+}点处没有可沿循的图形：必须有直线、圆弧、折线或样条曲线恰好在该处结束
+pipeline-along-several = 有 { $count } 个图形在 S{ $id } 的{ $end ->
+    [start] 首
+   *[end] 末
+}点处结束：沿循哪一个只能靠猜；请改为输入角度

@@ -16,6 +16,16 @@ shape-form-angle = Vinkel
 # Whether the polyline is a closed loop; the checkbox's text follows.
 shape-form-closed = Sluten
 shape-form-closed-checkbox = tillbaka till första punkten
+shape-form-start-direction = Startriktning
+shape-form-end-direction = Slutriktning
+shape-form-direction-automatic = automatisk
+shape-form-direction-set = Ange
+shape-form-direction-set-hover = Ge änden en egen riktning, med den den har nu som start (grader, 0 = +X, moturs)
+shape-form-direction-auto = Auto
+shape-form-direction-auto-hover = Tillbaka till riktningen som dess ändstycke ger
+shape-form-direction-along = Längs det som möter
+shape-form-direction-along-hover = Fortsätt linjen, bågen, polylinjen eller splinen som slutar i punkten, utan knyck
+shape-form-directions-dropped = Sluten har splinen inga ändar: dess ändriktningar är borta
 # Del is the keyboard key.
 shape-form-delete = Radera form  (Del)
 shape-form-delete-hover = Operationer som använder den flaggas tills deras geometri har valts igen

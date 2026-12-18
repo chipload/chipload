@@ -39,12 +39,27 @@ impl ChiploadApp {
         // The points picked or last clicked on the canvas, marked in the point list.
         let (marked, last) = self.marked_points();
         ui.data_mut(|d| d.insert_temp(crate::shape_form::marked_points_id(id), (marked, last)));
+        let along = self.spline_along(id);
         let action = ui
-            .add_enabled_ui(self.can_draw(), |ui| shape_form(ui, &mut draft))
+            .add_enabled_ui(self.can_draw(), |ui| shape_form(ui, &mut draft, &along))
             .inner;
         if action == ShapeAction::Delete {
             self.delete_selected_shape();
             return;
+        }
+        // Closed, a spline has no ends: its directions went (spline-polyline-join-tangents.md
+        // §4).
+        if let (
+            Geometry::Spline {
+                closed: false,
+                ends,
+                ..
+            },
+            Geometry::Spline { closed: true, .. },
+        ) = (&shape.geometry, &draft.geometry)
+            && !ends.is_auto()
+        {
+            self.set_status(t!(self, "shape-form-directions-dropped"), STATUS_SECONDS);
         }
         if draft.differs_from(&shape) {
             draft.error = self
@@ -55,6 +70,19 @@ impl ChiploadApp {
             draft.error = self.name_shape(id, &draft.name.clone()).err();
         }
         self.shape_draft = Some(draft);
+    }
+
+    /// For open spline `id`, the direction at its first and last point that continues what
+    /// meets it there, or why there is none (shown on the disabled button).
+    pub(super) fn spline_along(&self, id: u64) -> [Result<f64, String>; 2] {
+        use chipload_pipeline::spline_ends::{End, along};
+        let lang = crate::i18n::Lang::lang(self);
+        let units = self.prefs.units.into();
+        let Some(edit) = self.edit.as_ref() else {
+            return [Err(String::new()), Err(String::new())];
+        };
+        [End::Start, End::End]
+            .map(|end| along(&edit.job, id, end).map_err(|e| e.message().render(lang, units)))
     }
 
     /// Position and Turn for several selected drawn shapes together, about the box round

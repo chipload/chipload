@@ -817,3 +817,14 @@ pipeline-mirror-joined = { $count ->
 } joined with its mirror image into a closed shape
 pipeline-layer-empty = a layer needs a name
 pipeline-points-already = S{ $id } already has points to edit: select it and drag them, or use its form
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } isn't an open spline: only an open spline has ends to give a direction
+pipeline-along-nothing = Nothing ends at S{ $id }'s { $end ->
+    [start] first
+   *[end] last
+} point to follow: a line, arc, polyline or spline has to end exactly there
+pipeline-along-several = { $count } shapes end at S{ $id }'s { $end ->
+    [start] first
+   *[end] last
+} point: which one to follow would be a guess; type the angle instead

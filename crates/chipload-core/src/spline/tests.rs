@@ -137,6 +137,69 @@ fn moving_turning_mirroring_and_scaling_the_points_does_the_same_to_the_curve() 
     }
 }
 
+/// The given end directions are the curve's there; the curve still passes through every
+/// point, only the end pieces change, and no directions is the automatic curve
+/// (docs/specs/spline-polyline-join-tangents.md §7).
+#[test]
+fn an_open_spline_leaves_and_arrives_along_its_directions() {
+    let points = [
+        (0.0, 0.0),
+        (20.0, 15.0),
+        (40.0, 0.0),
+        (60.0, 10.0),
+        (80.0, 0.0),
+    ];
+    let auto = beziers(&points, false);
+    assert_eq!(beziers_with(&points, false, Ends::default()), auto);
+    let ends = Ends {
+        start: Some(std::f64::consts::FRAC_PI_2),
+        end: Some(0.0),
+    };
+    let directed = beziers_with(&points, false, ends);
+    assert_eq!(directed.len(), auto.len());
+    // Straight up from the first point; along +X into the last.
+    assert!(close(unit(directed[0][0], directed[0][1]), (0.0, 1.0)));
+    let last = directed[directed.len() - 1];
+    assert!(close(unit(last[2], last[3]), (1.0, 0.0)));
+    // The tangent's length is kept.
+    assert!(
+        (distance(directed[0][0], directed[0][1]) - distance(auto[0][0], auto[0][1])).abs() < 1e-9
+    );
+    // Through every point; inner pieces untouched.
+    for (k, b) in directed.iter().enumerate() {
+        assert!(close(b[0], points[k]) && close(b[3], points[k + 1]));
+    }
+    assert_eq!(directed[1..3], auto[1..3]);
+    // A closed spline has no ends.
+    assert_eq!(beziers_with(&points, true, ends), beziers(&points, true));
+}
+
+proptest! {
+    #[test]
+    fn the_segments_follow_a_directed_curve_within_the_tolerance(
+        raw in prop::collection::vec((-200.0f64..200.0, -200.0f64..200.0), 2..8),
+        start in prop::option::of(-3.2f64..3.2),
+        end in prop::option::of(-3.2f64..3.2),
+    ) {
+        let points: Vec<Point> = raw;
+        let ends = Ends { start, end };
+        let pieces = beziers_with(&points, false, ends);
+        prop_assume!(!pieces.is_empty());
+        let segs = segments_with(&points, false, ends, ARC_APPROX_TOL_MM);
+        prop_assert!(!segs.is_empty());
+        for pair in segs.windows(2) {
+            prop_assert!(distance(pair[0].end(), pair[1].start()) < 1e-6);
+        }
+        for b in &pieces {
+            for k in 0..=64 {
+                let p = point_at(b, f64::from(k) / 64.0);
+                let d = segs.iter().map(|s| distance_to(p, s)).fold(f64::INFINITY, f64::min);
+                prop_assert!(d <= ARC_APPROX_TOL_MM + 1e-9, "{p:?} is {d} off");
+            }
+        }
+    }
+}
+
 proptest! {
     /// The lines and arcs stay within the tolerance of the exact curve, start at its first
     /// point and end at its last, joined end to end.

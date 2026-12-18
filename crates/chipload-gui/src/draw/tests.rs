@@ -756,6 +756,7 @@ fn a_spline_is_points_finished_open_or_closed_on_the_first() {
     assert_eq!(
         open.finish(),
         Step::Done(Geometry::Spline {
+            ends: Default::default(),
             closed: false,
             points: vec![[0.0, 0.0], [20.0, 15.0], [45.0, 5.0]],
         })
@@ -767,7 +768,7 @@ fn a_spline_is_points_finished_open_or_closed_on_the_first() {
     }
     assert!(matches!(
         closed.click((0.0, 0.0), true),
-        Step::Done(Geometry::Spline { closed: true, ref points }) if points.len() == 3
+        Step::Done(Geometry::Spline { ends: _, closed: true, ref points }) if points.len() == 3
     ));
 }
 

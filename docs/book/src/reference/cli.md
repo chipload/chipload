@@ -767,6 +767,8 @@ chipload shape add <PROJECT> <KIND> [OPTIONS]
 | `--start-deg <START_DEG>` | An arc slot's start, degrees counter-clockwise from +X. |
 | `--end-deg <END_DEG>` | An arc slot's end, degrees: past the start goes counter-clockwise, before it clockwise. |
 | `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides. |
+| `--start-direction <START_DIRECTION>` | An open spline: the direction it leaves its first point, degrees counter-clockwise from +X; `auto` from its first piece (as drawn), `along` continuing the line, arc, polyline or spline that ends there (docs/specs/spline-polyline-join-tangents.md §4) |
+| `--end-direction <END_DIRECTION>` | An open spline: the direction it arrives at its last point, as --start-direction. |
 | `--open` | The polyline or spline doesn't return to its first point. |
 | `--closed` | The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it) |
 | `--layer <LAYER>` |  |
@@ -802,6 +804,8 @@ chipload shape set <PROJECT> <ID> [OPTIONS]
 | `--start-deg <START_DEG>` | An arc slot's start, degrees counter-clockwise from +X. |
 | `--end-deg <END_DEG>` | An arc slot's end, degrees: past the start goes counter-clockwise, before it clockwise. |
 | `--radii <RADII>` | Corner radii "R R ...", mm, 0 sharp: a polyline's one per point (an open one's ends 0), a rectangle's four counter-clockwise from its (−length/2, −width/2) corner, a polygon's one per corner from its first. Each corner is rounded by an arc tangent to both sides, its point staying at the sharp corner (docs/specs/polyline-radii.md); negative: a cove, an arc of that size centred on the corner, between straight sides. |
+| `--start-direction <START_DIRECTION>` | An open spline: the direction it leaves its first point, degrees counter-clockwise from +X; `auto` from its first piece (as drawn), `along` continuing the line, arc, polyline or spline that ends there (docs/specs/spline-polyline-join-tangents.md §4) |
+| `--end-direction <END_DIRECTION>` | An open spline: the direction it arrives at its last point, as --start-direction. |
 | `--open` | The polyline or spline doesn't return to its first point. |
 | `--closed` | The polyline or spline returns to its first point (the default for a new polyline; a new spline is open without it) |
 | `--layer <LAYER>` |  |

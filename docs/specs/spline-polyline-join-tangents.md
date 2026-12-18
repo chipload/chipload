@@ -1,6 +1,6 @@
 # Spec: splines to polylines, joining splines, and their end directions
 
-Status: **approved** 2026-12-18 (decisions as recommended); steps 1 and 2 built 2026-12-18. TODO item 1 (Drawing, step 2): "spline to
+Status: **approved** 2026-12-18 (decisions as recommended); all three steps built 2026-12-18 (see *As built*). TODO item 1 (Drawing, step 2): "spline to
 polyline (explode), joining open splines, their end tangents". Builds on
 docs/specs/splines.md, which left *Explode* for later (§2 there), and on
 docs/specs/explode-and-join.md (*Join ends…*).
@@ -156,3 +156,25 @@ languages, and TODO.
 6. **Nothing automatic while drawing:** a spline started on a line's end isn't made
    tangent to it unless asked. Alternative: automatic, which would change curves people
    draw today without telling them.
+
+## As built (2026-12-18)
+
+- **Model:** `Geometry::Spline` has `ends: chipload_core::spline::Ends` (`start`, `end`,
+  each `Option<f64>`); `chipload_core::spline::beziers_with` / `segments_with` turn the
+  end pieces' tangents, keeping their lengths. In the file, `start_direction` and
+  `end_direction`, written only when set; validation refuses one on a closed spline and
+  one outside (−π, π].
+- **Transforms** carry the directions through `chipload_job::edit::mapped_ends` (the map
+  applied to a short line along each); a join reversing a piece uses `reversed_ends`.
+- **Along what it meets:** `chipload_pipeline::spline_ends::along` looks only at shown open
+  shapes whose first or last point lies on that end (found from their points before any
+  curve is worked out, so the form can ask every frame); `set_ends` takes `Keep`, `Auto`,
+  an angle or `Along`.
+- **The form:** each end shows *automatic* with *Set* (starting from the direction it has
+  now, so nothing jumps), or the angle with *Auto*; *Along what it meets* beside both. A
+  typed empty field, as §4 put it, became these buttons: egui number fields have no empty
+  state.
+- **The cut's first segment** follows the given direction within the fit: an arc within
+  0.01 mm of the curve may start a degree or so off it (the test allows 0.05 rad).
+- **Golden:** `v45_spline_along`, a follow path along a line, a spline set along it at both
+  ends, and a line; no earlier golden changed.

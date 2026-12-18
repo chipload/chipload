@@ -332,6 +332,7 @@ fn an_arc_side_is_fitted_and_its_neighbours_keep_their_radii() {
 #[test]
 fn a_spline_keeps_its_points_stretched() {
     let before = Geometry::Spline {
+        ends: Default::default(),
         closed: false,
         points: vec![[0.0, 0.0], [10.0, 5.0], [20.0, 0.0]],
     };
@@ -340,6 +341,7 @@ fn a_spline_keeps_its_points_stretched() {
     assert_eq!(
         after.geometry,
         Geometry::Spline {
+            ends: Default::default(),
             closed: false,
             points: vec![[0.0, 0.0], [20.0, 5.0], [40.0, 0.0]],
         }

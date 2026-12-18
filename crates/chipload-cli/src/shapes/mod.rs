@@ -678,6 +678,14 @@ pub(crate) struct ShapeValues {
     /// negative: a cove, an arc of that size centred on the corner, between straight sides.
     #[arg(long, allow_hyphen_values = true)]
     radii: Option<String>,
+    /// An open spline: the direction it leaves its first point, degrees counter-clockwise
+    /// from +X; `auto` from its first piece (as drawn), `along` continuing the line, arc,
+    /// polyline or spline that ends there (docs/specs/spline-polyline-join-tangents.md §4).
+    #[arg(long, allow_hyphen_values = true)]
+    start_direction: Option<String>,
+    /// An open spline: the direction it arrives at its last point, as --start-direction.
+    #[arg(long, allow_hyphen_values = true)]
+    end_direction: Option<String>,
     /// The polyline or spline doesn't return to its first point.
     #[arg(long, conflicts_with = "closed")]
     open: bool,

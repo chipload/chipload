@@ -14,7 +14,7 @@ use std::process::Command;
 
 /// (golden name, frozen project). The names say which schema version the job first had;
 /// the projects are frozen at the version in their path and migrate on load.
-const GOLDEN: [(&str, &str); 100] = [
+const GOLDEN: [(&str, &str); 101] = [
     ("v1_example_job", "jobs/v4/example_job.chipload"),
     ("v2_simple_part_full", "jobs/v4/simple_part_full.chipload"),
     ("v3_messy_2_lower", "jobs/v4/messy_2_lower.chipload"),
@@ -356,6 +356,13 @@ const GOLDEN: [(&str, &str); 100] = [
     // concave corner too), then `op add pocket --shapes 2 --depth 3` and `op add profile
     // --shapes 1 --through`.
     ("v45_coves", "jobs/v45/coves.chipload"),
+    // A follow path along a line, a spline that leaves and arrives along what meets it, and
+    // a line (docs/specs/spline-polyline-join-tangents.md §7), made with `new --thickness 12
+    // --size 200x120` from an empty settings folder, `shape add … polyline --points "10,20
+    // 50,50" --open`, `… spline --points "50,50 90,40 130,70 170,50" --start-direction
+    // along`, `… polyline --points "170,50 190,20" --open`, `shape set … 2 --end-direction
+    // along`, then `op add path --shapes 1 2 3 --depth 2`.
+    ("v45_spline_along", "jobs/v45/spline_along.chipload"),
     // Three name plates from a list (docs/specs/batch-signs.md), made with `new --thickness
     // 12 --size 300x200` from an empty settings folder, `tool add "V 60" --type vbit
     // --diameter 12.7 --angle 60 --tip 0.2 --rpm 18000`, `tool use "V 60"`, then `sign add

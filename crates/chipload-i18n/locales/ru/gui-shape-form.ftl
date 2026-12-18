@@ -9,6 +9,16 @@ shape-form-width = Ширина (Y)
 shape-form-angle = Угол
 shape-form-closed = Замкнута
 shape-form-closed-checkbox = обратно к первой точке
+shape-form-start-direction = Начальное направление
+shape-form-end-direction = Конечное направление
+shape-form-direction-automatic = автоматически
+shape-form-direction-set = Задать
+shape-form-direction-set-hover = Задать этому концу своё направление, начиная с текущего (градусы, 0 = +X, против часовой)
+shape-form-direction-auto = Авто
+shape-form-direction-auto-hover = Вернуть направление, которое даёт его концевой участок
+shape-form-direction-along = Вдоль примыкающего
+shape-form-direction-along-hover = Продолжить без излома линию, дугу, полилинию или сплайн, кончающиеся в этой точке
+shape-form-directions-dropped = Замкнутый сплайн не имеет концов: его направления на концах убраны
 shape-form-delete = Удалить объект  (Del)
 shape-form-delete-hover = Использующие его операции будут отмечены как проблемные до повторного выбора геометрии
 shape-form-polyline-help = В рабочей области: квадрат — переместить точку (Shift — шаг 15°) · Ctrl+щелчок по квадратам — выбрать несколько, перетащить один — сдвинуть их вместе · линия или круглый маркер в середине — переместить сегмент · Ctrl+перетаскивание — вставить точку · Shift+перетаскивание — изогнуть сегмент в дугу · пунктирная рамка — перемещение, поворот и масштаб · Alt — без привязки

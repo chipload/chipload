@@ -367,6 +367,7 @@ fn joined_with_image(
         }
         (
             Geometry::Spline {
+                ends: _,
                 closed: false,
                 points,
             },
@@ -378,6 +379,7 @@ fn joined_with_image(
             let mut all = points.clone();
             all.extend(mirrored[1..n - 1].iter().rev());
             Some(Geometry::Spline {
+                ends: Default::default(),
                 closed: true,
                 points: all,
             })

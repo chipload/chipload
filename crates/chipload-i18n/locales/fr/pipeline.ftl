@@ -814,3 +814,14 @@ pipeline-mirror-joined = { $count ->
 } à son image en miroir en une forme fermée
 pipeline-layer-empty = un calque a besoin d’un nom
 pipeline-points-already = S{ $id } a déjà des points à modifier : sélectionnez-la et faites-les glisser, ou utilisez son formulaire
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } n'est pas une spline ouverte : seule une spline ouverte a des extrémités à orienter
+pipeline-along-nothing = Rien ne finit au { $end ->
+    [start] premier
+   *[end] dernier
+} point de S{ $id } à suivre : une ligne, un arc, une polyligne ou une spline doit finir exactement là
+pipeline-along-several = { $count } formes finissent au { $end ->
+    [start] premier
+   *[end] dernier
+} point de S{ $id } : laquelle suivre serait deviné ; saisissez plutôt l'angle

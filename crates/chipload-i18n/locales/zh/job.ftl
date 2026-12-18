@@ -393,6 +393,8 @@ job-spline-points = { $closed ->
     [closed] 闭合
    *[open] 开放
 }样条至少需要 { $least } 个点，当前为 { $got }
+job-spline-closed-direction = 闭合样条曲线没有端点，不能设定方向
+job-spline-direction-range = 必须大于 -π 且不超过 π 弧度（-180° 至 180°），实际为 { $got }
 job-radii-count = 每个点一个半径：需要 { $wanted } 个，当前为 { $got }
 job-radius-at-end = 开放折线的端点没有可倒圆的角
 job-radius-not-a-corner = 其两边平滑相接或共线：没有可倒圆的角

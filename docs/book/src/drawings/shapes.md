@@ -86,6 +86,18 @@ Chipload draws the parts it cuts, with or without a DXF:
   its points, and the curve follows exactly. To trim it, give it a sharp corner or a
   radius, right-click it, *Convert to polyline*: it becomes the lines and arcs it is cut
   with, so what it cuts doesn't change.
+- **A spline's end directions:** an open spline leaves its first point and arrives at its
+  last in the direction its end pieces give. Its form sets them yourself: *Start
+  direction* and *End direction* say *automatic* until you press *Set* (it starts from the
+  direction it has now; degrees, 0 along +X, counter-clockwise); *Auto* gives the
+  automatic one back. **Along what it meets** turns that end to continue the line, arc,
+  polyline or spline that ends on that point, without a kink: draw a spline from the end of
+  a line, press it, and the curve leaves the line straight on. It is greyed out, saying
+  why, when nothing ends there or more than one shape does. The curve still passes through
+  every point; only its first or last piece bends differently. Moving, turning, mirroring
+  and stretching the spline turn its directions with it; *Closed* drops them (a closed
+  spline has no ends). On the command line: `chipload shape set P 4 --start-direction
+  along --end-direction 90` (`auto` clears one); `shape add … spline` takes them too.
 - **Ellipse** (**E**, *Draw > Ellipse*, or the ribbon's circle button, which it shares
   with the circle): two opposite corners of the box it fits in. Another way: **Centre and
   corner**, its centre, then a corner of its box (E again while it waits for the first

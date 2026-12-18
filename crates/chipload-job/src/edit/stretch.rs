@@ -136,9 +136,14 @@ pub fn stretched(geometry: &Geometry, about: [f64; 2], fx: f64, fy: f64) -> Opti
             radii,
         } => Some(stretched_polyline(*closed, points, bulges, radii, &map)),
         // The spline through the stretched points (docs/specs/splines.md §5).
-        Geometry::Spline { closed, points } => kept(Geometry::Spline {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => kept(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(|p| map(*p)).collect(),
+            ends: crate::edit::mapped_ends(*ends, map),
         }),
     }
 }

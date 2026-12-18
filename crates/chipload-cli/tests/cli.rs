@@ -2077,6 +2077,48 @@ fn shapes_become_polylines_with_editable_points() {
     assert!(text(&again.stderr).contains("already has points"));
 }
 
+/// `--start-direction` and `--end-direction`: degrees, `along`, `auto`; refused with why
+/// (docs/specs/spline-polyline-join-tangents.md §4).
+#[test]
+fn a_splines_end_directions_from_the_command_line() {
+    let dir = temp_dir("spline-directions");
+    let project = dir.join("part.chipload");
+    std::fs::copy(corpus("jobs/v45/spline_along.chipload"), &project).unwrap();
+    let p = path(&project);
+    let get =
+        |field: &str| text(&chipload(&["get", p, &format!("drawing.shapes.1.{field}")]).stdout);
+    let out = chipload(&[
+        "shape",
+        "set",
+        p,
+        "2",
+        "--start-direction",
+        "90",
+        "--end-direction",
+        "auto",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(get("start_direction").contains("1.5707963267948966"));
+    let out = chipload(&["shape", "set", p, "2", "--start-direction", "along"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(get("start_direction").contains("0.6435011087932844"));
+    // Nothing meets a line's end: refused, and only a spline takes them.
+    let out = chipload(&["shape", "set", p, "1", "--start-direction", "along"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        text(&out.stderr).contains("isn't an open spline"),
+        "{}",
+        text(&out.stderr)
+    );
+    let out = chipload(&["shape", "set", p, "2", "--end-direction", "sideways"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(text(&out.stderr).contains("degrees, auto or along"));
+    // Closed, it has no ends: the directions go.
+    let out = chipload(&["shape", "set", p, "2", "--closed"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(!text(&chipload(&["get", p, "drawing.shapes.1"]).stdout).contains("direction"));
+}
+
 /// `shape polyline` (another name for `shape points`) converts a spline into the lines and
 /// arcs it is cut with (docs/specs/spline-polyline-join-tangents.md §2).
 #[test]

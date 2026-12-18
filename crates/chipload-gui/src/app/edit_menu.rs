@@ -365,9 +365,12 @@ impl ChiploadApp {
             return false;
         };
         let (count, closed) = match &shape.geometry {
-            Geometry::Polyline { points, closed, .. } | Geometry::Spline { points, closed } => {
-                (points.len(), *closed)
-            }
+            Geometry::Polyline { points, closed, .. }
+            | Geometry::Spline {
+                ends: _,
+                points,
+                closed,
+            } => (points.len(), *closed),
             _ => return false,
         };
         let least = if closed { 3 } else { 2 };

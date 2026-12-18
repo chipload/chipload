@@ -806,3 +806,14 @@ pipeline-mirror-joined = { $count ->
 } ihop med sin spegelbild till en sluten form
 pipeline-layer-empty = ett lager behöver ett namn
 pipeline-points-already = S{ $id } har redan punkter att redigera: markera den och dra dem, eller använd dess formulär
+
+# Splines' end directions (docs/specs/spline-polyline-join-tangents.md §4)
+pipeline-along-not-open-spline = S{ $id } är ingen öppen spline: bara en öppen spline har ändar att ge en riktning
+pipeline-along-nothing = Inget slutar i S{ $id }s { $end ->
+    [start] första
+   *[end] sista
+} punkt att följa: en linje, båge, polylinje eller spline måste sluta precis där
+pipeline-along-several = { $count } former slutar i S{ $id }s { $end ->
+    [start] första
+   *[end] sista
+} punkt: vilken den ska följa vore en gissning; skriv vinkeln i stället

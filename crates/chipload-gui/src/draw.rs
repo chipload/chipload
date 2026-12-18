@@ -352,7 +352,11 @@ impl Sketch {
     fn open_shape(&self, closed: bool) -> Geometry {
         let points: Vec<[f64; 2]> = self.points.iter().map(|&(x, y)| [x, y]).collect();
         match self.tool {
-            Tool::Spline => Geometry::Spline { closed, points },
+            Tool::Spline => Geometry::Spline {
+                ends: Default::default(),
+                closed,
+                points,
+            },
             _ => rounded_polyline(points, self.bulges.clone(), closed, self.corner_radius),
         }
     }

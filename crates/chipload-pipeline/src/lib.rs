@@ -48,6 +48,7 @@ pub mod sheet;
 pub mod sign;
 pub mod sign_batch;
 pub mod simulate;
+pub mod spline_ends;
 pub mod styles;
 pub mod surface;
 pub mod tabs;

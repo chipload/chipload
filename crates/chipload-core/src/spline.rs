@@ -72,6 +72,54 @@ pub fn beziers(points: &[Point], closed: bool) -> Vec<Bezier> {
         .collect()
 }
 
+/// The directions an open spline leaves its first point and arrives at its last, radians
+/// counter-clockwise from +X; None: automatic, from its end pieces
+/// (docs/specs/spline-polyline-join-tangents.md §4).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Ends {
+    pub start: Option<f64>,
+    pub end: Option<f64>,
+}
+
+impl Ends {
+    /// Whether both are automatic.
+    pub fn is_auto(&self) -> bool {
+        self.start.is_none() && self.end.is_none()
+    }
+}
+
+/// As [`beziers`], an open spline's first piece leaving along `ends.start` and its last
+/// arriving along `ends.end` where given: the tangent there turned to that direction, its
+/// length kept, so only the end pieces change. A closed spline has no ends: `ends` is
+/// ignored.
+pub fn beziers_with(points: &[Point], closed: bool, ends: Ends) -> Vec<Bezier> {
+    let mut pieces = beziers(points, closed);
+    if closed {
+        return pieces;
+    }
+    let along = |from: Point, to: Point, chord: (Point, Point), angle: f64| -> Point {
+        let mut length = distance(from, to);
+        if length < CHAIN_TOL_MM {
+            length = distance(chord.0, chord.1) / 3.0;
+        }
+        let (sin, cos) = crate::math::sin_cos(angle);
+        (from.0 + length * cos, from.1 + length * sin)
+    };
+    if let (Some(angle), Some(first)) = (ends.start, pieces.first_mut()) {
+        first[1] = along(first[0], first[1], (first[0], first[3]), angle);
+    }
+    if let (Some(angle), Some(last)) = (ends.end, pieces.last_mut()) {
+        // Arriving along `angle`: the control point lies behind the end.
+        last[2] = along(
+            last[3],
+            last[2],
+            (last[0], last[3]),
+            angle + std::f64::consts::PI,
+        );
+    }
+    pieces
+}
+
 /// The centripetal Catmull–Rom piece from `p1` to `p2`, with neighbours `p0` and `p3`, as a
 /// cubic Bézier. The tangents are those of the non-uniform Catmull–Rom spline at the
 /// centripetal knots, scaled to the piece's own knot interval.
@@ -156,7 +204,12 @@ pub fn flatten(beziers: &[Bezier], closed: bool, tol: f64) -> Vec<Point> {
 /// of them: flattened within a tenth of `tol`, then fitted within the rest. An open
 /// spline's pieces start at its first point and end at its last.
 pub fn segments(points: &[Point], closed: bool, tol: f64) -> Vec<Primitive> {
-    let pieces = beziers(points, closed);
+    segments_with(points, closed, Ends::default(), tol)
+}
+
+/// As [`segments`], with the end directions `ends` ([`beziers_with`]).
+pub fn segments_with(points: &[Point], closed: bool, ends: Ends, tol: f64) -> Vec<Primitive> {
+    let pieces = beziers_with(points, closed, ends);
     let dense = flatten(&pieces, closed, tol * FLATTEN_SHARE);
     fit_path(&dense, closed, tol * (1.0 - FLATTEN_SHARE), true)
 }

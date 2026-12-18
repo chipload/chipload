@@ -1,0 +1,181 @@
+{
+  "schema_version": 45,
+  "written_by": "chipload 0.45.1",
+  "drawing": {
+    "shapes": [
+      {
+        "id": 1,
+        "layer": "0",
+        "kind": "polyline",
+        "closed": false,
+        "points": [
+          [
+            10.0,
+            20.0
+          ],
+          [
+            50.0,
+            50.0
+          ]
+        ],
+        "bulges": [
+          0.0
+        ]
+      },
+      {
+        "id": 2,
+        "layer": "0",
+        "kind": "spline",
+        "closed": false,
+        "points": [
+          [
+            50.0,
+            50.0
+          ],
+          [
+            90.0,
+            40.0
+          ],
+          [
+            130.0,
+            70.0
+          ],
+          [
+            170.0,
+            50.0
+          ]
+        ],
+        "start_direction": 0.6435011087932844,
+        "end_direction": -0.9827937232473296
+      },
+      {
+        "id": 3,
+        "layer": "0",
+        "kind": "polyline",
+        "closed": false,
+        "points": [
+          [
+            170.0,
+            50.0
+          ],
+          [
+            190.0,
+            20.0
+          ]
+        ],
+        "bulges": [
+          0.0
+        ]
+      }
+    ],
+    "next_shape_id": 4,
+    "dxfs": [],
+    "images": [],
+    "hidden": []
+  },
+  "setups": [
+    {
+      "id": 1,
+      "name": "Setup 1",
+      "enabled": true,
+      "stock": {
+        "x": 200.0,
+        "y": 120.0,
+        "thickness": 12.0,
+        "origin": "drawing",
+        "fit": null,
+        "z_zero": "top",
+        "max_overcut": 0.5,
+        "material": null
+      },
+      "work_zero": {
+        "at": "stock",
+        "corner": "bottom_left"
+      },
+      "back_of": null,
+      "pieces": null,
+      "instances": [
+        {
+          "part": 1,
+          "id": 1,
+          "enabled": true,
+          "mirror": null,
+          "angle": 0.0,
+          "at": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "active_setup": 1,
+  "machine": {
+    "name": null,
+    "library_uid": null,
+    "post": "grbl",
+    "gcode_units": "mm",
+    "safe_z": 5.0,
+    "spindle": "cw",
+    "max_feed": null,
+    "travel": {
+      "x": 800.0,
+      "y": 800.0,
+      "z": 100.0
+    },
+    "path_blend": null,
+    "tool_change": "files",
+    "custom_post": null
+  },
+  "tools": [
+    {
+      "id": 1,
+      "name": null,
+      "library_uid": null,
+      "type": "endmill",
+      "diameter": 6.0,
+      "flutes": null,
+      "center_cutting": true,
+      "rpm": 18000.0,
+      "angle": null,
+      "tip_diameter": null
+    }
+  ],
+  "parts": [
+    {
+      "id": 1,
+      "name": "Part 1",
+      "enabled": true,
+      "order": "by_operation"
+    }
+  ],
+  "active_part": 1,
+  "operations": [
+    {
+      "type": "path",
+      "name": "Follow path 1",
+      "enabled": true,
+      "part": 1,
+      "material": null,
+      "select": {
+        "layer": null,
+        "shapes": [
+          1,
+          2,
+          3
+        ]
+      },
+      "tool": 1,
+      "start_depth": 0.0,
+      "end_depth": 2.0,
+      "through": null,
+      "step_down": 1.0,
+      "feed": 1500.0,
+      "plunge_feed": 500.0,
+      "entry": {
+        "type": "ramp",
+        "ramp_angle": 0.05235987755982988
+      }
+    }
+  ]
+}

@@ -1008,6 +1008,7 @@ One shape of the drawing: imported from a DXF (`path`: lines and arcs, one shape
 | `dxf` | integer or null | no | path: the DXF it was imported from (its id in `drawing.dxfs`). |
 | `dxf_handle` | string or null | no | path: the handle of the DXF entity it came from, which keeps its id when the DXF is updated. |
 | `dxf_type` | string or null | no | path: the DXF entity's type, e.g. LWPOLYLINE. |
+| `end_direction` | number or null | no | open spline: the direction it arrives at its last point, radians; left out when automatic. |
 | `id` | integer | yes | The shape's id, which operations select it by. |
 | `image` | integer or null | no | path: the image it was traced from; absent for shapes from a DXF. |
 | `inner` | number or null | no | polygon: a star's inner radius, mm, the distance of the corners between its points from the centre; left out for a regular polygon (docs/specs/star.md). |
@@ -1021,6 +1022,7 @@ One shape of the drawing: imported from a DXF (`path`: lines and arcs, one shape
 | `radius` | number or null | no | circle: the radius, mm; polygon: the radius to its corners, mm. |
 | `segments` | list of [PathSegment](#pathsegment) or null | no | path: its lines and arcs, mm. |
 | `sides` | integer or null | no | polygon: how many sides (and corners) it has, 3 to 1000; a star: how many points. |
+| `start_direction` | number or null | no | open spline: the direction it leaves its first point, radians counter-clockwise from +X; left out when automatic (docs/specs/spline-polyline-join-tangents.md §5). |
 | `text` | integer or null | no | path: the text it is a letter of (its id in `drawing.texts`). |
 | `width` | number or null | no | rectangle: its size along its own Y axis, mm. |
 

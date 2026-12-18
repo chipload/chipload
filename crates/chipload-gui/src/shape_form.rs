@@ -57,8 +57,14 @@ fn mm(value: &mut f64) -> crate::units::Field<'_> {
     crate::units::length(value).speed(0.1).max_decimals(3)
 }
 
-/// The form. Edits change `draft` in place; the caller applies it if it differs.
-pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
+/// The form. Edits change `draft` in place; the caller applies it if it differs. `along`:
+/// for an open spline, the direction at each end that continues what meets it there, or
+/// why there is none (docs/specs/spline-polyline-join-tangents.md §4).
+pub fn shape_form(
+    ui: &mut egui::Ui,
+    draft: &mut ShapeDraft,
+    along: &[Result<f64, String>; 2],
+) -> ShapeAction {
     let mut action = ShapeAction::None;
     let id = draft.id;
     let title = match draft.geometry {
@@ -240,6 +246,31 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
                     }
                 }
             }
+            if let Some(now) = chipload_job::edit::spline_end_directions(&draft.geometry)
+                && let Geometry::Spline { ends, .. } = &mut draft.geometry
+            {
+                let rows = [
+                    (
+                        &mut ends.start,
+                        now.0,
+                        t!(ui, "shape-form-start-direction"),
+                        &along[0],
+                    ),
+                    (
+                        &mut ends.end,
+                        now.1,
+                        t!(ui, "shape-form-end-direction"),
+                        &along[1],
+                    ),
+                ];
+                for (k, (direction, now, label, along)) in rows.into_iter().enumerate() {
+                    ui.label(label);
+                    ui.push_id(("spline-direction", k), |ui| {
+                        direction_row(ui, direction, now, along);
+                    });
+                    ui.end_row();
+                }
+            }
             // A polyline has no position or angle of its own: these move and turn its
             // points (docs/specs/drawn-shapes-box.md §3).
             if matches!(
@@ -272,6 +303,55 @@ pub fn shape_form(ui: &mut egui::Ui, draft: &mut ShapeDraft) -> ShapeAction {
         action = ShapeAction::Delete;
     }
     action
+}
+
+/// One end's direction: the angle when set, with *Auto* to clear it; *automatic* and *Set*
+/// (starting from the direction it has now) when not; and *Along what it meets*.
+fn direction_row(
+    ui: &mut egui::Ui,
+    direction: &mut Option<f64>,
+    now: f64,
+    along: &Result<f64, String>,
+) {
+    ui.horizontal(|ui| {
+        match direction {
+            Some(angle) => {
+                angle_field(ui, angle);
+                if ui
+                    .small_button(t!(ui, "shape-form-direction-auto"))
+                    .on_hover_text(t!(ui, "shape-form-direction-auto-hover"))
+                    .clicked()
+                {
+                    *direction = None;
+                }
+            }
+            None => {
+                ui.weak(t!(ui, "shape-form-direction-automatic"));
+                if ui
+                    .small_button(t!(ui, "shape-form-direction-set"))
+                    .on_hover_text(t!(ui, "shape-form-direction-set-hover"))
+                    .clicked()
+                {
+                    *direction = Some(now);
+                }
+            }
+        }
+        let button = ui
+            .add_enabled(
+                along.is_ok(),
+                egui::Button::new(t!(ui, "shape-form-direction-along")).small(),
+            )
+            .on_hover_text(t!(ui, "shape-form-direction-along-hover"));
+        let button = match along {
+            Err(why) => button.on_disabled_hover_text(why),
+            Ok(_) => button,
+        };
+        if button.clicked()
+            && let Ok(angle) = along
+        {
+            *direction = Some(*angle);
+        }
+    });
 }
 
 /// An angle field in degrees. Written back only when changed, so an untouched angle never
@@ -771,7 +851,11 @@ fn points_table(ui: &mut egui::Ui, id: u64, geometry: &mut Geometry) {
             bulges,
             radii,
         } => (*closed, points, Some(bulges), Some(radii)),
-        Geometry::Spline { closed, points } => (*closed, points, None, None),
+        Geometry::Spline {
+            ends: _,
+            closed,
+            points,
+        } => (*closed, points, None, None),
         _ => return,
     };
     let mut insert_after: Option<usize> = None;

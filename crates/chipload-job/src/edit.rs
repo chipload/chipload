@@ -604,8 +604,13 @@ pub fn bulge_through(a: [f64; 2], b: [f64; 2], to: [f64; 2]) -> f64 {
 /// follows it, which splits into two halves of the same arc (half the sweep each), or
 /// 10 mm on in X after the last point of an open polyline. False if there's no such point.
 pub fn insert_point_after(geometry: &mut Geometry, i: usize) -> bool {
-    if let Geometry::Spline { closed, points } = geometry {
-        return insert_spline_point_after(*closed, points, i);
+    if let Geometry::Spline {
+        closed,
+        points,
+        ends,
+    } = geometry
+    {
+        return insert_spline_point_after(*closed, points, *ends, i);
     }
     let Geometry::Polyline {
         closed,
@@ -642,12 +647,17 @@ pub fn insert_point_after(geometry: &mut Geometry, i: usize) -> bool {
 
 /// A spline's point after point `i`: on the curve halfway along the piece that follows it,
 /// or 10 mm on in X after the last point of an open spline.
-fn insert_spline_point_after(closed: bool, points: &mut Vec<[f64; 2]>, i: usize) -> bool {
+fn insert_spline_point_after(
+    closed: bool,
+    points: &mut Vec<[f64; 2]>,
+    ends: chipload_core::spline::Ends,
+    i: usize,
+) -> bool {
     if i >= points.len() {
         return false;
     }
     let at: Vec<chipload_core::Point> = points.iter().map(|p| (p[0], p[1])).collect();
-    let pieces = chipload_core::spline::beziers(&at, closed);
+    let pieces = chipload_core::spline::beziers_with(&at, closed, ends);
     match pieces.get(i) {
         Some(piece) if i + 1 < points.len() || closed => {
             let (x, y) = chipload_core::spline::point_at(piece, 0.5);
@@ -713,10 +723,14 @@ pub fn remove_point(geometry: &mut Geometry, i: usize) -> bool {
 }
 
 /// Open or close a polyline: closing adds a straight segment back to the first point,
-/// opening removes that last segment.
+/// opening removes that last segment. A spline closed has no ends: its end directions go
+/// (docs/specs/spline-polyline-join-tangents.md §4).
 pub fn set_closed(geometry: &mut Geometry, close: bool) {
-    if let Geometry::Spline { closed, .. } = geometry {
+    if let Geometry::Spline { closed, ends, .. } = geometry {
         *closed = close;
+        if close {
+            *ends = chipload_core::spline::Ends::default();
+        }
         return;
     }
     if let Geometry::Polyline {
@@ -801,9 +815,14 @@ fn translated_kind(geometry: &Geometry, by: [f64; 2]) -> Option<Geometry> {
             radii: radii.clone(),
             inner: *inner,
         }),
-        Geometry::Spline { closed, points } => Some(Geometry::Spline {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(shift).collect(),
+            ends: *ends,
         }),
         Geometry::Ellipse {
             center,
@@ -913,9 +932,14 @@ fn transformed_kind(
         }),
         // The curve depends on distances only: it moves, turns and scales with its points
         // (docs/specs/splines.md §5).
-        Geometry::Spline { closed, points } => Some(Geometry::Spline {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(map).collect(),
+            ends: mapped_ends(*ends, |p| map(&p)),
         }),
         Geometry::Ellipse {
             center,
@@ -933,6 +957,58 @@ fn transformed_kind(
 
 /// A rectangle's angle (radians) turned by `degrees`, in (−π, π]: a rectangle turned half
 /// a turn is the same rectangle, but keeping the angle small keeps the file readable.
+/// An open spline's end directions carried through `map`, an affine map of its points
+/// (move, turn, scale, mirror, stretch): each direction as the map takes a short line along
+/// it, within (−π, π] (docs/specs/spline-polyline-join-tangents.md §4).
+pub fn mapped_ends(
+    ends: chipload_core::spline::Ends,
+    map: impl Fn([f64; 2]) -> [f64; 2],
+) -> chipload_core::spline::Ends {
+    let origin = map([0.0, 0.0]);
+    let direction = |angle: f64| {
+        let (sin, cos) = math::sin_cos(angle);
+        let q = map([cos, sin]);
+        within_half_turn(math::atan2(q[1] - origin[1], q[0] - origin[0]))
+    };
+    chipload_core::spline::Ends {
+        start: ends.start.map(direction),
+        end: ends.end.map(direction),
+    }
+}
+
+/// The directions an open spline's curve leaves its first point and arrives at its last,
+/// radians within (−π, π]: the ones set, or the automatic ones. None for anything else.
+pub fn spline_end_directions(geometry: &Geometry) -> Option<(f64, f64)> {
+    let Geometry::Spline {
+        closed: false,
+        points,
+        ends,
+    } = geometry
+    else {
+        return None;
+    };
+    let at: Vec<chipload_core::Point> = points.iter().map(|p| (p[0], p[1])).collect();
+    let pieces = chipload_core::spline::beziers_with(&at, false, *ends);
+    let (first, last) = (pieces.first()?, pieces.last()?);
+    let heading = |a: chipload_core::Point, b: chipload_core::Point| {
+        within_half_turn(math::atan2(b.1 - a.1, b.0 - a.0))
+    };
+    Some((
+        ends.start.unwrap_or_else(|| heading(first[0], first[1])),
+        ends.end.unwrap_or_else(|| heading(last[2], last[3])),
+    ))
+}
+
+/// An open spline's end directions when it runs the other way: the two swap, each turned
+/// round, within (−π, π].
+pub fn reversed_ends(ends: chipload_core::spline::Ends) -> chipload_core::spline::Ends {
+    let back = |angle: f64| within_half_turn(angle + PI);
+    chipload_core::spline::Ends {
+        start: ends.end.map(back),
+        end: ends.start.map(back),
+    }
+}
+
 fn turned_angle(angle: f64, degrees: f64) -> f64 {
     if degrees == 0.0 {
         return angle;
@@ -1098,9 +1174,14 @@ fn mirrored_kind(geometry: &Geometry, mirror: Mirror, about: f64) -> Option<Geom
             radii: radii.clone(),
             inner: *inner,
         }),
-        Geometry::Spline { closed, points } => Some(Geometry::Spline {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(flip).collect(),
+            ends: mapped_ends(*ends, |p| flip(&p)),
         }),
         // Symmetric about its own axes: as the rectangle (docs/specs/ellipse.md §5).
         Geometry::Ellipse {
@@ -1212,9 +1293,14 @@ fn mirrored_about_kind(geometry: &Geometry, a: [f64; 2], b: [f64; 2]) -> Option<
             bulges: bulges.iter().map(|b| negated(*b)).collect(),
             radii: radii.clone(),
         }),
-        Geometry::Spline { closed, points } => Some(Geometry::Spline {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => Some(Geometry::Spline {
             closed: *closed,
             points: points.iter().map(flip).collect(),
+            ends: mapped_ends(*ends, |p| flip(&p)),
         }),
         Geometry::Ellipse {
             center,

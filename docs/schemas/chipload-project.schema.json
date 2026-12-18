@@ -4077,6 +4077,14 @@
             "null"
           ]
         },
+        "end_direction": {
+          "description": "open spline: the direction it arrives at its last point, radians; left out when\nautomatic.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "id": {
           "description": "The shape's id, which operations select it by.",
           "format": "uint64",
@@ -4183,6 +4191,14 @@
           "minimum": 0,
           "type": [
             "integer",
+            "null"
+          ]
+        },
+        "start_direction": {
+          "description": "open spline: the direction it leaves its first point, radians counter-clockwise from\n+X; left out when automatic (docs/specs/spline-polyline-join-tangents.md §5).",
+          "format": "double",
+          "type": [
+            "number",
             "null"
           ]
         },

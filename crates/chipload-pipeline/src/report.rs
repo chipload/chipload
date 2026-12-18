@@ -211,16 +211,26 @@ pub fn shape_values(geometry: &Geometry) -> String {
             center[1],
             angle.to_degrees()
         ),
-        Geometry::Spline { closed, points } => {
+        Geometry::Spline {
+            ends,
+            closed,
+            points,
+        } => {
             let list: Vec<String> = points
                 .iter()
                 .map(|p| format!("({:.3}, {:.3})", p[0], p[1]))
                 .collect();
-            format!(
+            let mut text = format!(
                 "{} through {}",
                 if *closed { "closed" } else { "open" },
                 list.join(" ")
-            )
+            );
+            for (name, direction) in [("leaving", ends.start), ("arriving", ends.end)] {
+                if let Some(angle) = direction {
+                    text.push_str(&format!(" {name} at {:.3}°", angle.to_degrees()));
+                }
+            }
+            text
         }
         Geometry::Polyline {
             closed,

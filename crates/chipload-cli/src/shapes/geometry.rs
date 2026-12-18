@@ -148,6 +148,7 @@ pub(crate) fn new_geometry(kind: KindArg, v: &ShapeValues) -> Result<Geometry, S
                 );
             }
             Geometry::Spline {
+                ends: Default::default(),
                 closed: v.closed,
                 points: points_arg(need(v.points.as_deref(), "points", "spline")?)?,
             }
@@ -424,7 +425,11 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
                 radii.clear();
             }
         }
-        Geometry::Spline { closed, points } => {
+        Geometry::Spline {
+            ends,
+            closed,
+            points,
+        } => {
             not_for(
                 "spline",
                 &[
@@ -446,7 +451,9 @@ pub(crate) fn changed_geometry(current: &Geometry, v: &ShapeValues) -> Result<Ge
             if v.open {
                 *closed = false;
             } else if v.closed {
+                // Closed, it has no ends to give a direction.
                 *closed = true;
+                *ends = Default::default();
             }
         }
         Geometry::Ellipse {

@@ -121,6 +121,9 @@ pub enum Geometry {
     Spline {
         closed: bool,
         points: Vec<[f64; 2]>,
+        /// An open spline's end directions; automatic when unset, always on a closed one
+        /// (docs/specs/spline-polyline-join-tangents.md §4).
+        ends: chipload_core::spline::Ends,
     },
     /// `length` along its own X axis and `width` along its own Y axis (the whole axes),
     /// turned by `angle` (radians, CCW) about `center`; cut as lines and arcs within
@@ -312,7 +315,11 @@ impl Shape {
                 &polygon_corners(*center, *radius, *sides, *angle, *inner),
                 true,
             ),
-            Geometry::Spline { closed, points } => spline_segments(points, *closed),
+            Geometry::Spline {
+                closed,
+                points,
+                ends,
+            } => spline_segments_with(points, *closed, *ends),
             Geometry::Ellipse {
                 center,
                 length,
@@ -361,10 +368,20 @@ pub fn ellipse_segments(center: [f64; 2], length: f64, width: f64, angle: f64) -
 /// A spline's lines and arcs: within `ARC_APPROX_TOL_MM` of the curve through its points
 /// (docs/specs/splines.md §4).
 pub fn spline_segments(points: &[[f64; 2]], closed: bool) -> Vec<PathSegment> {
+    spline_segments_with(points, closed, chipload_core::spline::Ends::default())
+}
+
+/// As [`spline_segments`], with an open spline's end directions.
+pub fn spline_segments_with(
+    points: &[[f64; 2]],
+    closed: bool,
+    ends: chipload_core::spline::Ends,
+) -> Vec<PathSegment> {
     let points: Vec<chipload_core::Point> = points.iter().map(|p| (p[0], p[1])).collect();
-    chipload_core::spline::segments(
+    chipload_core::spline::segments_with(
         &points,
         closed,
+        ends,
         chipload_core::tolerances::ARC_APPROX_TOL_MM,
     )
     .iter()
@@ -663,6 +680,14 @@ pub(super) struct RawShape {
     /// to both sides (0 sharp); left out when every corner is sharp.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     radii: Option<Vec<f64>>,
+    /// open spline: the direction it leaves its first point, radians counter-clockwise from
+    /// +X; left out when automatic (docs/specs/spline-polyline-join-tangents.md §5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    start_direction: Option<f64>,
+    /// open spline: the direction it arrives at its last point, radians; left out when
+    /// automatic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    end_direction: Option<f64>,
 }
 
 impl RawShape {
@@ -692,6 +717,8 @@ impl RawShape {
             points: None,
             bulges: None,
             radii: None,
+            start_direction: None,
+            end_direction: None,
         }
     }
 
@@ -719,6 +746,8 @@ impl RawShape {
             ("points", self.points.is_some()),
             ("bulges", self.bulges.is_some()),
             ("radii", self.radii.is_some()),
+            ("start_direction", self.start_direction.is_some()),
+            ("end_direction", self.end_direction.is_some()),
         ]
         .into_iter()
         .filter_map(|(name, set)| set.then_some(name))
@@ -814,9 +843,15 @@ impl From<Shape> for RawShape {
                     raw.radii = Some(radii);
                 }
             }
-            Geometry::Spline { closed, points } => {
+            Geometry::Spline {
+                closed,
+                points,
+                ends,
+            } => {
                 raw.closed = Some(closed);
                 raw.points = Some(points);
+                raw.start_direction = ends.start;
+                raw.end_direction = ends.end;
             }
             Geometry::Ellipse {
                 center,
@@ -879,7 +914,14 @@ impl TryFrom<RawShape> for Shape {
                 "radii",
                 "inner",
             ],
-            ShapeKind::Spline => &["name", "construction", "closed", "points"],
+            ShapeKind::Spline => &[
+                "name",
+                "construction",
+                "closed",
+                "points",
+                "start_direction",
+                "end_direction",
+            ],
             ShapeKind::Ellipse => &["name", "construction", "center", "length", "width", "angle"],
         };
         let name = RawShape::from_kind_name(kind);
@@ -935,6 +977,10 @@ impl TryFrom<RawShape> for Shape {
             ShapeKind::Spline => Geometry::Spline {
                 closed: raw.closed.ok_or_else(|| missing("closed"))?,
                 points: raw.points.ok_or_else(|| missing("points"))?,
+                ends: chipload_core::spline::Ends {
+                    start: raw.start_direction,
+                    end: raw.end_direction,
+                },
             },
             ShapeKind::Ellipse => Geometry::Ellipse {
                 center: raw.center.ok_or_else(|| missing("center"))?,
@@ -1372,7 +1418,31 @@ pub fn shape_problems(geometry: &Geometry) -> Vec<Problem> {
                 ));
             }
         }
-        Geometry::Spline { closed, points } => {
+        Geometry::Spline {
+            closed,
+            points,
+            ends,
+        } => {
+            for (field, direction) in [("start_direction", ends.start), ("end_direction", ends.end)]
+            {
+                let Some(angle) = direction else {
+                    continue;
+                };
+                if *closed {
+                    problems.push(Problem::at(
+                        field,
+                        Message::new("job-spline-closed-direction"),
+                    ));
+                } else if !angle.is_finite() {
+                    problems.push(Problem::at(field, Message::new("job-must-be-finite")));
+                } else if !(-std::f64::consts::PI < angle && angle <= std::f64::consts::PI) {
+                    problems.push(Problem::at(
+                        field,
+                        Message::new("job-spline-direction-range")
+                            .arg("got", Value::Number(angle, Digits::Shortest)),
+                    ));
+                }
+            }
             let least = if *closed { 3 } else { 2 };
             if points.len() < least {
                 problems.push(Problem::at(
