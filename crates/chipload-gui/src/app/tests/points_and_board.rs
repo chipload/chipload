@@ -39,6 +39,26 @@ fn a_circle_gets_editable_points_in_one_undo_step() {
     ));
 }
 
+/// A spline converts to the polyline it is cut as, in one undo step
+/// (docs/specs/spline-polyline-join-tangents.md §2).
+#[test]
+fn a_spline_converts_to_a_polyline_in_one_undo_step() {
+    let mut app = ChiploadApp::default();
+    assert!(app.open(&corpus("jobs/v42/spline.chipload")));
+    app.selection = CanvasSelection::Shapes([2].into());
+    assert_eq!(app.points_to_make(), Some(2));
+    app.make_editable_points(2);
+    assert!(matches!(
+        geometry(&app, 2),
+        chipload_job::Geometry::Polyline { points, closed: false, .. } if points.len() > 4
+    ));
+    app.undo();
+    assert!(matches!(
+        geometry(&app, 2),
+        chipload_job::Geometry::Spline { .. }
+    ));
+}
+
 #[test]
 fn the_point_clicked_last_and_those_picked_are_marked() {
     let mut app = drawn_part();

@@ -1199,7 +1199,7 @@ fn deleting_a_segment_is_refused_where_nothing_would_be_left_or_none_is() {
         .map(|s| s.id)
         .unwrap();
     let not = delete_segment(&drawn_part(), circle, 0).unwrap_err();
-    assert!(not.message().english().contains("editable points"));
+    assert!(not.message().english().contains("Convert to polyline"));
 }
 
 #[test]

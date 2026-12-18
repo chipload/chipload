@@ -660,14 +660,31 @@ fn change_shapes(
             }),
         ShapeAction::Points { ids, .. } => {
             let mut job = job.clone();
-            for &id in &ids {
-                job = chipload_pipeline::drawing_edit::editable_points(&job, id)?;
-            }
-            let text = format!(
+            let mut lines = vec![format!(
                 "Shapes {} are polylines now: their points can be edited.",
                 shape_names(&ids)
-            );
-            Ok((job, vec![text]))
+            )];
+            for &id in &ids {
+                let spline = job.drawing.shapes.iter().any(|s| {
+                    s.id == id && matches!(s.geometry, chipload_job::Geometry::Spline { .. })
+                });
+                job = chipload_pipeline::drawing_edit::editable_points(&job, id)?;
+                if spline {
+                    let count = job
+                        .drawing
+                        .shapes
+                        .iter()
+                        .find(|s| s.id == id)
+                        .map_or(0, |s| match &s.geometry {
+                            chipload_job::Geometry::Polyline { points, .. } => points.len(),
+                            _ => 0,
+                        });
+                    lines.push(format!(
+                        "S{id}, a spline, is the {count} points of the lines and arcs it was cut with."
+                    ));
+                }
+            }
+            Ok((job, lines))
         }
         ShapeAction::Turn {
             ids,

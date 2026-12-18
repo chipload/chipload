@@ -99,9 +99,9 @@ impl ChiploadApp {
         }
     }
 
-    /// The selected shape, when it is one drawn rectangle, polygon, circle or ellipse
-    /// whose points *Make editable points* can give (docs/specs/points-and-board-corner.md
-    /// §1).
+    /// The selected shape, when it is one drawn rectangle, polygon, circle, ellipse or
+    /// spline that *Convert to polyline* takes (docs/specs/points-and-board-corner.md §1,
+    /// spline-polyline-join-tangents.md §2).
     pub(super) fn points_to_make(&self) -> Option<u64> {
         let id = self.selected_shape()?;
         let shape = self.shape(id)?;
@@ -111,6 +111,7 @@ impl ChiploadApp {
                 | chipload_job::Geometry::Polygon { .. }
                 | chipload_job::Geometry::Circle { .. }
                 | chipload_job::Geometry::Ellipse { .. }
+                | chipload_job::Geometry::Spline { .. }
         )
         .then_some(id)
     }

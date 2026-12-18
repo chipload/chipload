@@ -83,7 +83,9 @@ Chipload draws the parts it cuts, with or without a DXF:
   and arcs within 0.01 mm of the curve, since controllers have no spline move. On the
   command line: `chipload shape add P spline --points "0,0 20,15 45,5 60,20" [--closed]`,
   and `shape set P ID --points … --closed`. Moving, turning, mirroring and scaling move
-  its points, and the curve follows exactly.
+  its points, and the curve follows exactly. To trim it, give it a sharp corner or a
+  radius, right-click it, *Convert to polyline*: it becomes the lines and arcs it is cut
+  with, so what it cuts doesn't change.
 - **Ellipse** (**E**, *Draw > Ellipse*, or the ribbon's circle button, which it shares
   with the circle): two opposite corners of the box it fits in. Another way: **Centre and
   corner**, its centre, then a corner of its box (E again while it waits for the first
@@ -348,16 +350,17 @@ holes on, a guide at 45°) and are **never cut**.
   segment*. At an end the polyline gets one point shorter; in the middle it becomes two
   polylines, the second a new shape on the same layer (the status line gives its number:
   an operation that names the shape by number doesn't take it until you add it); a closed
-  polyline opens there. A corner radius at a new end goes. A rectangle, polygon, circle or
-  ellipse needs *Make editable points* first. On the command line:
+  polyline opens there. A corner radius at a new end goes. A rectangle, polygon, circle,
+  ellipse or spline needs *Convert to polyline* first. On the command line:
   `chipload shape delete-segment P 3 --segment 2` (segments counted from 1, as the points
   table counts points).
-- **Editable points on any shape:** a rectangle, polygon, star, circle or ellipse keeps its
+- **Convert to polyline:** a rectangle, polygon, star, circle or ellipse keeps its
   kind, so its size, corners and radius stay easy to change, and it has no points to drag.
-  Right-click it, *Make editable points*: it becomes a polyline (a rectangle's or polygon's
-  corners with their radii, a circle's four quarter points joined by arcs, an ellipse's
-  lines and arcs). It keeps its number, so its operations still cut it, and its outline is
-  the same. On the command line: `chipload shape points P 1 2`.
+  A spline's points shape a curve, not corners. Right-click it, *Convert to polyline*: it
+  becomes a polyline (a rectangle's or polygon's corners with their radii, a circle's four
+  quarter points joined by arcs, an ellipse's or spline's lines and arcs as it is cut). It
+  keeps its number, so its operations still cut it, and its outline is the same. On the
+  command line: `chipload shape points P 1 2` (or `shape polyline`).
 - **Which point:** the point you last clicked or dragged, and those picked, are marked in
   the points table of the form (their number highlighted), which scrolls to it.
 - **Start the cut here:** right-click a point of the selected polyline or spline, *Start
@@ -427,8 +430,8 @@ holes on, a guide at 45°) and are **never cut**.
 - **Copy and paste:** Ctrl+C and Ctrl+V, and Ctrl+X to cut. *Draw > Paste* puts the copy
   10 mm right and up; Ctrl+V over the canvas pastes at the cursor.
 - **The right-click menu** on selected shapes starts with **Cut**, **Copy**, **Paste**
-  (centred where you right-clicked), **Delete**, **Layer ▸**, *Make editable points* (on a
-  rectangle, polygon, circle or ellipse) and **Properties**. *Layer*
+  (centred where you right-clicked), **Delete**, **Layer ▸**, *Convert to polyline* (on a
+  rectangle, polygon, circle, ellipse or spline) and **Properties**. *Layer*
   lists the drawing's layers, the selection's own ticked: pick one to move the selected
   drawn shapes there, or type a new name in its field and press Enter. On the command line:
   `chipload shape layer P 2 3 --to Engrave`. Right-click empty canvas to paste there.

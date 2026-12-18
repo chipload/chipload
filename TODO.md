@@ -119,7 +119,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      round words too), pushed, for the user to try;
    - ~~scale by reference and stretching in X and Y~~ built 2026-11-22
      (docs/specs/scale-and-stretch.md), pushed;
-   - spline to polyline (explode), joining open splines, their end tangents;
+   - spline to polyline, joining open splines, their end directions
+     (docs/specs/spline-polyline-join-tangents.md, approved 2026-12-18): step 1, *Convert
+     to polyline* for splines, built 2026-12-18; steps 2 (joining) and 3 (directions) next;
    - extending arc ends along their circle;
    - an arc's form by centre, radius and angles when a polyline is one arc;
    - snaps: a "from" base point, tracking along a line, a line tangent to two circles;

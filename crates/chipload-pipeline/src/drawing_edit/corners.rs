@@ -416,7 +416,8 @@ pub fn shown_cutters(job: &Job) -> Vec<chipload_core::primitives::Primitive> {
 /// Drawn shape `id` as a polyline whose points can be edited, keeping its id and layer
 /// (docs/specs/points-and-board-corner.md §1): a rectangle's or polygon's corners with
 /// their radii, a circle's four quadrant points joined by arcs, an ellipse's lines and
-/// arcs. A polyline or spline already has points: refused.
+/// arcs, a spline's lines and arcs as it is cut (docs/specs/spline-polyline-join-tangents.md
+/// §2), so what it cuts doesn't change. A polyline already has points: refused.
 pub fn editable_points(job: &Job, id: u64) -> Result<Job, PipelineError> {
     let shape = drawn(job, id)?;
     let geometry = match &shape.geometry {
@@ -442,8 +443,10 @@ pub fn editable_points(job: &Job, id: u64) -> Result<Job, PipelineError> {
                 radii: Vec::new(),
             }
         }
-        Geometry::Ellipse { .. } => super::polyline_of(&super::chain_of(shape)),
-        Geometry::Polyline { .. } | Geometry::Spline { .. } | Geometry::Path { .. } => {
+        Geometry::Ellipse { .. } | Geometry::Spline { .. } => {
+            super::polyline_of(&super::chain_of(shape))
+        }
+        Geometry::Polyline { .. } | Geometry::Path { .. } => {
             return Err(refused(
                 Message::new("pipeline-points-already").arg("id", id),
             ));

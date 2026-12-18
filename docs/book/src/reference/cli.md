@@ -1187,7 +1187,7 @@ chipload shape layer <PROJECT> <IDS>... [OPTIONS]
 
 ### `chipload shape points`
 
-Turn drawn rectangles, polygons, circles and ellipses into polylines whose points can be edited; each keeps its id and layer, so operations still cut it (docs/specs/points-and-board-corner.md §1)
+Convert drawn rectangles, polygons, circles, ellipses and splines into polylines whose points can be edited; each keeps its id and layer, so operations still cut it the same (docs/specs/points-and-board-corner.md §1, spline-polyline-join-tangents.md §2)
 
 ```text
 chipload shape points <PROJECT> <IDS>... [OPTIONS]

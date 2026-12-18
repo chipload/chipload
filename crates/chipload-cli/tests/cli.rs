@@ -2077,6 +2077,25 @@ fn shapes_become_polylines_with_editable_points() {
     assert!(text(&again.stderr).contains("already has points"));
 }
 
+/// `shape polyline` (another name for `shape points`) converts a spline into the lines and
+/// arcs it is cut with (docs/specs/spline-polyline-join-tangents.md §2).
+#[test]
+fn a_spline_converts_to_a_polyline() {
+    let dir = temp_dir("spline-polyline");
+    let project = dir.join("part.chipload");
+    std::fs::copy(corpus("jobs/v42/spline.chipload"), &project).unwrap();
+    let p = path(&project);
+    let out = chipload(&["shape", "polyline", p, "2"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stdout).contains("S2, a spline, is the"),
+        "{}",
+        text(&out.stdout)
+    );
+    let kind = chipload(&["get", p, "drawing.shapes.1.kind"]);
+    assert!(text(&kind.stdout).contains("polyline"));
+}
+
 /// A profile of a text with holes is one profile that follows the text, and a command
 /// never writes a project that wouldn't load (docs/specs/texts-with-shapes.md §2, §3).
 #[test]
