@@ -110,6 +110,7 @@ forms-vcarve-end-depth-hover = Die größte Tiefe der Spitze, ab Rohteiloberkant
 forms-vcarve-passes-hover = Wie viele Durchgänge bis zur Endtiefe. Jeder trägt gleich viel ab, deshalb werden sie nach unten flacher
 forms-vcarve-pass-depths = bis { $depths }
 forms-passes = Durchgänge
+forms-passes-hover = Wie viele Durchgänge die Zustellung bis zur Endtiefe macht, alle gleich tief. Eine Änderung setzt die Zustellung
 forms-depth-passes = Tiefendurchgänge
 forms-depth-passes-hover = Wie die Tiefe auf Durchgänge verteilt wird: gleiche Last (jeder Durchgang trägt gleich viel ab, deshalb werden sie nach unten flacher) oder eine gewöhnliche Zustellung (gleiche Schritte wie bei einer Tasche; jeder Durchgang trägt mehr ab als der vorige)
 forms-depth-passes-equal-load = Gleiche Last

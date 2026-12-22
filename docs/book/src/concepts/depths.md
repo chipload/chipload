@@ -9,6 +9,11 @@ stock top, whatever the [Z zero](stock.md#stock) is.
 - **Passes:** the cut goes down in equal passes no deeper than the **step down**, and the
   last pass is exactly at the end depth. Start 2, end 6, step down 2 gives passes at 4 and
   6 mm.
+- **Number of passes:** under the step down of a profile, pocket, follow path or surface,
+  **Passes** shows how many it makes. Type a number there instead, and the step down
+  becomes the depth divided by it: 9 mm in 6 passes is a step down of 1.5 mm. A profile's
+  onion skin and a pocket's floor finish take their own last pass, so they aren't counted.
+  Command line: `chipload op passes part.chipload --op 1` shows them, `--passes 6` sets them.
 - **Cutting through:** an end depth below the stock bottom goes into the spoilboard. That's
   allowed up to *Max depth below stock* (the setup's Stock), with a warning; deeper is refused,
   so a typo can't reach the machine bed. For 12 mm board, an end depth of 12.3 cuts

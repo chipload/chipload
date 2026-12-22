@@ -12,7 +12,7 @@ mod passes;
 mod summary;
 
 use add::{AddArgs, AddSurfaceArgs};
-use edit::{CornerArgs, CornersArgs, PartArgs, TabArgs, TabsArgs, ToolArgs};
+use edit::{CornerArgs, CornersArgs, PartArgs, PassesArgs, TabArgs, TabsArgs, ToolArgs};
 use passes::{
     AddFloorArgs, AddInlayArgs, AddRestArgs, AddRoughingArgs, AddSmoothingArgs, MakeRestPassArgs,
     RemoveFloorArgs, RemoveRoughingArgs, RemoveSmoothingArgs, RestArgs, RestPassArgs,
@@ -31,6 +31,10 @@ pub(crate) enum OpAction {
     /// Set the tool an operation cuts with (docs/specs/tool-per-operation.md §7). The tool
     /// must be in the project: copy one in from your library with `tool use`.
     Tool(ToolArgs),
+    /// How many passes an operation's step down makes to its end depth, all as deep; with
+    /// --passes, set the step down that makes that many. Profiles, pockets, follow paths
+    /// and surfaces (a skin or a floor finish takes its own last pass).
+    Passes(PassesArgs),
     /// Remove an operation, as Delete in the app does.
     Remove(edit::OneOpArgs),
     /// Copy an operation right after itself, in the same part, named "… (copy)".
@@ -533,6 +537,7 @@ pub(crate) enum WallArg {
 pub(crate) fn op(out: &mut Out, action: OpAction) -> ExitCode {
     match action {
         OpAction::Tool(args) => args.run(out),
+        OpAction::Passes(args) => args.run(out),
         OpAction::Remove(args) => args.remove(out),
         OpAction::Duplicate(args) => args.duplicate(out),
         OpAction::Move(args) => args.run(out),

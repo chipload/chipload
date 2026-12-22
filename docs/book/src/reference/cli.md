@@ -251,6 +251,21 @@ chipload op tool <PROJECT> [OPTIONS]
 | `--tool <TOOL>` | The tool's id in the project. Required. |
 | `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
 
+### `chipload op passes`
+
+How many passes an operation's step down makes to its end depth, all as deep; with --passes, set the step down that makes that many. Profiles, pockets, follow paths and surfaces (a skin or a floor finish takes its own last pass)
+
+```text
+chipload op passes <PROJECT> [OPTIONS]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<PROJECT>` | The project (.chipload) |
+| `--op <OP>` | The operation's number as the app lists it (1 = first) Required. |
+| `--passes <PASSES>` | Set the step down that makes this many passes, all as deep. Without it, show them. |
+| `-o, --output <OUTPUT>` | Where to write the result; default: the project itself. |
+
 ### `chipload op remove`
 
 Remove an operation, as Delete in the app does

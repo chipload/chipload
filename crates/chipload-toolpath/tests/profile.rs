@@ -11,7 +11,9 @@ use chipload_toolpath::arcs::ArcTable;
 use chipload_toolpath::lap::{RingCut, ring_moves};
 use chipload_toolpath::model::Move;
 use chipload_toolpath::offset::offset_rings;
-use chipload_toolpath::profile::{PathRing, cut_clockwise, order_rings, orient, pass_depths};
+use chipload_toolpath::profile::{
+    PathRing, cut_clockwise, order_rings, orient, pass_count, pass_depths,
+};
 use common::{bbox, circle, polygon};
 
 const SQUARE: [(f64, f64); 4] = [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)];
@@ -171,6 +173,24 @@ fn pass_depths_never_exceed_step_down_and_end_exactly() {
                 previous = p;
             }
             assert_eq!(*passes.last().unwrap(), end);
+        }
+    }
+}
+
+#[test]
+fn a_step_down_of_the_range_over_n_makes_n_passes() {
+    // The forms' pass count sets the step down to range / n (issue #32).
+    for (start, end) in [
+        (0.0, 0.1),
+        (0.0, 3.0),
+        (0.5, 7.3),
+        (2.0, 18.01),
+        (0.0, 100.0),
+    ] {
+        for n in 1..=60 {
+            let step = (end - start) / f64::from(n);
+            assert_eq!(pass_count(end - start, step), n, "{start} {end} {n}");
+            assert_eq!(pass_depths(start, end, step).unwrap().len(), n as usize);
         }
     }
 }

@@ -540,9 +540,8 @@ pub(super) fn surface_sections(
             .on_hover_text(t!(ui, "forms-surface-end-depth-hover"));
         flag(ui.add(mm(&mut f.end_depth)), ui, "end_depth");
         ui.end_row();
-        ui.label(t!(ui, "forms-step-down"));
-        flag(ui.add(mm(&mut f.step_down)), ui, "step_down");
-        ui.end_row();
+        let range = f.end_depth - f.start_depth;
+        step_down_rows(ui, &mut f.step_down, range, None);
         ui.label(t!(ui, "forms-stepover"))
             .on_hover_text(t!(ui, "forms-surface-stepover-hover"));
         let (lo, hi) = chipload_job::SURFACE_STEPOVER;

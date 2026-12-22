@@ -110,6 +110,7 @@ forms-vcarve-end-depth-hover = La profondità massima della punta, dalla superfi
 forms-vcarve-passes-hover = Quante passate fino alla profondità finale. Ognuna toglie quanto le altre, quindi diventano meno profonde scendendo
 forms-vcarve-pass-depths = a { $depths }
 forms-passes = Passate
+forms-passes-hover = Quante passate fa la profondità di passata fino alla profondità finale, tutte uguali. Cambiarlo imposta la profondità di passata
 forms-depth-passes = Passate in profondità
 forms-depth-passes-hover = Come la profondità è divisa in passate: carico uguale (ognuna toglie quanto le altre, quindi diventano meno profonde scendendo) o una profondità di passata normale (passi uguali, come in una tasca; ogni passata toglie più della precedente)
 forms-depth-passes-equal-load = Carico uguale

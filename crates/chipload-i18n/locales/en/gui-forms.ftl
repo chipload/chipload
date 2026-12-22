@@ -110,6 +110,7 @@ forms-vcarve-end-depth-hover = The deepest the tip goes, from the stock top (end
 forms-vcarve-passes-hover = How many passes to the end depth. Each removes as much as the others, so they get shallower on the way down
 forms-vcarve-pass-depths = to { $depths }
 forms-passes = Passes
+forms-passes-hover = How many passes the step down makes to the end depth, all as deep. Changing it sets the step down
 forms-depth-passes = Depth passes
 forms-depth-passes-hover = How the depth is split into passes: equal load (each pass removes as much as the others, so they get shallower on the way down) or an ordinary step down (equal steps, as in a pocket; each pass removes more than the one before)
 forms-depth-passes-equal-load = Equal load

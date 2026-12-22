@@ -517,6 +517,40 @@ pub(super) fn reset_button(ui: &mut egui::Ui, enabled: bool, hover: &str) -> boo
         .clicked()
 }
 
+/// The step down and, under it, how many passes it makes down `range` mm (the depth its
+/// passes cover); typing a number of passes sets the step down that makes them (#32).
+pub(super) fn step_down_rows(
+    ui: &mut egui::Ui,
+    step_down: &mut f64,
+    range: f64,
+    hover: Option<String>,
+) {
+    let label = ui.label(t!(ui, "forms-step-down"));
+    if let Some(hover) = hover {
+        label.on_hover_text(hover);
+    }
+    crate::app::problems::flag(ui.add(mm(step_down)), ui, "step_down");
+    ui.end_row();
+    if !(range > chipload_core::tolerances::DEPTH_TOL_MM && *step_down > 0.0) {
+        return;
+    }
+    let count = chipload_toolpath::profile::pass_count(range, *step_down);
+    let mut passes = count;
+    ui.label(format!("  {}", t!(ui, "forms-passes")))
+        .on_hover_text(t!(ui, "forms-passes-hover"));
+    let response = ui
+        .add(
+            egui::DragValue::new(&mut passes)
+                .range(1..=1000)
+                .speed(0.05),
+        )
+        .on_hover_text(t!(ui, "forms-passes-hover"));
+    if response.changed() && passes != count && passes >= 1 {
+        *step_down = range / f64::from(passes);
+    }
+    ui.end_row();
+}
+
 /// A step down that may be left out (one pass to the depth): a tick for passes, and the step
 /// under it once ticked, starting at `first()` (chamfer, flute, prism, pattern and moulding;
 /// docs/specs/chamfer.md §6). `hover` explains the tick's row.

@@ -121,3 +121,71 @@ fn an_operations_sections_start_folded_with_their_summaries() {
     harness.run_steps(4);
     assert!(harness.query_by_label("Direction").is_some(), "opened");
 }
+
+#[test]
+fn a_profiles_passes_follow_its_step_down_and_set_it() {
+    // Issue #32: the number of passes beside the step down, either one set from the other.
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::{NodeT, Queryable};
+    let mut harness = Harness::builder()
+        .with_size(egui::vec2(1200.0, 1400.0))
+        .build_eframe(|cc| {
+            open_sections(&cc.egui_ctx);
+            let mut app = lower_part();
+            let i = app
+                .edit
+                .as_ref()
+                .unwrap()
+                .job
+                .operations
+                .iter()
+                .position(|e| matches!(e, Operation::Profile(_)))
+                .unwrap();
+            if let Operation::Profile(p) = &mut app.edit.as_mut().unwrap().job.operations[i] {
+                p.start_depth = 0.0;
+                p.through = None;
+                p.end_depth = 9.0;
+                p.step_down = 2.5;
+                p.skin = None;
+            }
+            app.commit();
+            app.focus = Focus::Op(i);
+            app
+        });
+    harness.run_steps(4);
+    let step = |h: &Harness<'_, ChiploadApp>| {
+        let edit = h.state().edit.as_ref().unwrap();
+        edit.job
+            .operations
+            .iter()
+            .find_map(|e| match e {
+                Operation::Profile(p) => Some(p.step_down),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let passes = |h: &Harness<'_, ChiploadApp>, n: &str| {
+        h.query_all_by_role(egui::accesskit::Role::SpinButton)
+            .any(|node| node.accesskit_node().value().as_deref() == Some(n))
+    };
+    // 9 mm at 2.5 mm: 4 passes of 2.25 mm.
+    assert!(harness.query_by_label("  Passes").is_some());
+    assert!(passes(&harness, "4"));
+    let node = harness
+        .query_all_by_role(egui::accesskit::Role::SpinButton)
+        .find(|node| node.accesskit_node().value().as_deref() == Some("4"))
+        .unwrap();
+    node.focus();
+    harness.run_steps(2);
+    // The text cursor starts before the 4.
+    harness.key_press(egui::Key::Delete);
+    harness
+        .query_all_by_role(egui::accesskit::Role::SpinButton)
+        .find(|node| node.is_focused())
+        .unwrap()
+        .type_text("6");
+    harness.key_press(egui::Key::Enter);
+    harness.run_steps(4);
+    assert!((step(&harness) - 1.5).abs() < 1e-9, "{}", step(&harness));
+    assert!(passes(&harness, "6"));
+}

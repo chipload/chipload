@@ -110,6 +110,7 @@ forms-vcarve-end-depth-hover = Det djupaste spetsen går, från ämnets ovansida
 forms-vcarve-passes-hover = Hur många skär till slutdjupet. Varje skär tar bort lika mycket som de andra, så de blir grundare på vägen ner
 forms-vcarve-pass-depths = till { $depths }
 forms-passes = Djupsteg
+forms-passes-hover = Hur många djupsteg skärdjupet ger ner till slutdjupet, alla lika djupa. Ändras det sätts skärdjupet
 forms-depth-passes = Djupindelning
 forms-depth-passes-hover = Hur djupet delas i steg: lika last (varje skär tar bort lika mycket som de andra, så de blir grundare på vägen ner) eller ett vanligt skärdjup (lika steg, som i en ficka; varje skär tar bort mer än det förra)
 forms-depth-passes-equal-load = Lika last

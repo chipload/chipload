@@ -83,3 +83,34 @@ fn operations_are_removed_duplicated_and_moved() {
         assert_eq!(run(&dir, &args).status.code(), Some(1), "{args:?}");
     }
 }
+
+#[test]
+fn an_operations_passes_are_shown_and_set_its_step_down() {
+    // Issue #32: the number of passes and the step down, either one from the other.
+    let dir = temp_dir("passes");
+    let corpus = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/corpus/jobs/v5/drawn_part.chipload");
+    std::fs::copy(corpus, dir.join("p.chipload")).unwrap();
+    let step =
+        |dir: &Path| ok(dir, &["get", "p.chipload", "operations.0.step_down"])["value"].clone();
+    // 12 mm at 4 mm.
+    let shown = ok(&dir, &["op", "passes", "p.chipload", "--op", "1"]);
+    assert_eq!(
+        (shown["passes"].clone(), shown["step_down"].clone()),
+        (3.into(), 4.0.into())
+    );
+    let set = ok(
+        &dir,
+        &["op", "passes", "p.chipload", "--op", "1", "--passes", "5"],
+    );
+    assert_eq!(set["passes"], 5);
+    assert_eq!(step(&dir), 2.4);
+    // Refused: no such operation, no passes.
+    for args in [
+        vec!["op", "passes", "p.chipload", "--op", "9"],
+        vec!["op", "passes", "p.chipload", "--op", "1", "--passes", "0"],
+    ] {
+        assert!(!run(&dir, &args).status.success(), "{args:?}");
+    }
+    assert_eq!(step(&dir), 2.4);
+}

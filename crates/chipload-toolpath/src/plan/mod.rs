@@ -537,6 +537,64 @@ fn spots_of(job: &Job, part: &Part) -> Vec<Spotted> {
         .collect()
 }
 
+/// How deep the passes its step down governs go, mm: a profile's stop its skin's thickness
+/// above the end depth and a pocket's its floor finish's (the last lap or pass does the
+/// rest). None for an operation without a plain step down, or a range of 0.
+pub fn step_down_range(op: &Operation) -> Option<f64> {
+    let (start, end) = op.depths(&[]);
+    let range = match op {
+        Operation::Profile(p) => profile_step_range(p),
+        Operation::Pocket(p) => pocket_step_range(p),
+        Operation::Path(_) | Operation::Surface(_) => end - start,
+        _ => return None,
+    };
+    (range > chipload_core::tolerances::DEPTH_TOL_MM).then_some(range)
+}
+
+/// [`step_down_range`] of a profile, which may be 0 or less.
+pub fn profile_step_range(p: &ProfileOp) -> f64 {
+    p.end_depth - p.start_depth - p.skin.map_or(0.0, |s| s.thickness)
+}
+
+/// [`step_down_range`] of a pocket, which may be 0 or less.
+pub fn pocket_step_range(p: &PocketOp) -> f64 {
+    let floor = p
+        .finish
+        .filter(|f| f.wall > 0.0 || f.floor > 0.0)
+        .map_or(0.0, |f| f.floor.max(0.0));
+    p.end_depth - p.start_depth - floor
+}
+
+/// The step down's passes of `op` and the step down: None as [`step_down_range`].
+pub fn step_down_passes(op: &Operation) -> Option<(u32, f64)> {
+    let range = step_down_range(op)?;
+    let step = match op {
+        Operation::Profile(p) => p.step_down,
+        Operation::Pocket(p) => p.step_down,
+        Operation::Path(p) => p.step_down,
+        Operation::Surface(p) => p.step_down,
+        _ => return None,
+    };
+    (step > 0.0).then(|| (crate::profile::pass_count(range, step), step))
+}
+
+/// Sets the step down of `op` that makes `passes` passes (at least 1); false when it has
+/// no plain step down.
+pub fn set_step_down_passes(op: &mut Operation, passes: u32) -> bool {
+    let Some(range) = step_down_range(op) else {
+        return false;
+    };
+    let step = range / f64::from(passes.max(1));
+    match op {
+        Operation::Profile(p) => p.step_down = step,
+        Operation::Pocket(p) => p.step_down = step,
+        Operation::Path(p) => p.step_down = step,
+        Operation::Surface(p) => p.step_down = step,
+        _ => return false,
+    }
+    true
+}
+
 /// The Z of every depth pass of `op`, going down from the stock top at `top_z`.
 fn pass_heights(op: &Operation, tools: &[Tool], top_z: f64) -> Result<Vec<f64>, ToolpathError> {
     let (start_depth, end_depth) = op.depths(tools);

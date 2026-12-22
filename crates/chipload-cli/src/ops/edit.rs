@@ -547,3 +547,65 @@ impl MoveOpArgs {
         }
     }
 }
+
+/// `op passes`: how many passes an operation's step down makes, or the step down that
+/// makes a number of them (issue #32).
+#[derive(clap::Args)]
+pub(crate) struct PassesArgs {
+    /// The project (.chipload).
+    project: PathBuf,
+    /// The operation's number as the app lists it (1 = first).
+    #[arg(long)]
+    op: usize,
+    /// Set the step down that makes this many passes, all as deep. Without it, show them.
+    #[arg(long, value_parser = clap::value_parser!(u32).range(1..=1000))]
+    passes: Option<u32>,
+    /// Where to write the result; default: the project itself.
+    #[arg(short, long)]
+    output: Option<PathBuf>,
+}
+
+impl PassesArgs {
+    pub(crate) fn run(self, out: &mut Out) -> ExitCode {
+        let mut job = match load(out, &self.project) {
+            Ok(job) => job,
+            Err(code) => return code,
+        };
+        let index = match index_of(out, self.op) {
+            Ok(i) => i,
+            Err(code) => return code,
+        };
+        let Some(op) = job.operations.get_mut(index) else {
+            return out.fail(format!("there is no operation {}", self.op));
+        };
+        if let Some(passes) = self.passes
+            && !chipload_toolpath::plan::set_step_down_passes(op, passes)
+        {
+            return out.fail(format!(
+                "operation {} has no step down to set (a profile, pocket, follow path or \
+                 surface with a depth has one)",
+                self.op
+            ));
+        }
+        let Some((passes, step)) = chipload_toolpath::plan::step_down_passes(op) else {
+            return out.fail(format!(
+                "operation {} has no step down with passes (a profile, pocket, follow path \
+                 or surface with a depth has one)",
+                self.op
+            ));
+        };
+        out.set("op", serde_json::json!(self.op));
+        out.set("passes", serde_json::json!(passes));
+        out.set("step_down", serde_json::json!(step));
+        let line = format!(
+            "Operation {}: {passes} passes, step down {} mm.",
+            self.op,
+            chipload_core::text::mm(step)
+        );
+        if self.passes.is_none() {
+            out.line(line);
+            return ExitCode::SUCCESS;
+        }
+        written(out, &job, &self.project, self.output.as_deref(), line)
+    }
+}

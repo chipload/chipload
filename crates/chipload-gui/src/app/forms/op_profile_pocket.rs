@@ -312,9 +312,8 @@ pub(super) fn profile_sections(
                 can_clear,
                 stock,
             );
-            ui.label(t!(ui, "forms-step-down"));
-            flag(ui.add(mm(&mut p.step_down)), ui, "step_down");
-            ui.end_row();
+            let range = chipload_toolpath::plan::profile_step_range(p);
+            step_down_rows(ui, &mut p.step_down, range, None);
             ramp_angle_row(ui, &mut p.ramp_angle);
             corner_rows(ui, index, &mut p.corners, &mut p.corner_choices, can_clear);
         },
@@ -358,10 +357,9 @@ pub(super) fn pocket_sections(
             true,
             stock,
         );
-        ui.label(t!(ui, "forms-step-down"))
-            .on_hover_text(t!(ui, "forms-pocket-step-down-hover"));
-        flag(ui.add(mm(&mut p.step_down)), ui, "step_down");
-        ui.end_row();
+        let range = chipload_toolpath::plan::pocket_step_range(p);
+        let hover = t!(ui, "forms-pocket-step-down-hover");
+        step_down_rows(ui, &mut p.step_down, range, Some(hover));
         slot_step_row(ui, &mut p.slot_step_down, p.step_down);
         corner_rows(ui, index, &mut p.corners, &mut p.corner_choices, true);
     });

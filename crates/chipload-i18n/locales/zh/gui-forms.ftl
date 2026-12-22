@@ -110,6 +110,7 @@ forms-vcarve-end-depth-hover = 刀尖最深到达处，自毛坯顶面（文件�
 forms-vcarve-passes-hover = 到达终止深度的层数。各层去除量相等，因此越往下越浅
 forms-vcarve-pass-depths = 至 { $depths }
 forms-passes = 层数
+forms-passes-hover = 按此每层切深到终止深度共几层，每层一样深。修改它会设置每层切深
 forms-depth-passes = 分层方式
 forms-depth-passes-hover = 深度如何分层：等负载（每层去除量相同，越往下越浅）或普通逐层（等深分层，如挖槽；每层去除量比前一层多）
 forms-depth-passes-equal-load = 等负载

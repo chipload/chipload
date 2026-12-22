@@ -40,6 +40,15 @@ pub fn orient(ring: &[Point], clockwise: bool) -> Vec<Point> {
     ordered
 }
 
+/// How many passes [`pass_depths`] makes down `range` mm at `step_down` (both above 0):
+/// the fewest no deeper than the step. `range / n` as the step down gives `n` passes
+/// back, which the forms' pass count relies on (#32).
+pub fn pass_count(range: f64, step_down: f64) -> u32 {
+    // A small positive whole number for validated depths and step downs; `as` saturates
+    // for anything else.
+    ((range - DEPTH_TOL_MM) / step_down).ceil().max(1.0) as u32
+}
+
 /// Equal passes no deeper than step_down; the last one is exactly `depth`.
 pub fn pass_depths(
     start_depth: f64,
@@ -55,8 +64,7 @@ pub fn pass_depths(
                 .arg("step_down", Value::Length(step_down, Digits::Shortest)),
         ));
     }
-    // Small positive whole number: depths and step_down are validated job values.
-    let count = ((range - DEPTH_TOL_MM) / step_down).ceil().max(1.0) as u32;
+    let count = pass_count(range, step_down);
     // The last pass is exactly the end depth (start + range can differ in the last bit).
     Ok((1..=count)
         .map(|i| {

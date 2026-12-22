@@ -620,9 +620,8 @@ pub(super) fn path_sections(
         let hover = t!(ui, "forms-end-depth-hover");
         end_depth_rows(ui, &mut p.end_depth, &mut p.through, stock, hover);
         groove_width_row(ui, op_tool, &mut p.end_depth, p.through.is_some());
-        ui.label(t!(ui, "forms-step-down"));
-        flag(ui.add(mm(&mut p.step_down)), ui, "step_down");
-        ui.end_row();
+        let range = p.end_depth - p.start_depth;
+        step_down_rows(ui, &mut p.step_down, range, None);
     });
     feeds_section(ui, &mut p.feed, &mut p.plunge_feed, op_tool);
     let entry_text = entry_summary(ui.lang(), &p.entry, None, units);

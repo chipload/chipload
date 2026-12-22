@@ -132,6 +132,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
      now shows grooves narrower than a cell (the cells under the tool's axis), a V-bit
      without an angle gets a warning, and the tool diameter's hover says it is the cutting
      diameter. Left from #34: undo and scaling steps asked for.
+   - Issue #32 (2026-12-22, Madaa's list): the number of passes beside the step down
+     (point 3; `op passes`). Left: aligning a text without converting it (8), the approach
+     height as a setting and a parking position (1, 2), points 4, 5 and 6 later.
 2. **DXF shapes in the Browser: done 2026-12-17** (docs/specs/dxf-shapes-in-browser.md):
    a file's layer opens to its contours (outer, hole, open, invalid, size, a warning mark),
    rows drawn only where they show; the Report's import issues lead to their contour or
