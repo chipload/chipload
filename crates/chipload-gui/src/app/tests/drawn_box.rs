@@ -209,3 +209,41 @@ fn the_size_row_scales_evenly_or_stretches() {
     assert_eq!(PlaceEdit::Size(80.0, 0.0).stretch(flat), None);
     assert_eq!(PlaceEdit::Size(80.0, 0.0).transform(flat).2, 2.0);
 }
+
+/// A corner keeps proportions, so it doesn't snap the cursor to the grid (that made the
+/// size jump unevenly, issue #34): the shapes' longer side goes in grid steps instead, and
+/// with Alt follows the cursor exactly.
+#[test]
+fn a_corner_drag_sizes_in_grid_steps_and_freely_with_alt() {
+    let width = |app: &ChiploadApp| {
+        let p = polyline_points(app, 3);
+        let xs = p.iter().map(|q| q[0]);
+        xs.clone().fold(f64::MIN, f64::max) - xs.fold(f64::MAX, f64::min)
+    };
+    for alt in [false, true] {
+        let mut app = drawn_part();
+        app.click(Some(contour_of(&app, 3)), false);
+        let step = crate::draw::grid_step(app.view.scale, app.prefs.units);
+        let handles = app.box_handle_points();
+        let (lower_left, upper_right) = (handles[2].1, handles[4].1);
+        // Out along the diagonal and a little off it, nowhere near a grid point.
+        let to = (
+            lower_left.0 + 1.41 * (upper_right.0 - lower_left.0) + 0.31 * step,
+            lower_left.1 + 1.41 * (upper_right.1 - lower_left.1) - 0.23 * step,
+        );
+        app.start_box_drag(BoxHandle::Size(2));
+        app.drag_box_to_cursor(to, alt);
+        app.end_box_drag();
+        let w = width(&app);
+        let steps = w / step;
+        if alt {
+            assert!((steps - steps.round()).abs() > 1e-3, "{w} free");
+        } else {
+            assert!(
+                (steps - steps.round()).abs() < 1e-6,
+                "{w} in steps of {step}"
+            );
+            assert!(w > 30.0, "{w}");
+        }
+    }
+}

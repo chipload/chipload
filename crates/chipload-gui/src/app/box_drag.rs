@@ -405,6 +405,60 @@ impl ChiploadApp {
         }
     }
 
+    /// The box dragged by its handle to the cursor at `raw` (drawing coordinates). A corner
+    /// keeps the proportions, so it can't put its corner on a grid point: snapping the
+    /// cursor to the grid only made the size jump unevenly (issue #34). It snaps to other
+    /// shapes' points only, and its longer side goes in grid steps instead. Alt: neither.
+    /// Other handles snap the cursor as drawing does.
+    pub(super) fn drag_box_to_cursor(&mut self, raw: Point, alt: bool) {
+        let corner = self
+            .drag
+            .boxed
+            .as_ref()
+            .is_some_and(|b| matches!(b.handle, BoxHandle::Size(k) if k < 4));
+        let snapped = self.snap_world(raw, alt, true);
+        let hit = self.drag.snapped.is_some_and(|(_, hit)| hit.is_some());
+        if !corner || alt || hit {
+            self.drag_box_to(snapped, alt);
+            return;
+        }
+        let to = self.size_in_steps(raw).unwrap_or(raw);
+        self.drag_box_to(to, alt);
+    }
+
+    /// Where a corner handle dragged towards `to` goes for the box's longer side (less its
+    /// stand-off) to be a whole number of grid steps. The size changes along the line from
+    /// the opposite corner evenly, so two trial points find it. None when that fails.
+    fn size_in_steps(&self, to: Point) -> Option<Point> {
+        let drag = self.drag.boxed.as_ref()?;
+        let BoxHandle::Size(k) = drag.handle else {
+            return None;
+        };
+        let step = crate::draw::grid_step(self.view.scale, self.prefs.units);
+        let opposite = drag.start.corners()[(k + 2) % 4];
+        let at = |t: f64| {
+            (
+                opposite.0 + t * (to.0 - opposite.0),
+                opposite.1 + t * (to.1 - opposite.1),
+            )
+        };
+        let side = |t: f64| {
+            dragged_box(drag, at(t), false)
+                .ok()
+                .map(|b| b.size.0.max(b.size.1) - 2.0 * drag.pad)
+        };
+        let (half, whole) = (side(0.5)?, side(1.0)?);
+        let rate = (whole - half) / 0.5;
+        if rate.abs() < chipload_core::tolerances::CHAIN_TOL_MM
+            || !whole.is_finite()
+            || whole <= 0.0
+        {
+            return None;
+        }
+        let target = ((whole / step).round() * step).max(step);
+        Some(at(1.0 + (target - whole) / rate))
+    }
+
     /// The dragged box with its handle at `to`. A drag that gives no box (too small) leaves
     /// it as it last was; the status bar says why.
     pub fn drag_box_to(&mut self, to: Point, free: bool) {
@@ -413,12 +467,7 @@ impl ChiploadApp {
         };
         drag.free = free;
         let to = (to.0 + drag.offset.0, to.1 + drag.offset.1);
-        let dragged = match drag.handle {
-            BoxHandle::Size(k) if drag.pad > 0.0 => {
-                turned_size_shapes_box(&drag.start, drag.pad, k, to)
-            }
-            handle => drag_box(&drag.start, handle, to, free),
-        };
+        let dragged = dragged_box(drag, to, free);
         match dragged {
             // A side dragged across the shapes' own box leaves them nothing to stretch to.
             Ok(b) if b.size.0.min(b.size.1) <= 2.0 * drag.pad => {}
@@ -697,6 +746,16 @@ fn side_stretch(start: &PlacedBox, now: &PlacedBox, pad: f64) -> (Point, f64, f6
 
 /// [`size_shapes_box`] for a box turned as a group's or a DXF's is: the handle's point taken
 /// into the box's own axes, the box sized there, and turned back about the same centre.
+/// `drag`'s box with its handle at `to` (the offset already added).
+fn dragged_box(drag: &BoxDrag, to: Point, free: bool) -> Result<PlacedBox, Message> {
+    match drag.handle {
+        BoxHandle::Size(k) if drag.pad > 0.0 => {
+            turned_size_shapes_box(&drag.start, drag.pad, k, to)
+        }
+        handle => drag_box(&drag.start, handle, to, free),
+    }
+}
+
 fn turned_size_shapes_box(
     start: &PlacedBox,
     pad: f64,

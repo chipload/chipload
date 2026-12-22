@@ -343,7 +343,9 @@ holes on, a guide at 45°) and are **never cut**.
   [the canvas](../window.md#the-canvas)). Shapes from a DXF, a picture or a text move as a
   whole with their own handles.
 - **Handles:** drag a selected shape's handles to change it. A drag snaps as drawing does;
-  hold Alt to turn snapping off. Hold Shift to keep a point (or a centre, or a corner) to
+  hold Alt to turn snapping off. A corner of the box round the selection keeps the
+  proportions, so it snaps only to other shapes' points, and the size goes in grid steps
+  instead (Alt: any size). Hold Shift to keep a point (or a centre, or a corner) to
   15° steps from where it was, so straight across, up or at 45°; on a turn handle or a
   polygon's corner, Shift turns the shape in 15° steps.
   Shapes whose ends meet make one outline (an open polyline closed by another): a click

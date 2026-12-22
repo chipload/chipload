@@ -567,8 +567,7 @@ impl ChiploadApp {
                 if self.drag.boxed.as_ref().is_some_and(|b| b.carried) {
                     self.paint_carried(ui.ctx(), pos);
                 } else {
-                    let to = self.snap_world(self.view.to_world(pos), alt, true);
-                    self.drag_box_to(to, alt);
+                    self.drag_box_to_cursor(self.view.to_world(pos), alt);
                 }
             }
         } else if self.drag.moving.is_some() {
