@@ -551,6 +551,7 @@ forms-post-file-missing = Le vôtre ; le projet garde sa copie (le fichier n'est
 # A tool's values.
 forms-tool-type = Type
 forms-diameter = Diamètre
+forms-diameter-hover = Le diamètre de coupe, pas celui de la queue : pour une fraise en V, la partie la plus large de son arête de coupe
 forms-spindle-speed = Vitesse de broche
 forms-centre-cutting = Coupe au centre
 forms-yes = oui

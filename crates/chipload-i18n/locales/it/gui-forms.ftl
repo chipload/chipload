@@ -551,6 +551,7 @@ forms-post-file-missing = Tuo; il progetto conserva la sua copia (il file non c'
 # A tool's values.
 forms-tool-type = Tipo
 forms-diameter = Diametro
+forms-diameter-hover = Il diametro di taglio, non quello del gambo: per una fresa a V, la parte più larga del suo tagliente
 forms-spindle-speed = Velocità mandrino
 forms-centre-cutting = Taglio al centro
 forms-yes = sì

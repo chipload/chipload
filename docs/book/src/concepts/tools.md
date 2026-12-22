@@ -9,7 +9,7 @@ which is the tool number in the G-code, and:
 | Setting | |
 |---|---|
 | **Type** | endmill, drill, V-bit or ball nose |
-| **Diameter** | mm |
+| **Diameter** | mm: the cutting diameter, not the shank's. For a V-bit, the widest part of its cutting edge. |
 | **Spindle speed** | rpm. Required: a program can't start the spindle without it. |
 | **Centre cutting** | whether the endmill can plunge straight down. Profiles spiral down with any endmill. New pockets go down round a helix and new follow paths ramp unless it is marked centre-cutting; when it can't plunge, sloped tabs may be no steeper than the ramp angle. |
 | **Corner radius** | end mills: the radius of rounded corners, a *bull nose*. Not set: square corners. Less than half the diameter; a tool rounded that far is a ball nose |

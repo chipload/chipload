@@ -552,6 +552,7 @@ forms-post-file-missing = Eigener; das Projekt behält seine Kopie (die Datei is
 # A tool's values.
 forms-tool-type = Typ
 forms-diameter = Durchmesser
+forms-diameter-hover = Der Schneidendurchmesser, nicht der des Schafts: bei einem V-Fräser die breiteste Stelle seiner Schneide
 forms-spindle-speed = Drehzahl
 forms-centre-cutting = Über Mitte schneidend
 forms-yes = ja

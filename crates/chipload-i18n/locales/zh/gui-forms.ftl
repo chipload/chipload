@@ -546,6 +546,7 @@ forms-post-file-missing = 自有；项目保留其副本（原文件已不存在
 # A tool's values.
 forms-tool-type = 类型
 forms-diameter = 直径
+forms-diameter-hover = 切削直径，而非刀柄直径：V 刀取其刃口最宽处
 forms-spindle-speed = 主轴转速
 forms-centre-cutting = 中心切削
 forms-yes = 是

@@ -129,9 +129,9 @@ done is in git and in the releases' notes on GitHub, no longer listed here.
    - named values (the drawing roadmap's phase 4; schema).
    - Issue #34 (2026-12-22): a box corner drag no longer snaps the cursor to the grid (the
      size jumped unevenly); its size goes in grid steps, Alt free. The simulation
-     now shows grooves narrower than a cell (the cells under the tool's axis). A V-bit
-     without an angle gets a warning. Left from #34: the tool diameter's hover; undo and scaling
-     steps asked for.
+     now shows grooves narrower than a cell (the cells under the tool's axis), a V-bit
+     without an angle gets a warning, and the tool diameter's hover says it is the cutting
+     diameter. Left from #34: undo and scaling steps asked for.
 2. **DXF shapes in the Browser: done 2026-12-17** (docs/specs/dxf-shapes-in-browser.md):
    a file's layer opens to its contours (outer, hole, open, invalid, size, a warning mark),
    rows drawn only where they show; the Report's import issues lead to their contour or

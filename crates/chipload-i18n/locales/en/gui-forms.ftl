@@ -552,6 +552,7 @@ forms-post-file-missing = Yours; the project keeps its copy (the file isn't ther
 # A tool's values.
 forms-tool-type = Type
 forms-diameter = Diameter
+forms-diameter-hover = The cutting diameter, not the shank's: for a V-bit the widest part of its cutting edge
 forms-spindle-speed = Spindle speed
 forms-centre-cutting = Centre cutting
 forms-yes = yes

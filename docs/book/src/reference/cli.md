@@ -1979,7 +1979,7 @@ chipload tool add <NAME> [OPTIONS]
 |---|---|
 | `<NAME>` |  |
 | `--type <KIND>` | One of: `endmill`, `drill`, `vbit`, `ballnose` (A ball nose; with --angle and --tip, a tapered one). |
-| `--diameter <DIAMETER>` |  |
+| `--diameter <DIAMETER>` | The cutting diameter, not the shank's: for a V-bit the widest part of its cutting edge. |
 | `--flutes <FLUTES>` |  |
 | `--center-cutting <CENTER_CUTTING>` | One of: `yes`, `no`. |
 | `--rpm <RPM>` |  |
@@ -2000,7 +2000,7 @@ chipload tool set <NAME> [OPTIONS]
 |---|---|
 | `<NAME>` |  |
 | `--type <KIND>` | One of: `endmill`, `drill`, `vbit`, `ballnose` (A ball nose; with --angle and --tip, a tapered one). |
-| `--diameter <DIAMETER>` |  |
+| `--diameter <DIAMETER>` | The cutting diameter, not the shank's: for a V-bit the widest part of its cutting edge. |
 | `--flutes <FLUTES>` |  |
 | `--center-cutting <CENTER_CUTTING>` | One of: `yes`, `no`. |
 | `--rpm <RPM>` |  |

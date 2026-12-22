@@ -551,6 +551,7 @@ forms-post-file-missing = Din; projektet behåller sin kopia (filen finns inte)
 # A tool's values.
 forms-tool-type = Typ
 forms-diameter = Diameter
+forms-diameter-hover = Skärdiametern, inte skaftets: för en V-fräs den bredaste delen av skäret
 forms-spindle-speed = Spindelvarvtal
 forms-centre-cutting = Centrumskärande
 forms-yes = ja

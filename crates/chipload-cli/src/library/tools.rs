@@ -129,6 +129,8 @@ pub enum ToolAction {
 pub struct ToolValues {
     #[arg(long = "type")]
     kind: Option<TypeArg>,
+    /// The cutting diameter, not the shank's: for a V-bit the widest part of its cutting
+    /// edge.
     #[arg(value_parser = crate::lengths::length, long)]
     diameter: Option<f64>,
     #[arg(long)]

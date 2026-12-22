@@ -489,6 +489,7 @@ forms-post-update-hover = Скопировать текущую версию п�
 forms-post-file-missing = Ваш; проект хранит копию (исходный файл отсутствует)
 forms-tool-type = Тип
 forms-diameter = Диаметр
+forms-diameter-hover = Диаметр режущей части, а не хвостовика: у V-образной фрезы — самая широкая часть режущей кромки
 forms-spindle-speed = Обороты шпинделя
 forms-centre-cutting = Режущий центр
 forms-yes = да

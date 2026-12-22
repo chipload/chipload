@@ -798,9 +798,11 @@ pub(in crate::app) fn tool_rows(ui: &mut egui::Ui, salt: &str, at: &str, tool: &
         tool.corner_radius = None;
     }
     ui.end_row();
-    ui.label(t!(ui, "forms-diameter"));
+    ui.label(t!(ui, "forms-diameter"))
+        .on_hover_text(t!(ui, "forms-diameter-hover"));
     flag(
-        ui.add(mm(&mut tool.diameter)),
+        ui.add(mm(&mut tool.diameter))
+            .on_hover_text(t!(ui, "forms-diameter-hover")),
         ui,
         &format!("{at}.diameter"),
     );
