@@ -132,9 +132,36 @@ fn a_v_bit_groove_is_as_wide_as_its_cone() {
     let mut moves = plunge(10.0, 20.0, -2.0);
     moves.insert(3, Move::feed_xy((50.0, 20.0), 1000.0));
     let sim = run(&job(vbit), moves);
-    assert!((at(&sim, 30.0, 20.05) - -1.95).abs() < 0.01);
+    // The cell the axis runs along (its lower edge) shows the tip's depth; the one beside
+    // it the cone's, at its centre.
+    assert_eq!(at(&sim, 30.0, 20.05), -2.0);
+    assert!((at(&sim, 30.0, 19.95) - -1.95).abs() < 0.01);
     assert!(at(&sim, 30.0, 21.95) < 0.0);
     assert_eq!(at(&sim, 30.0, 22.05), 0.0);
+}
+
+/// A groove narrower than a cell still shows, straight or round (issue #34: a V-bit
+/// 0.01 mm deep cuts 0.02 mm wide, between the cells' centres).
+#[test]
+fn a_groove_narrower_than_a_cell_still_shows() {
+    let vbit = json!({"id": 1, "type": "vbit", "diameter": 0.2, "angle": std::f64::consts::FRAC_PI_2,
+                      "rpm": 18000});
+    // Along a line between cell centres, and on a slant.
+    let mut moves = plunge(10.03, 20.03, -0.01);
+    moves.insert(3, Move::feed_xy((50.03, 20.03), 1000.0));
+    moves.insert(4, Move::feed_xy((60.07, 31.11), 1000.0));
+    let sim = run(&job(vbit), moves);
+    for x in [12.0, 30.0, 49.0] {
+        assert!((at(&sim, x, 20.03) + 0.01).abs() < 1e-6, "{x}");
+    }
+    let mut x = 50.5;
+    while x < 60.0 {
+        let y = 20.03 + (x - 50.03) * (31.11 - 20.03) / (60.07 - 50.03);
+        assert!((at(&sim, x, y) + 0.01).abs() < 1e-6, "{x}, {y}");
+        x += 0.37;
+    }
+    // Only along it.
+    assert_eq!(at(&sim, 30.0, 20.25), 0.0);
 }
 
 #[test]

@@ -63,6 +63,11 @@ can reach is lowered to the lowest point of the tool over `P` during the move:
   (Z is linear in `t`). That stretch comes from a quadratic, so no sampling is needed.
 - For cones the minimum over `t` of a convex function is found by solving where its slope
   is zero, clamped to the covered stretch. Exactly, not sampled.
+- A groove narrower than a cell would miss every centre and vanish (issue #34: a 0.2 mm
+  V-bit 0.01 mm deep). So every cell the tool's axis passes over is also lowered to at
+  least the axis's lowest Z over that cell (the move clipped to the cell's square; the
+  edges shared between neighbours computed once, so a move along an edge lands in one of
+  them). The groove then shows one cell wide, never narrower than it is.
 - Only the cutting part is modelled: no flute length, shank or holder. A cut deeper than
   the flutes isn't caught (tool data has no flute length).
 - Moves are cut in program order. Each cell only ever goes down, so the final map doesn't

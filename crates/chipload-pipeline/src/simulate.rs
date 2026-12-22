@@ -739,28 +739,75 @@ impl Grid {
                 let Some(z) = lowest_over((cx, cy), a, b, shape) else {
                     continue;
                 };
-                let k = j * self.columns + i;
-                // From below, the tool's lowest point on the back is its highest here.
-                let (z, floor) = match self.up {
-                    None => (z as f32, false),
-                    Some((bottom, top)) => ((bottom + top - z) as f32, true),
-                };
-                let changed = if floor {
-                    let f = &mut self.floors[k];
-                    let raised = z > *f;
-                    *f = f.max(z);
-                    raised
-                } else {
-                    let h = &mut self.heights[k];
-                    let lowered = z < *h;
-                    *h = h.min(z);
-                    lowered
-                };
-                if changed && let Some(recorder) = &mut self.recorder {
-                    recorder.lowered(i, j, (cx, cy), z, floor);
-                }
+                self.lower(i, j, (cx, cy), z);
             }
         }
+        self.cut_under_axis(a, b);
+    }
+
+    /// Every cell the tool's axis passes over is cut at least to the tip's depth there,
+    /// so a groove narrower than a cell still shows (issue #34: a V-bit 0.01 mm deep cuts
+    /// 0.02 mm wide, between the cells' centres). The tip is the tool's lowest point.
+    fn cut_under_axis(&mut self, a: (f64, f64, f64), b: (f64, f64, f64)) {
+        let Some((i0, i1)) = self.covering(a.0.min(b.0), a.0.max(b.0), self.origin.0, self.columns)
+        else {
+            return;
+        };
+        let Some((j0, j1)) = self.covering(a.1.min(b.1), a.1.max(b.1), self.origin.1, self.rows)
+        else {
+            return;
+        };
+        // Each edge worked out once, so two cells side by side share it to the bit.
+        let cell = self.cell;
+        let edge = |origin: f64, k: usize| origin + k as f64 * cell;
+        for j in j0..=j1 {
+            let (y0, y1) = (edge(self.origin.1, j), edge(self.origin.1, j + 1));
+            for i in i0..=i1 {
+                let (x0, x1) = (edge(self.origin.0, i), edge(self.origin.0, i + 1));
+                let Some((t0, t1)) = clip_to_cell(a, b, (x0, y0), (x1, y1)) else {
+                    continue;
+                };
+                let z = (a.2 + (b.2 - a.2) * t0).min(a.2 + (b.2 - a.2) * t1);
+                let centre = (x0 + 0.5 * self.cell, y0 + 0.5 * self.cell);
+                self.lower(i, j, centre, z);
+            }
+        }
+    }
+
+    /// Cell (`i`, `j`) cut to `z` where the tool reaches lower than it is now (from below
+    /// on a back: its floor raised).
+    fn lower(&mut self, i: usize, j: usize, centre: (f64, f64), z: f64) {
+        let k = j * self.columns + i;
+        // From below, the tool's lowest point on the back is its highest here.
+        let (z, floor) = match self.up {
+            None => (z as f32, false),
+            Some((bottom, top)) => ((bottom + top - z) as f32, true),
+        };
+        let changed = if floor {
+            let f = &mut self.floors[k];
+            let raised = z > *f;
+            *f = f.max(z);
+            raised
+        } else {
+            let h = &mut self.heights[k];
+            let lowered = z < *h;
+            *h = h.min(z);
+            lowered
+        };
+        if changed && let Some(recorder) = &mut self.recorder {
+            recorder.lowered(i, j, centre, z, floor);
+        }
+    }
+
+    /// The cells whose squares overlap `lo` to `hi` along one axis, and one more each side:
+    /// a move on a cell edge may round either way, and the clipping decides.
+    fn covering(&self, lo: f64, hi: f64, origin: f64, count: usize) -> Option<(usize, usize)> {
+        let first = ((lo - origin) / self.cell).floor().max(1.0) - 1.0;
+        let last = ((hi - origin) / self.cell).floor() + 1.0;
+        if last < 0.0 || first > last || first >= count as f64 {
+            return None;
+        }
+        Some((first as usize, (last as usize).min(count - 1)))
     }
 
     /// The cells whose centres lie between `lo` and `hi` along one axis.
@@ -819,6 +866,41 @@ impl Grid {
         }
         (through, meet)
     }
+}
+
+/// The stretch of the move from `a` to `b` (as parameters 0 to 1) over the cell from
+/// corner `lo` to corner `hi`; None when it misses it. Liang–Barsky clipping of a segment
+/// to a box.
+fn clip_to_cell(
+    a: (f64, f64, f64),
+    b: (f64, f64, f64),
+    lo: (f64, f64),
+    hi: (f64, f64),
+) -> Option<(f64, f64)> {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let (mut t0, mut t1) = (0.0_f64, 1.0_f64);
+    // The cell is half open, its far sides left out: a move along a cell edge belongs to
+    // one cell, not both.
+    for (p, q, far) in [
+        (-dx, a.0 - lo.0, false),
+        (dx, hi.0 - a.0, true),
+        (-dy, a.1 - lo.1, false),
+        (dy, hi.1 - a.1, true),
+    ] {
+        if p == 0.0 {
+            if q < 0.0 || (far && q == 0.0) {
+                return None;
+            }
+        } else {
+            let r = q / p;
+            if p < 0.0 {
+                t0 = t0.max(r);
+            } else {
+                t1 = t1.min(r);
+            }
+        }
+    }
+    (t0 <= t1).then_some((t0, t1))
 }
 
 /// The lowest point of the tool over `p` while its axis moves from `a` to `b` (Z linear),
