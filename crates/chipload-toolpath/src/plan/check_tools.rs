@@ -42,6 +42,27 @@ pub(super) fn tool_group_notes(job: &Job) -> Vec<Note> {
     notes
 }
 
+/// A note for each V-bit without an angle that a cutting operation uses: how wide it cuts
+/// isn't known, so a profile offsets it by its full radius and the simulation takes it as
+/// 90° (issue #34). Operations that need the angle refuse it on their own.
+pub(super) fn vbit_angle_notes(job: &Job) -> Vec<Note> {
+    let mut tools: Vec<i64> = job
+        .operations
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| job.cuts(*index))
+        .map(|(_, op)| op.tool())
+        .collect();
+    tools.sort_unstable();
+    tools.dedup();
+    tools
+        .into_iter()
+        .filter_map(|id| job.tool(id))
+        .filter(|tool| tool.kind == ToolType::Vbit && tool.angle.is_none())
+        .map(|tool| Note::job(Message::new("toolpath-vbit-angle-unknown").arg("tool", tool.id)))
+        .collect()
+}
+
 /// The notes for tools used in more than one of `groups`.
 fn returning_tool_notes(groups: &[(i64, Vec<usize>)]) -> Vec<Note> {
     let mut tools: Vec<i64> = groups.iter().map(|(tool, _)| *tool).collect();

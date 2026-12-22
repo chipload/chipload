@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = penetra en vertical con la herramienta { $tool }, qu
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = La herramienta { $tool } se usa en { $groups } grupos (operaciones { $operations }); ponerlas una tras otra ahorra un cambio de herramienta
+toolpath-vbit-angle-unknown = La herramienta { $tool } es una fresa en V sin ángulo: no se sabe qué ancho corta, así que un contorneado la desplaza todo su radio y la simulación la toma como de 90°; fija su ángulo
 toolpath-vbit-no-tip = la herramienta { $tool } no tiene diámetro de punta; el tallado en V la toma como puntiaguda
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = los flancos de los puentes ({ $flank }°) tienen más pendiente que el ángulo de rampa ({ $ramp }°); la herramienta { $tool } no está marcada como center_cutting, asegúrate de que corta al centro

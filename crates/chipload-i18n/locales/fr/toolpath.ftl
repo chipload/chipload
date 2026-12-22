@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = plonge à la verticale avec l'outil { $tool }, qui n
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = L'outil { $tool } est utilisé en { $groups } groupes (opérations { $operations }) ; les placer les unes à la suite des autres évite un changement d'outil
+toolpath-vbit-angle-unknown = L'outil { $tool } est une fraise en V sans angle : sa largeur de coupe n'est pas connue, un contour la décale donc de tout son rayon et la simulation la prend à 90° ; réglez son angle
 toolpath-vbit-no-tip = l'outil { $tool } n'a pas de diamètre de pointe ; la gravure en V le considère comme pointu
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = les flancs des attaches ({ $flank }°) sont plus raides que l'angle de rampe ({ $ramp }°) ; l'outil { $tool } n'est pas marqué center_cutting, assurez-vous qu'il coupe au centre

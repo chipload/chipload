@@ -21,6 +21,7 @@
 | *end depth … is … below the stock …, more than the allowed* | The cut is deeper than *Max depth below stock* allows. Check the stock thickness, or raise the allowance (Machine). |
 | *Tool N has no spindle speed* | Set the tool's spindle speed (rpm). |
 | *a v-bit with no angle* | Set the V-bit's angle: click the tool in the Browser. |
+| *Tool N is a V-bit with no angle* (a warning) | The operation still runs, but how wide the bit cuts isn't known: a profile offsets it by its full radius and the simulation takes it as 90°. Set its angle. |
 | *shapes … no longer exist; choose its geometry again* | After updating the DXF, an operation's shapes are gone. Select new ones, then *Use selection*. |
 
 ## The check failed

@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = plunges straight down with tool { $tool }, which isn
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = Tool { $tool } is used in { $groups } groups (operations { $operations }); moving them next to each other saves a tool change
+toolpath-vbit-angle-unknown = Tool { $tool } is a V-bit with no angle: how wide it cuts isn't known, so a profile offsets it by its full radius and the simulation takes it as 90°; set its angle
 toolpath-vbit-no-tip = tool { $tool } has no tip diameter set; V-carving takes it as pointed
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = the tabs' flanks ({ $flank }°) are steeper than the ramp angle ({ $ramp }°); tool { $tool } isn't marked center_cutting, make sure it is a centre-cutting tool

@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = matar rakt ned med verktyg { $tool }, som inte är m
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = Verktyg { $tool } används i { $groups } grupper (operationerna { $operations }); läggs de efter varandra sparas ett verktygsbyte
+toolpath-vbit-angle-unknown = Verktyg { $tool } är en V-fräs utan vinkel: hur brett den skär är okänt, så en konturfräsning förskjuter den med hela radien och simuleringen räknar med 90°; ange dess vinkel
 toolpath-vbit-no-tip = verktyg { $tool } har ingen spetsdiameter angiven; V-gravyren räknar med att det är spetsigt
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = bryggornas flanker ({ $flank }°) är brantare än rampvinkeln ({ $ramp }°); verktyg { $tool } är inte markerat center_cutting, kontrollera att det är ett centrumskärande verktyg

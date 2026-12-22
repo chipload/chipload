@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = taucht mit Werkzeug { $tool } senkrecht ein, das nic
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = Werkzeug { $tool } wird in { $groups } Gruppen verwendet (Bearbeitungen { $operations }); sie direkt hintereinander zu legen spart einen Werkzeugwechsel
+toolpath-vbit-angle-unknown = Werkzeug { $tool } ist ein V-Fräser ohne Winkel: wie breit er schneidet, ist unbekannt; beim Konturfräsen wird er um seinen vollen Radius versetzt, und die Simulation nimmt 90° an; geben Sie seinen Winkel an
 toolpath-vbit-no-tip = Werkzeug { $tool } hat keinen Spitzendurchmesser; die V-Gravur nimmt es als spitz an
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = die Flanken der Haltestege ({ $flank }°) sind steiler als der Rampenwinkel ({ $ramp }°); Werkzeug { $tool } ist nicht als center_cutting markiert, stellen Sie sicher, dass es ein über Mitte schneidendes Werkzeug ist

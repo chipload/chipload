@@ -17,7 +17,7 @@ use super::check_passes::{
 use super::check_tools::{
     chamfer_tool_rule, flank_notes, flute_tool_rule, holes_tool_notes, moulding_tool_rule,
     path_tool_notes, plunge_unknown, pocket_tool_notes, prism_tool_rule, tool_group_notes,
-    vcarve_tool_notes,
+    vbit_angle_notes, vcarve_tool_notes,
 };
 use super::job_error;
 use super::op_relief::relief_pass_checks;
@@ -134,6 +134,7 @@ fn check_job(job: &Job) -> (Vec<Problem>, Vec<Note>) {
     };
     found.problems.extend(safe_z_problem(job));
     found.notes = tool_group_notes(job);
+    found.notes.extend(vbit_angle_notes(job));
     // Operations that plunge straight down with a tool not marked centre-cutting, by
     // tool: one note per tool, after the loop.
     let mut plunging: BTreeMap<i64, Vec<(usize, &str)>> = BTreeMap::new();

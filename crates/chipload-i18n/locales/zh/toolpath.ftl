@@ -123,6 +123,7 @@ toolpath-rest-pass-plunge = 用刀具 { $tool } 垂直下刀，而它未标记�
 # $groups is how many separate runs of operations use the tool; $operations their numbers
 # ("1, 2, 5").
 toolpath-tool-returns = 刀具 { $tool } 在 { $groups } 组中使用（工序 { $operations }）；把它们排在一起可省一次换刀
+toolpath-vbit-angle-unknown = 刀具 { $tool } 是没有角度的 V 刀：切削宽度未知，因此轮廓加工按其完整半径偏移，仿真按 90° 处理；请设置其角度
 toolpath-vbit-no-tip = 刀具 { $tool } 未设刀尖直径；V 型雕刻将按尖刀处理
 # Angles in degrees.
 toolpath-flank-unknown-centre-cutting = 连接桥侧边（{ $flank }°）比斜坡角度（{ $ramp }°）更陡；刀具 { $tool } 未标记 center_cutting，请确认它是中心切削刀具

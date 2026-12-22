@@ -389,6 +389,24 @@ fn an_end_mill_of_unknown_centre_cutting_gets_a_note_only_with_a_square_end() {
     );
 }
 
+#[test]
+fn a_v_bit_without_an_angle_gets_a_note_once() {
+    let mentions = |job: &Job| {
+        let notes = plan_job(job, &line()).unwrap().notes;
+        notes
+            .iter()
+            .filter(|n| n.message.english().contains("V-bit with no angle"))
+            .count()
+    };
+    assert_eq!(mentions(&job(json!({"tool": 2}))), 0);
+    let mut unknown = job(json!({"tool": 2}));
+    unknown.tools[1].angle = None;
+    assert_eq!(mentions(&unknown), 1);
+    // A V-bit only in the tool list, not used, says nothing.
+    unknown.operations[0] = job(json!({"tool": 1})).operations[0].clone();
+    assert_eq!(mentions(&unknown), 0);
+}
+
 proptest! {
     #![proptest_config(common::proptest_config(48))]
 
