@@ -213,3 +213,63 @@ fn the_first_shape_named_stays_put_through_aligns_one_after_another() {
     let all = align_shapes(&left, &[1, 2], AlignTo::Centre, AlignWith::All).unwrap();
     assert!(near(centre_x(shapes_bounds(&all, &[1]).unwrap()), 45.0));
 }
+
+#[test]
+fn a_text_selected_whole_is_aligned_as_a_text() {
+    // Issue #32: a text lines up without being converted to shapes.
+    let job = empty_project();
+    let (job, frame) = add_shape(
+        &job,
+        "frame",
+        Geometry::Rectangle {
+            center: [100.0, 60.0],
+            length: 80.0,
+            width: 40.0,
+            angle: 0.0,
+            corner_radius: 0.0,
+            radii: Vec::new(),
+        },
+    )
+    .unwrap();
+    let mut new = NewText::new("HELLO", 10.0);
+    new.x = 20.0;
+    new.y = 10.0;
+    let (job, text) = add_text(&job, new, &BuiltinOnly).unwrap();
+    let letters = text.shapes.clone();
+    let before = shapes_bounds(&job, &letters).unwrap();
+    let mut ids = vec![frame];
+    ids.extend(&letters);
+    let units = arrange_units(&job, &ids).unwrap();
+    assert_eq!(units.len(), 2);
+    assert_eq!(units[1].texts, [job.drawing.texts[0].id]);
+    // Centred on the frame, the first named, which stays put.
+    let out = align_shapes(&job, &ids, AlignTo::Centre, AlignWith::First).unwrap();
+    let after = shapes_bounds(&out, &letters).unwrap();
+    assert!(near(centre_x(after), 100.0), "{after:?}");
+    let dx = after.0.0 - before.0.0;
+    assert!(near(out.drawing.texts[0].x - job.drawing.texts[0].x, dx));
+    assert_eq!(out.drawing.texts[0].y, job.drawing.texts[0].y);
+    // Still a text, its letters keeping their ids; made again, they land where they are.
+    assert!(letters.iter().all(|&l| {
+        out.drawing
+            .shapes
+            .iter()
+            .any(|s| s.id == l && s.text().is_some())
+    }));
+    let (remade, _) = chipload_pipeline::texts::remake_changed(&job, &out, &BuiltinOnly).unwrap();
+    let remade_letters: Vec<u64> = remade
+        .drawing
+        .shapes
+        .iter()
+        .filter(|s| s.text().is_some())
+        .map(|s| s.id)
+        .collect();
+    let again = shapes_bounds(&remade, &remade_letters).unwrap();
+    assert!(
+        near(again.0.0, after.0.0) && near(again.1.1, after.1.1),
+        "{again:?} {after:?}"
+    );
+    // To the stock alone; and a text missing a letter is refused.
+    assert!(align_shapes(&job, &letters, AlignTo::Left, AlignWith::Stock).is_ok());
+    assert!(align_shapes(&job, &ids[..ids.len() - 1], AlignTo::Left, AlignWith::All).is_err());
+}

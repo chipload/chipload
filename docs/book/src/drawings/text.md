@@ -45,6 +45,10 @@ canvas:
 Each change applies when you finish the edit, as one undo step: **Ctrl+Z** brings the
 earlier text back. An operation that selects the text follows the change.
 
+**Align** (under *Selection*) lines a selected text up with the stock, or with drawn
+shapes picked with it, as one piece: it stays a text. A text along a shape stays where its
+shape puts it.
+
 **Del** removes the selected text with its letters (as *Remove* on its Browser row does).
 To edit the letters by hand, right-click > **Explode into shapes…**: they become drawn
 shapes, and the words can no longer be edited ([Exploding](explode.md)).

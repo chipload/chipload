@@ -1141,7 +1141,7 @@ chipload shape array-polar <PROJECT> <IDS>... [OPTIONS]
 
 ### `chipload shape align`
 
-Line up drawn shapes: each one's box side or middle with that of the first shape named, which stays put, or the stock's; they move whole and keep their ids. The shapes of one contour, and a group named whole, line up as one (docs/specs/drawing-editing.md §7, arrange-whole.md, align-first.md)
+Line up drawn shapes: each one's box side or middle with that of the first shape named, which stays put, or the stock's; they move whole and keep their ids. The shapes of one contour, a group named whole, and a text whose letters are all named (it stays a text), line up as one (docs/specs/drawing-editing.md §7, arrange-whole.md, align-first.md)
 
 ```text
 chipload shape align <PROJECT> <IDS>... [OPTIONS]

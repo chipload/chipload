@@ -302,44 +302,8 @@ pub fn transform_group(
     } else {
         crate::shapes::transform_shapes(job, &drawn, from, to, scale, degrees)?
     };
-    let (from, to) = ([from.0, from.1], [to.0, to.1]);
     for text_id in &group.texts {
-        let Some(text) = out.drawing.texts.iter().find(|t| t.id == *text_id).cloned() else {
-            continue;
-        };
-        let Some(size) = crate::texts::stored_size(&out, &text) else {
-            continue;
-        };
-        let box_ = crate::box_handles::text_box(&text, size);
-        let centre = box_.center();
-        let [cx, cy] = transformed_point([centre.0, centre.1], from, to, scale, degrees);
-        let new_size = (size.0 * scale, size.1 * scale);
-        let rotation = (text.rotation + degrees).rem_euclid(360.0);
-        let (x, y) = match text.anchor {
-            chipload_job::TextAnchor::Center => (cx, cy),
-            chipload_job::TextAnchor::Corner => (cx - new_size.0 / 2.0, cy - new_size.1 / 2.0),
-        };
-        let moved = Text {
-            x,
-            y,
-            rotation,
-            height: text.height * scale,
-            spacing: text.spacing * scale,
-            ..text
-        };
-        for shape in &mut out.drawing.shapes {
-            if shape.text() != Some(*text_id) {
-                continue;
-            }
-            if let Geometry::Path { segments, .. } = &mut shape.geometry {
-                for segment in segments.iter_mut() {
-                    *segment = transformed_segment(segment, from, to, scale, degrees);
-                }
-            }
-        }
-        if let Some(slot) = out.drawing.texts.iter_mut().find(|t| t.id == *text_id) {
-            *slot = moved;
-        }
+        transform_text(&mut out, *text_id, from, to, scale, degrees);
     }
     // Its box turns with it (docs/specs/dxf-whole-on-canvas.md §6).
     if let Some(slot) = out.drawing.groups.iter_mut().find(|g| g.id == id) {
@@ -350,6 +314,55 @@ pub fn transform_group(
     }
     crate::refuse_problems(&out.drawing.validate())?;
     Ok(out)
+}
+
+/// Text `text_id` and its letters moved, turned and scaled as [`transform_group`] says;
+/// it stays a text. Nothing happens to a text that isn't there or whose size isn't known.
+pub fn transform_text(
+    out: &mut Job,
+    text_id: u64,
+    from: (f64, f64),
+    to: (f64, f64),
+    scale: f64,
+    degrees: f64,
+) {
+    let (from, to) = ([from.0, from.1], [to.0, to.1]);
+    let Some(text) = out.drawing.texts.iter().find(|t| t.id == text_id).cloned() else {
+        return;
+    };
+    let Some(size) = crate::texts::stored_size(out, &text) else {
+        return;
+    };
+    let box_ = crate::box_handles::text_box(&text, size);
+    let centre = box_.center();
+    let [cx, cy] = transformed_point([centre.0, centre.1], from, to, scale, degrees);
+    let new_size = (size.0 * scale, size.1 * scale);
+    let rotation = (text.rotation + degrees).rem_euclid(360.0);
+    let (x, y) = match text.anchor {
+        chipload_job::TextAnchor::Center => (cx, cy),
+        chipload_job::TextAnchor::Corner => (cx - new_size.0 / 2.0, cy - new_size.1 / 2.0),
+    };
+    let moved = Text {
+        x,
+        y,
+        rotation,
+        height: text.height * scale,
+        spacing: text.spacing * scale,
+        ..text
+    };
+    for shape in &mut out.drawing.shapes {
+        if shape.text() != Some(text_id) {
+            continue;
+        }
+        if let Geometry::Path { segments, .. } = &mut shape.geometry {
+            for segment in segments.iter_mut() {
+                *segment = transformed_segment(segment, from, to, scale, degrees);
+            }
+        }
+    }
+    if let Some(slot) = out.drawing.texts.iter_mut().find(|t| t.id == text_id) {
+        *slot = moved;
+    }
 }
 
 /// A letter's segment moved, turned and scaled as [`transform_group`] says.

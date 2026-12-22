@@ -35,19 +35,23 @@ pub enum AlignWith {
 type Bounds = ((f64, f64), (f64, f64));
 
 /// What moves as one when shapes are lined up or spaced out (docs/specs/arrange-whole.md):
-/// shapes that chain into one contour (the pieces of a slot), and a group selected whole,
-/// its texts with it.
+/// shapes that chain into one contour (the pieces of a slot), a group selected whole, its
+/// texts with it, and a text selected whole (issue #32).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArrangeUnit {
-    /// Its shapes: drawn shapes, and the letters of a whole group's texts.
+    /// Its shapes: drawn shapes, and the letters of its texts and its whole groups' texts.
     pub shapes: Vec<u64>,
     /// The groups in it, selected whole: they move with their texts.
     pub groups: Vec<u64>,
+    /// The texts in it selected whole, outside a whole group: they move as texts, and
+    /// stay texts.
+    pub texts: Vec<u64>,
 }
 
 /// Shapes `ids` as the units they line up as, in the order their first shape is named.
 /// A group counts whole when all its shapes are among `ids`; then the letters of its texts
-/// may be among them too. Any other shape must be a drawn one.
+/// may be among them too. A text counts whole when all its letters are, unless it runs
+/// along a shape (which places it). Any other shape must be a drawn one.
 pub fn arrange_units(job: &Job, ids: &[u64]) -> Result<Vec<ArrangeUnit>, PipelineError> {
     let drawing = crate::load_drawing(job)?;
     arrange_units_in(job, &drawing.contours, &drawing.twins, ids)
@@ -75,8 +79,31 @@ pub fn arrange_units_in(
         .filter(|(_, members)| !members.is_empty() && members.iter().all(|m| ids.contains(m)))
         .collect();
     let group_at = |id: u64| whole.iter().position(|(_, m)| m.contains(&id));
+    // Texts whose letters are all named, outside the whole groups.
+    let whole_texts: Vec<(u64, Vec<u64>)> = job
+        .drawing
+        .texts
+        .iter()
+        .filter(|t| t.along.is_none())
+        .map(|t| {
+            let letters: Vec<u64> = job
+                .drawing
+                .shapes
+                .iter()
+                .filter(|s| s.text() == Some(t.id))
+                .map(|s| s.id)
+                .collect();
+            (t.id, letters)
+        })
+        .filter(|(_, letters)| {
+            !letters.is_empty()
+                && letters.iter().all(|l| ids.contains(l))
+                && letters.iter().all(|&l| group_at(l).is_none())
+        })
+        .collect();
+    let text_at = |id: u64| whole_texts.iter().position(|(_, l)| l.contains(&id));
     for &id in ids {
-        if group_at(id).is_none() {
+        if group_at(id).is_none() && text_at(id).is_none() {
             drawn(job, id)?;
         }
     }
@@ -89,7 +116,7 @@ pub fn arrange_units_in(
         }
     };
     let index = |id: u64| ids.iter().position(|&i| i == id);
-    for (_, members) in &whole {
+    for (_, members) in whole.iter().chain(&whole_texts) {
         let at: Vec<usize> = members.iter().filter_map(|&m| index(m)).collect();
         for pair in at.windows(2) {
             join(&mut unit, pair[0], pair[1]);
@@ -126,6 +153,7 @@ pub fn arrange_units_in(
                     ArrangeUnit {
                         shapes: Vec::new(),
                         groups: Vec::new(),
+                        texts: Vec::new(),
                     },
                 ));
                 units.len() - 1
@@ -137,6 +165,11 @@ pub fn arrange_units_in(
             && !found.groups.contains(&whole[g].0)
         {
             found.groups.push(whole[g].0);
+        }
+        if let Some(t) = text_at(id)
+            && !found.texts.contains(&whole_texts[t].0)
+        {
+            found.texts.push(whole_texts[t].0);
         }
     }
     Ok(units.into_iter().map(|(_, u)| u).collect())
@@ -158,7 +191,8 @@ fn unit_box(job: &Job, unit: &ArrangeUnit) -> Result<Bounds, PipelineError> {
         .ok_or_else(|| no_shape(unit.shapes.first().copied().unwrap_or_default()))
 }
 
-/// Move a unit by `by`: its whole groups with their texts, its other shapes as they are.
+/// Move a unit by `by`: its whole groups with their texts, its texts, its other shapes as
+/// they are.
 /// They keep their ids (operations and their points follow).
 fn shift(job: Job, unit: &ArrangeUnit, by: (f64, f64)) -> Result<Job, PipelineError> {
     if by == (0.0, 0.0) {
@@ -169,6 +203,16 @@ fn shift(job: Job, unit: &ArrangeUnit, by: (f64, f64)) -> Result<Job, PipelineEr
     for &group in &unit.groups {
         in_groups.extend(out.drawing.group_shapes(group));
         out = crate::groups::transform_group(&out, group, (0.0, 0.0), by, 1.0, 0.0)?;
+    }
+    for &text in &unit.texts {
+        in_groups.extend(
+            out.drawing
+                .shapes
+                .iter()
+                .filter(|s| s.text() == Some(text))
+                .map(|s| s.id),
+        );
+        crate::groups::transform_text(&mut out, text, (0.0, 0.0), by, 1.0, 0.0);
     }
     let free: Vec<u64> = unit
         .shapes

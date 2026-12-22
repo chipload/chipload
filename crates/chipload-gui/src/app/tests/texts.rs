@@ -388,3 +388,63 @@ fn the_window_can_show_arabic_words() {
             == 4
     );
 }
+
+#[test]
+fn a_text_selected_whole_is_aligned_and_stays_a_text() {
+    // Issue #32: Align takes a text without converting it.
+    use super::modify::Arrange;
+    use chipload_pipeline::drawing_edit::AlignTo;
+    let (mut app, id) = with_text();
+    let job = |app: &ChiploadApp| app.edit.as_ref().unwrap().job.clone();
+    let letters = |app: &ChiploadApp| -> Vec<u64> {
+        job(app)
+            .drawing
+            .shapes
+            .iter()
+            .filter(|s| s.text() == Some(id))
+            .map(|s| s.id)
+            .collect()
+    };
+    let bounds = |app: &ChiploadApp| {
+        chipload_pipeline::shapes::shapes_bounds(&job(app), &letters(app)).unwrap()
+    };
+    // A new project's stock fits round the drawing: its box before the move.
+    let stock = job(&app).stock_bounds();
+    app.canvas_tools.align_to_stock = true;
+    assert!(app.arrange_selected(Arrange::Align(AlignTo::Left)));
+    app.commit();
+    assert!(
+        (bounds(&app).0.0 - stock.0.0).abs() < 1e-6,
+        "{:?}",
+        bounds(&app)
+    );
+    assert_eq!(texts(&app).len(), 1, "still a text");
+    assert_eq!(app.selection, CanvasSelection::whole(ShapeFrom::Text(id)));
+    // With a drawn circle added to it: the circle lines up with the text, picked first,
+    // and the text is still one unit.
+    let (edited, circle) = chipload_pipeline::shapes::add_shape(
+        &job(&app),
+        "0",
+        chipload_job::Geometry::Circle {
+            center: [150.0, 100.0],
+            radius: 10.0,
+        },
+    )
+    .unwrap();
+    app.edit.as_mut().unwrap().job = edited;
+    app.commit();
+    let mut picked: BTreeSet<u64> = letters(&app).into_iter().collect();
+    picked.insert(circle);
+    app.selection = CanvasSelection::Shapes(picked);
+    app.canvas_tools.align_to_stock = false;
+    let text_box = bounds(&app);
+    assert!(app.arrange_selected(Arrange::Align(AlignTo::Right)));
+    app.commit();
+    assert_eq!(bounds(&app), text_box);
+    let circle_box = chipload_pipeline::shapes::shapes_bounds(&job(&app), &[circle]).unwrap();
+    assert!(
+        (circle_box.1.0 - text_box.1.0).abs() < 1e-6,
+        "{circle_box:?}"
+    );
+    assert_eq!(texts(&app).len(), 1);
+}

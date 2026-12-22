@@ -31,6 +31,14 @@ centre` left contours #10–#13 open.
 
 The command line gets the same through the pipeline (`shape align`, `shape distribute`).
 
+## 2a. Texts (issue #32, 2026-12-22)
+
+A text whose letters are all among the shapes, outside a group named whole, is one unit
+too: it moves as a text (its position and its letters, `groups::transform_text`, as a
+group moves its texts), so it stays a text with editable words. A text along a shape isn't
+one: its shape places it, and its letters are refused as before. The window's Align takes
+a text picked whole (its letters) and keeps it picked whole afterwards.
+
 ## 3. As built
 
 - `chipload_pipeline::drawing_edit::arrange_units(job, ids)` and `arrange_units_in(job,

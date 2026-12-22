@@ -758,6 +758,22 @@ impl ChiploadApp {
                     .collect();
                 Some(with_twins(shapes, &self.twins).into_iter().collect())
             }
+            // A text picked whole: its letters, all of them, so it lines up as one and
+            // stays a text (issue #32).
+            CanvasSelection::Whole {
+                of: Source::Text(id),
+                left_out,
+            } if left_out.is_empty() => {
+                let job = &self.edit.as_ref()?.job;
+                let letters: Vec<u64> = job
+                    .drawing
+                    .shapes
+                    .iter()
+                    .filter(|s| s.text() == Some(*id))
+                    .map(|s| s.id)
+                    .collect();
+                (!letters.is_empty()).then_some(letters)
+            }
             _ => None,
         }
     }
@@ -835,7 +851,19 @@ impl ChiploadApp {
             notes: Vec::new(),
             joined: None,
         });
-        self.take_edit(result, &ids)
+        // A text picked whole stays picked whole: it is still a text (issue #32).
+        let text = match &self.selection {
+            CanvasSelection::Whole {
+                of: of @ Source::Text(_),
+                ..
+            } => Some(*of),
+            _ => None,
+        };
+        let taken = self.take_edit(result, &ids);
+        if taken && let Some(of) = text {
+            self.selection = CanvasSelection::whole(of);
+        }
+        taken
     }
 
     /// Under Selection, with drawn shapes selected: align them to each other or the

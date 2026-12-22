@@ -308,7 +308,9 @@ DXF first, [Explode](several.md)).
   (then one shape is enough). Hover over *Align* to see which applies. Distribute, with three shapes or more, evens out the gaps between their boxes
   across or up and down; the outermost two stay put. Shapes move whole and keep their
   numbers. Pieces that join into one outline (a slot drawn as four lines and arcs) line
-  up as one, and so does a [group](groups.md) with its texts. On the command line, the first shape named stays put: `chipload shape align P 2 3 --to left|centre|right|top|
+  up as one, and so does a [group](groups.md) with its texts, and a
+  [text](text.md) selected whole: it moves as a text and stays one, its words still
+  editable. On the command line, the first shape named stays put: `chipload shape align P 2 3 --to left|centre|right|top|
   middle|bottom [--stock]`, `chipload shape distribute P 2 3 4 --horizontal` (or
   `--vertical`).
 - New shapes on a layer that an operation selects by its name are cut by that operation
